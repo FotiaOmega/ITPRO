@@ -2,7 +2,11 @@
 
 ## 2026-12-15
 
+### Retiré
+- Copie hors ligne du site (ZIP et copie dans le navigateur), devenue obsolète (D-021).
+
 ### Ajouté
+- 10 nouvelles fiches pratiques (30 au total) : mises à jour, Bluetooth, batterie, publicités, code reçu par SMS, application disparue, pièce jointe, clé USB, capture d'écran, photos du téléphone. Livret PDF de 60 pages et version courte de 30 pages régénérés automatiquement.
 - Paiement Stripe (D-020, P-04) : page de paiement hébergée Checkout, facture Stripe émise au paiement avec la mention « TVA non applicable, art. 293 B du CGI », webhooks signés et idempotents, remboursements et litiges suivis, protection contre le double envoi du formulaire. Remplace Mollie.
 - CLAUDE.md, audit et feuille de route (docs/).
 - Outillage qualité : lint (ESLint, html-validate), tests unitaires (Vitest), tests e2e et accessibilité (Playwright, axe), CI GitHub Actions avec recherche de secrets.

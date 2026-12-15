@@ -15,7 +15,17 @@
     fichier: "Retrouver un fichier", stockage: "Espace plein", photos: "Sauvegarder les photos",
     pdf: "Ouvrir un PDF", visio: "Micro et caméra", scanner: "Scanner un document",
     bloque: "Logiciel bloqué", "mot-de-passe": "Mot de passe refusé", arnaque: "Alerte suspecte",
-    rustdesk: "Rendez-vous RustDesk"
+    rustdesk: "Rendez-vous RustDesk",
+    "mise-a-jour": "Mises à jour",
+    bluetooth: "Bluetooth",
+    batterie: "Batterie et charge",
+    publicites: "Publicités indésirables",
+    "code-sms": "Code de vérification",
+    application: "Application disparue",
+    "piece-jointe": "Pièce jointe",
+    "cle-usb": "Clé USB",
+    capture: "Capture d’écran",
+    "photos-telephone": "Photos du téléphone"
   };
   const keywords = {
     internet: "internet wifi connexion connection box reseau fibre livebox freebox deconnecte",
@@ -37,7 +47,17 @@
     bloque: "bloque bloquee fige figee gele plante plantee bug beug freeze",
     "mot-de-passe": "mdp identifiant",
     arnaque: "arnaque arnaques fraude frauduleux suspect suspecte douteux pirate piratage virus hameconnage phishing rancon",
-    rustdesk: "rustdesk"
+    rustdesk: "rustdesk",
+    "mise-a-jour": "mise mises jour update maj actualisation actualiser redemarrer redemarrage",
+    bluetooth: "bluetooth appairage appairer jumeler jumelage airpods oreillettes",
+    batterie: "batterie batteries charge charger chargeur autonomie recharge recharger pourcentage",
+    publicites: "publicite publicites pub pubs popup popups extension extensions notification notifications",
+    "code-sms": "verification authentification otp",
+    application: "application applications appli applis icone icones raccourci raccourcis",
+    "piece-jointe": "joindre jointe jointes trombone attacher",
+    "cle-usb": "usb cle cles peripherique formater",
+    capture: "capture captures screenshot impecran",
+    "photos-telephone": "importer importation android iphone smartphone"
   };
   const phrases = {
     internet: /wi fi|hors ligne|pas de reseau|pages? (ne )?se charg/,
@@ -57,7 +77,17 @@
     scanner: /scann?er|numeris/,
     bloque: /ne (?:me )?repond (?:pas|plus)|ne bouge (?:pas|plus)|reste (?:fige|bloque)/,
     "mot-de-passe": /mot[s]? de passe|motdepasse|code (?:refuse|oublie)|identification impossible/,
-    rustdesk: /rust desk|aide a distance|assistance a distance|depannage a distance|rendez vous a distance/
+    rustdesk: /rust desk|aide a distance|assistance a distance|depannage a distance|rendez vous a distance/,
+    "mise-a-jour": /mises? a jour|windows update|ne pas eteindre|mettre a jour/,
+    bluetooth: /bluetooth|appair|jumel|(?:ecouteurs|casque|enceinte|airpods|oreillettes) .*(?:connect|sans fil)/,
+    batterie: /ne (?:se )?charge (?:plus|pas)|se decharge|se vide (?:vite|trop)/,
+    publicites: /s ouvren?t? tou(?:t|tes) seule?s?|page d accueil (?:a )?change|moteur de recherche (?:a )?change|fenetres? (?:qui )?s ouvr/,
+    "code-sms": /code (?:de verification|de confirmation|de securite|recu|par sms|a usage unique|a \d chiffres|unique)|double authentification|authentification (?:a deux|forte)/,
+    application: /(?:application|appli|icone|raccourci|logiciel)s? .*(?:disparu|introuvable|n est plus)|(?:disparu|disparue)s? .*(?:application|appli|icone)/,
+    "piece-jointe": /pieces? jointes?|joindre|(?:envoyer|mettre) (?:un|une|des|mon|ma|mes) (?:document|photo|fichier|scan)s? (?:par|dans|avec) (?:un |le |mon )?(?:email|message)/,
+    "cle-usb": /cles? usb|disque (?:dur )?externe/,
+    capture: /captures? d ecran|copie d ecran|photo de (?:l |mon )ecran|montrer (?:mon|l) ecran/,
+    "photos-telephone": /(?:photo|video)s? (?:du|de mon|depuis (?:le|mon)) (?:telephone|portable|smartphone|iphone|android)|(?:du|depuis le) telephone (?:vers|sur|a) l ordinateur/
   };
   function normalize(value) {
     return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -77,6 +107,9 @@
   function search(query) {
     const words = new Set(query.split(" "));
     if (/fume|etincelle|odeur de brule|batterie (?:a |est )?gonfl|liquide renverse|(?:eau|cafe|the|liquide) (?:sur|dans)|tres chaud|brulant/.test(query)) return ["danger"];
+    const code = phrases["code-sms"].test(query);
+    const fraude = /arnaqu|fraud|suspect|douteu|pirat|escro|(?:appel|technicien|conseiller|banquier|police).*code|code.*(?:au telephone|a quelqu un|demande par)/.test(query);
+    if (code) return fraude ? ["arnaque", "code-sms"] : ["code-sms"];
     if (/arnaqu|fraud|suspect|douteu|pirat|virus|phishing|inconnu|faux (?:sms|technicien|support|mail)|alerte|escro|code bancaire|me demande.*(?:code|payer|appeler|installer|acces|telecharger)|(?:appel|message|sms).*?(?:etrange|urgent|bizarre)|(?:fenetre|ecran).*numero|appel(?:er|ez) (?:un |le |ce )?numero|appel(?:er|ez) (?:le )?[0-9]|(?:bloque|fenetre|appel).*microsoft|(?:technicien|support).*demande/.test(query)) return ["arnaque"];
     const scores = {};
     for (const [id, list] of Object.entries(keywords)) {
@@ -89,6 +122,10 @@
     }
     if (scores.arnaque) return ["arnaque"];
     if (scores.rustdesk) return ["rustdesk"];
+    if (scores.bluetooth) scores.bluetooth += 5;
+    if (scores["piece-jointe"] >= 5) scores["piece-jointe"] += 8;
+    if (scores["photos-telephone"] >= 5) scores["photos-telephone"] += 4;
+    if (scores["mise-a-jour"] >= 5) scores["mise-a-jour"] += 3;
     if (scores.envoi && scores.mail) scores.envoi += 7;
     if (scores.scanner) scores.scanner += 6;
     if (scores.visio) scores.visio += 5;
@@ -110,7 +147,7 @@
       const link = document.createElement("a");
       link.className = "btn btn-secondary";
       link.href = destination + id;
-      link.textContent = titles[id] || "Voir les 20 fiches";
+      link.textContent = titles[id] || "Voir les 30 fiches";
       response.append(link);
     }
     response.focus();

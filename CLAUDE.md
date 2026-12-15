@@ -9,7 +9,7 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 - Hébergement : Netlify (`netlify.toml` à la racine : `publish = "site"`, redirections, CSP, en-têtes de cache).
 - Formulaires : Netlify Forms (`data-netlify="true"`, honeypot `bot-field`), envoi en `fetch` POST sur `/`.
 - Données métier : **source unique dans `partage/`** (`catalogue.json` : tarifs, configuration, trajets ; `communes.json` ; `tarifs.js` : calcul des devis). `site/services.js`, `site/communes.js` et `site/tarifs.js` sont **générés** (`npm run generer`) et ne se modifient jamais à la main ; le build échoue s'ils sont périmés. Le serveur (`app/src/lib/server/devis.ts`) importe directement `partage/`.
-- Hors ligne : service worker `site/hors-ligne.js` (réseau prioritaire, cache sur demande).
+- Fiches pratiques : `site/aide-informatique.html` (30 fiches) ; recherche dans `site/fiches.js` ; PDF régénérés par `npm run pdf:fiches`. Copie hors ligne supprimée (D-021) : `site/hors-ligne.js` ne sert plus qu'à désinstaller l'ancien service worker.
 - Outillage (racine, jamais publié) : Node 22, npm (`package-lock.json`), ESLint 10, html-validate, Vitest, Playwright + axe-core, CI GitHub Actions (`.github/workflows/qualite.yml`) avec gitleaks.
 - Application (espace client, paiement, CRM, planning) dans `app/` (D-010) : SvelteKit 3 + Svelte 5 (TypeScript, rendu serveur, adaptateur Node), PostgreSQL 16 via `pg`, migrations SQL réversibles node-pg-migrate, Argon2id via `@node-rs/argon2`, paiement Stripe Checkout + factures Stripe via le SDK officiel `stripe` (D-020, remplace Mollie). Hébergement UE.
 - Particularités SvelteKit 3 : configuration dans `app/vite.config.ts` (pas de svelte.config.js) ; imports `#lib/...` avec extension (`#lib/server/journal.ts`) ; types des hooks dans `@sveltejs/kit/hooks` ; contrôle d'origine CSRF actif par défaut.
@@ -18,7 +18,7 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 - `app/` : application serveur (`src/lib/server/` : configuration, base, journal, limiteur ; `migrations/` ; `e2e/`).
 - `site/` : tout ce qui est servi publiquement (URL identiques à la racine du domaine).
 - `partage/` : données et calcul communs au site et au serveur.
-- `scripts/` : `generer-partage.mjs` (génère les fichiers du site depuis partage/), `verifier-publication.mjs` (commande de build Netlify), `serveur-local.mjs` (serveur local avec les en-têtes de netlify.toml).
+- `scripts/` : `generer-partage.mjs` (génère les fichiers du site depuis partage/), `generer-pdf-fiches.mjs` (PDF des fiches), `verifier-publication.mjs` (commande de build Netlify), `serveur-local.mjs` (serveur local avec les en-têtes de netlify.toml).
 - `tests/unit/` (Vitest), `tests/e2e/` (Playwright).
 - `docs/` : suivi du projet (privé, non publié).
 
@@ -28,6 +28,7 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 - Tests unitaires : `npm test`
 - Tests end-to-end : `npm run test:e2e` (démarre `scripts/serveur-local.mjs` sur le port 4173 ; inclut axe WCAG 2.2 AA)
 - Modifier un tarif : éditer `partage/catalogue.json`, puis `npm run generer`.
+- Modifier ou ajouter une fiche : éditer `site/aide-informatique.html` (et `site/fiches.js` pour la recherche), puis `npm run pdf:fiches` ; les tests vérifient numérotation, liste, données structurées et nombre de pages des PDF.
 - Build : `npm run build` (vérifie que les fichiers générés sont à jour, puis site/ : aucun fichier privé, scripts inline couverts par la CSP, liens locaux et redirections valides)
 - Tout vérifier : `npm run check`
 - Serveur local : `npm run serve` puis http://127.0.0.1:4173

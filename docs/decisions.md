@@ -118,3 +118,8 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Réalisation (P-04, 2026-12-15) : SDK `stripe` 23.3.0 (API 2026-11-18.endive). Vérifié contre l'API réelle : paramètres acceptés, page servie par `https://checkout.stripe.com`, même session renvoyée pour une même clé d'idempotence, facture avec la mention 293 B. Constat : le SDK Node ne passe pas par un proxy HTTP d'environnement ; sans incidence chez l'hébergeur (accès direct à Stripe).
 - Statut : Validé (Guillaume, 2026-12-15) ; réalisé en P-04.
 
+### D-021 — Suppression de la copie hors ligne ; 30 fiches pratiques
+- Demande : Guillaume, 2026-12-15 (« le site hors ligne on s'en fout, supprime, mais fais plus de fiches »).
+- Décision : retrait du ZIP téléchargeable et de l'option « Garder une copie dans ce navigateur ». Le ZIP était une copie manuelle déjà périmée (simulateur, textes, politique de confidentialité absente). `site/hors-ligne.js` reste publié à la même adresse, réduit à un service worker qui efface la copie enregistrée et se désinstalle chez les visiteurs qui l'avaient activée ; le supprimer pas avant plusieurs mois.
+- Fiches : 10 nouvelles (21 à 30 : mises à jour, Bluetooth, batterie, publicités, code reçu par SMS, application disparue, pièce jointe, clé USB, capture d'écran, photos du téléphone), ajoutées après les 20 existantes pour garder les renvois « fiche 12 », « fiche 19 » justes. Les deux PDF (60 et 30 pages) sont régénérés depuis la page par `npm run pdf:fiches`.
+- Statut : Validé (Guillaume, 2026-12-15).

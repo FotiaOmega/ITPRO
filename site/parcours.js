@@ -1,4 +1,4 @@
-/* Aide au choix, rappel et accès hors connexion. Aucun envoi sans action du visiteur. */
+/* Aide au choix et rappel. Aucun envoi sans action du visiteur. */
 (function () {
   "use strict";
   const get = id => document.getElementById(id);
@@ -170,72 +170,4 @@
     if (!panel.hidden) compare();
   });
   get("comparison").hidden = false;
-})();
-
-/* Copie volontaire des fichiers publics du simulateur. */
-(async function () {
-  "use strict";
-  if (location.protocol === "file:" || !("serviceWorker" in navigator) || !window.caches || !window.isSecureContext) return;
-  const toggle = document.getElementById("offline-toggle");
-  const note = document.getElementById("offline-note");
-  const cacheName = "itpro68-sim-v10";
-  const workerURL = new URL("hors-ligne.js", document.baseURI);
-  const scope = new URL("./", document.baseURI);
-  const files = ["./", "pro.html", "styles.css?v=10", "services.js?v=10", "app.js?v=9",
-    "tarifs.js?v=2", "simulateur.js?v=12", "parcours.js?v=12", "communes.js?v=10", "outils.js?v=9",
-    "aide-informatique.html", "fiches.js?v=12", "fiches.css?v=12", "fiches-itpro68.pdf", "fiches-express-itpro68.pdf",
-    "guillaume-kienlen.webp", "favicon.svg", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png"];
-  const description = note.textContent;
-  let active;
-  let legacy = false;
-  const warning = document.createElement("p");
-  warning.className = "alert-box alert-error";
-  warning.setAttribute("role", "status");
-  warning.textContent = "Hors connexion. Vous pouvez préparer un devis. Les tarifs sont à confirmer et l’envoi sera possible une fois reconnecté.";
-  document.querySelector("#simulateur .section-header").append(warning);
-  const archive = document.querySelector('#telechargements a[download$=".zip"]');
-  function showNetwork() {
-    warning.hidden = navigator.onLine;
-    archive.hidden = !navigator.onLine;
-  }
-  showNetwork();
-  window.addEventListener("offline", showNetwork);
-  window.addEventListener("online", showNetwork);
-  function showState() {
-    toggle.textContent = active ? "Supprimer la copie de ce navigateur" : "Garder une copie dans ce navigateur";
-    note.textContent = active ? "Copie enregistrée dans ce navigateur. Rouvrez ce site ici, même sans Internet, pour consulter les fiches ou calculer un devis. Les tarifs restent à confirmer." : description;
-    if (legacy) note.textContent = "Votre copie est ancienne. Pour inclure les deux nouveaux livrets, supprimez la copie puis préparez-en une nouvelle.";
-  }
-  try {
-    const registration = await navigator.serviceWorker.getRegistration(scope);
-    if (registration && registration.active && registration.active.scriptURL !== workerURL.href) return;
-    active = !!registration && await caches.has(cacheName);
-    legacy = active && !(await caches.match("fiches-express-itpro68.pdf", { cacheName }));
-    showState();
-    document.getElementById("offline-tools").hidden = false;
-  } catch (_) { return; }
-  toggle.addEventListener("click", async () => {
-    toggle.disabled = true;
-    try {
-      if (active) {
-        const registration = await navigator.serviceWorker.getRegistration(scope);
-        if (registration && registration.active && registration.active.scriptURL === workerURL.href) {
-          await registration.unregister();
-        }
-        await caches.delete(cacheName);
-      } else {
-        note.textContent = "Enregistrement dans ce navigateur…";
-        const cache = await caches.open(cacheName);
-        await cache.addAll(files.map(path => new Request(new URL(path, scope), {cache: "reload"})));
-        const registration = await navigator.serviceWorker.register(workerURL, {scope: scope.href});
-        if (!registration.active) await navigator.serviceWorker.ready;
-      }
-      active = !active;
-      legacy = false;
-      showState();
-    } catch (_) {
-      if (!active) await caches.delete(cacheName).catch(() => {});
-      note.textContent = "Ce navigateur n’a pas pu enregistrer la modification. Vérifiez la connexion et les autorisations de stockage. Vous pouvez aussi télécharger le ZIP ou le PDF en ligne.";
-    } finally { toggle.disabled = false; }
-  });
 })();

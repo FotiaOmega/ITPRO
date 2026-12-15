@@ -12,7 +12,8 @@
     "build": "node scripts/generer-partage.mjs --verifier && node scripts/verifier-publication.mjs",
     "serve": "node scripts/serveur-local.mjs",
     "check": "npm run lint && npm run test && npm run build && npm run test:e2e",
-    "generer": "node scripts/generer-partage.mjs"
+    "generer": "node scripts/generer-partage.mjs",
+    "pdf:fiches": "node scripts/generer-pdf-fiches.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.11.0",

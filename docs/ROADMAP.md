@@ -269,7 +269,7 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
 - Objectif : reconstruire `itpro68-hors-ligne.zip` depuis `site/` par un script, avec les retouches hors connexion (formulaires remplacés par des liens, mention « copie hors connexion »).
 - Critères d'acceptation : `npm run zip` reproductible (même sortie à entrées identiques) ; contenu à jour (tarifs.js, confidentialité).
 - Tests attendus : test de reproductibilité ; e2e du simulateur ouvert en `file://` depuis le ZIP extrait.
-- Statut : À faire.
+- Statut : Abandonné (D-021, 2026-12-15) : la copie hors ligne est supprimée.
 
 ### X-04 — Exploitation
 - Objectif : sauvegardes testées (restauration), supervision, alertes, journal d'audit administrateur.
