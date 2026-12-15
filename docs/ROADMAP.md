@@ -93,7 +93,8 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
 - Objectif : aucun pack payant coché sans action du visiteur.
 - Critères d'acceptation : aucune case `.srv-check` cochée au chargement (sauf choix explicite venant d'un lien `?pack=` ou d'un brouillon) ; le récapitulatif affiche « — » au départ.
 - Tests attendus : e2e « aucune case cochée au chargement » ; mise à jour des cas de caractérisation de S-02 (retrait de « nettoyage » des totaux attendus).
-- Statut : À faire — **en attente de confirmation** (choix produit : la pré-sélection sert peut-être d'exemple de prix).
+- Statut : Fait (2026-12-15), validé par Guillaume.
+- Réalisé : plus aucun pack pré-coché sur `index.html` (Nettoyage, 75 €) ni sur `pro.html` (Journée samedi) ; correction reportée dans le ZIP hors ligne ; tests e2e « aucune case cochée au chargement » et « ?pack= ne coche que le pack demandé » ; test unitaire sur le ZIP.
 
 ### S-05 — Choix de la stack back-end (décision D-010)
 - Objectif : trancher framework, base, hébergement (UE), e-mail transactionnel, stockage des PDF.

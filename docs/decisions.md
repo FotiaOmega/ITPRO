@@ -71,19 +71,21 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 ### D-016 — Durées de conservation (proposition par défaut)
 - Décision : demande sans suite 3 ans après le dernier contact ; copie Netlify Forms 3 mois maximum ; client 3 ans après la dernière intervention ; pièces comptables 10 ans.
 - Raison : alignées sur les recommandations de la CNIL (prospection : 3 ans) et l'article L123-22 du Code de commerce ; 3 mois chez Netlify limite le transfert hors UE.
-- Statut : Proposé — publié dans la politique de confidentialité, **à confirmer** par Guillaume.
+- Statut : Validé (Guillaume, 2026-12-15).
 
-## Décisions ouvertes (à trancher avant la phase concernée)
+## Décisions validées après l'audit
 
 ### D-010 — Stack back-end, base de données et hébergement
 - Besoin : espace client, paiement, CRM/facturation, planning.
-- Recommandation : application Node.js/TypeScript (framework web full-stack type SvelteKit ou Next.js), PostgreSQL géré, hébergée dans l'UE (Scaleway ou Clever Cloud) ; site vitrine conservé sur Netlify. Raisons : réutilise `tarifs.js` et l'outillage actuel ; PostgreSQL apporte transactions et contraintes (numérotation sans trou, anti double réservation) ; hébergement UE supprime le transfert hors UE pour les données clients et factures.
-- Statut : Proposé — en attente de validation.
+- Décision : application dans `app/` : SvelteKit (TypeScript, rendu serveur, formulaires fonctionnant sans JavaScript, protection CSRF intégrée) avec l'adaptateur Node ; PostgreSQL 16 via `pg` ; migrations SQL versionnées et réversibles avec node-pg-migrate ; Argon2id via `@node-rs/argon2`. Hébergement UE (Scaleway ou Clever Cloud, choisi au déploiement : l'application ne dépend que de variables d'environnement). Le site vitrine reste sur Netlify.
+- Raisons : réutilise `tarifs.js` et l'outillage actuel ; rendu serveur accessible aux seniors même sans JavaScript ; PostgreSQL apporte transactions et contraintes (numérotation sans trou, anti double réservation) ; hébergement UE évite le transfert hors UE des données clients et factures.
+- Statut : Validé (Guillaume, 2026-12-15).
 
 ### D-012 — Fournisseur de paiement (Stripe Checkout ou Mollie)
-- Recommandation : Mollie (société européenne, Wero/virement/carte sur page hébergée, webhooks simples). Stripe Checkout reste valable si l'outillage Stripe est préféré.
-- Statut : Proposé — en attente de validation.
+- Décision : Mollie (société européenne ; carte, virement, Wero sur page hébergée). Aucun numéro de carte ne transite par ITPRO.
+- Point technique : un webhook Mollie ne contient que l'identifiant du paiement et n'est pas signé ; l'authenticité est garantie en relisant le paiement par l'API Mollie avec la clé secrète (jamais en faisant confiance au contenu reçu), plus un identifiant de session imprévisible dans l'URL du webhook. Idempotence par identifiant de paiement et transition d'état.
+- Statut : Validé (Guillaume, 2026-12-15).
 
 ### D-013 — Calcul des temps de trajet et synchronisation d'agenda
-- Recommandation : OpenRouteService (gratuit jusqu'à un quota, européen) avec repli sur l'estimation actuelle ; flux ICS en lecture seule vers l'agenda de Guillaume dans un premier temps.
-- Statut : Proposé — en attente de validation.
+- Décision : OpenRouteService avec repli sur l'estimation actuelle ; flux ICS en lecture seule vers l'agenda de Guillaume.
+- Statut : Validé (Guillaume, 2026-12-15).

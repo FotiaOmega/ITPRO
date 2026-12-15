@@ -15,3 +15,11 @@ describe("ZIP hors ligne (site/itpro68-hors-ligne.zip)", () => {
     expect(extraire("ITPRO68/services.js").equals(readFileSync(new URL("../../site/services.js", import.meta.url)))).toBe(true);
   });
 });
+
+describe("ZIP hors ligne : consentement", () => {
+  it("aucun pack n'est pré-coché dans les simulateurs hors ligne (R13)", () => {
+    for (const page of ["ITPRO68/index.html", "ITPRO68/pro.html"]) {
+      expect(extraire(page).toString("utf8")).not.toMatch(/<input[^>]*\schecked[^>]*class="srv-check"|class="srv-check"[^>]*\schecked/);
+    }
+  });
+});
