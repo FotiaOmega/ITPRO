@@ -983,27 +983,29 @@
         : 'input[name="pour_qui"][value="Moi-même"]');
       if (radio) radio.checked = true;
     }
-    document.querySelectorAll(".pick-service").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var targetId = btn.dataset.srv;
-        clearFeedback();
-        edits++;
-        // Le forfait proposé à l’ouverture ne vaut pas sélection par le client.
-        var keepSelection = targetId === "ssd" || (btn.hasAttribute("data-add") && explicitChoice);
-        explicitChoice = true;
-        var selected;
-        document.querySelectorAll(".srv-check").forEach(function (cb) {
-          if (!keepSelection) cb.checked = false;
-          if (cb.dataset.id === targetId) {
-            cb.checked = true;
-            selected = cb;
-          }
-        });
-        enforceServiceExclusions(selected);
-        syncRecipient();
-        updateSummary();
-        goToStep(1, true, true);
+    // Les boutons du guide et du comparateur sont créés après le chargement du catalogue.
+    document.addEventListener("click", function (event) {
+      var btn = event.target.closest("button.pick-service[data-srv]");
+      if (!btn || !serviceMap[btn.dataset.srv]) return;
+      var targetId = btn.dataset.srv;
+      clearFeedback();
+      edits++;
+      // Le forfait proposé à l’ouverture ne vaut pas sélection par le client.
+      var keepSelection = targetId === "ssd" || (btn.hasAttribute("data-add") && explicitChoice);
+      explicitChoice = true;
+      var selected;
+      document.querySelectorAll(".srv-check").forEach(function (cb) {
+        if (!keepSelection) cb.checked = false;
+        if (cb.dataset.id === targetId) {
+          cb.checked = true;
+          selected = cb;
+        }
       });
+      enforceServiceExclusions(selected);
+      syncRecipient();
+      updateSummary();
+      saveDraft();
+      goToStep(1, true, true);
     });
 
     document.querySelectorAll(".srv-check").forEach(function (cb) {
@@ -1012,6 +1014,7 @@
         enforceServiceExclusions(cb);
         syncRecipient();
         updateSummary();
+        saveDraft();
       });
     });
     document.querySelectorAll('input[name="tourChoice"]').forEach(function (r) {
@@ -1056,6 +1059,84 @@
     }
     goToStep(1, false, false);
     updateSummary();
+
+    // Seuls les identifiants du catalogue sont conservés, jamais les champs du formulaire.
+    var draftKey = "itpro68_choices_" + (isProPage ? "pro" : "home");
+    var remember = document.getElementById("remember-draft");
+    var draftActions = document.getElementById("draft-actions");
+    var draftStatus = document.getElementById("draft-status");
+    var expireTimer;
+    function forgetDraft() {
+      clearTimeout(expireTimer);
+      remember.checked = false;
+      draftActions.hidden = true;
+      draftStatus.textContent = "";
+      try {
+        localStorage.removeItem(draftKey);
+      } catch (_) {
+        draftStatus.textContent = "Le stockage est bloqué dans ce navigateur.";
+      }
+    }
+    function readDraft() {
+      try {
+        var saved = JSON.parse(localStorage.getItem(draftKey));
+        if (!saved) return null;
+        if (Number.isFinite(saved.until) && saved.until > Date.now() && saved.until <= Date.now() + 86400000 &&
+            Array.isArray(saved.ids) && saved.ids.length && saved.ids.every(function (id) {
+              return typeof id === "string" && serviceMap[id] &&
+                !serviceMap[id].conflictsWith.some(function (other) { return saved.ids.includes(other); });
+            })) {
+          clearTimeout(expireTimer);
+          expireTimer = setTimeout(function () { if (!readDraft()) forgetDraft(); }, saved.until - Date.now() + 1);
+          return saved.ids;
+        }
+      } catch (_) { /* Stockage inaccessible ou données obsolètes. */ }
+      forgetDraft();
+      return null;
+    }
+    function saveDraft() {
+      if (!remember.checked) return;
+      var ids = getQuoteState().checked.map(function (cb) { return cb.dataset.id; });
+      if (!ids.length) {
+        forgetDraft();
+        draftStatus.textContent = "Sélectionnez une prestation avant d’enregistrer vos choix.";
+        return;
+      }
+      try {
+        localStorage.setItem(draftKey, JSON.stringify({ ids: ids, until: Date.now() + 86400000 }));
+        readDraft();
+        draftStatus.textContent = "Sélection enregistrée sur cet appareil.";
+        draftActions.hidden = true;
+      } catch (_) {
+        remember.checked = false;
+        draftStatus.textContent = "Enregistrement impossible. Vous pouvez télécharger le PDF à la dernière étape.";
+      }
+    }
+    draftActions.hidden = !readDraft();
+    remember.addEventListener("change", function () {
+      if (remember.checked) saveDraft();
+      else forgetDraft();
+    });
+    document.getElementById("clear-draft").addEventListener("click", function () {
+      forgetDraft();
+      goToStep(1, true, true);
+    });
+    document.getElementById("resume-draft").addEventListener("click", function () {
+      var ids = readDraft();
+      if (!ids) return forgetDraft();
+      edits++;
+      clearFeedback();
+      explicitChoice = remember.checked = true;
+      bookingForm.querySelectorAll(".srv-check").forEach(function (cb) {
+        cb.checked = ids.includes(cb.dataset.id);
+      });
+      showConflictNotice("");
+      syncRecipient();
+      updateSummary();
+      draftActions.hidden = true;
+      draftStatus.textContent = "Choix repris. Vérifiez le tarif et la commune avant l’envoi.";
+      goToStep(1, true, true);
+    });
 
     /* Envoi limité aux champs déclarés dans Netlify Forms. */
     var feedbackBox = document.getElementById("form-feedback");
@@ -1138,6 +1219,7 @@
         if (edits !== submittedEdits || revision !== submittedRevision) {
           return feedback("Demande initiale transmise. Vos changements depuis l’envoi sont conservés ici. Ils n’ont pas été envoyés.", true);
         }
+        forgetDraft();
         bookingForm.reset();
         bookingForm.querySelectorAll(".srv-check").forEach(function (cb) { cb.checked = false; });
         explicitChoice = false;
@@ -1420,6 +1502,27 @@
       return pdf;
     }
 
+    document.getElementById("print-quote").addEventListener("click", function () {
+      if (!requireServices() || !requireCommune()) return;
+      updateSummary();
+      var sheet = document.getElementById("print-sheet");
+      sheet.textContent = [
+        "ITPRO68   •   Pré-devis estimatif du " + new Date().toLocaleDateString("fr-FR"),
+        CFG.owner + "   •   " + CFG_PHONE_DISP + "   •   " + CFG_EMAIL,
+        "SIRET " + CFG_SIRET, "",
+        document.getElementById("hidden-client").value,
+        "Créneau souhaité : " + document.getElementById("hidden-creneau").value, "",
+        document.getElementById("hidden-prestations").value,
+        document.getElementById("hidden-parrainage").value, "",
+        "Prix et rendez-vous à confirmer avec Guillaume. TVA non applicable, art. 293 B du CGI."
+      ].join("\n");
+      document.body.classList.add("printing-quote");
+      try { window.print(); }
+      finally {
+        document.body.classList.remove("printing-quote");
+        sheet.textContent = "";
+      }
+    });
     var btnPdf = document.getElementById("btn-download-pdf");
     if (btnPdf) {
       btnPdf.addEventListener("click", function () {

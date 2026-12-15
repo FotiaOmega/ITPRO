@@ -628,3 +628,28 @@ html[data-theme="light"] :is(.hero-backdrop,.referral-banner,.cross-banner) .pil
   .pick-service, #btn-install-app, #outils, #open-legal { display: none; }
 
 }
+
+/* Aide au choix, rappel et impression */
+#orientation { padding-block: 2rem; }
+#orientation h2, #compare-panel h3, #advice h3 { margin-bottom: 0.65rem; }
+#orientation .grid-2 { gap: 0.8rem; }
+#orientation .card, #compare-panel .card { min-width: 0; overflow-wrap: anywhere; }
+#orientation select, #compare-panel select { min-width: 0; max-width: 100%; }
+#comparison { margin-bottom: 1.15rem; }
+#compare-panel, #comparison-note, #advice-actions { margin-top: 1rem; }
+#compare-panel select { margin-bottom: 1rem; }
+#compare-panel strong, #advice strong { display: block; margin-bottom: 0.5rem; }
+#draft-actions, #draft-status:not(:empty) { margin-bottom: 1rem; }
+.draft-choice { min-height: 44px; cursor: pointer; }
+.draft-choice input { width: 1.2rem; height: 1.2rem; flex-shrink: 0; accent-color: var(--cyan); }
+#offline-note { max-width: 72ch; }
+#orientation h2, #detail-question { text-wrap: balance; }
+@media (max-width: 640px) {
+  :is(#orientation, #comparison, #offline-tools, #draft-actions) .btn { width: 100%; padding-inline: 0.75rem; }
+}
+@media print {
+  body.printing-quote > :not(#print-sheet) { display: none !important; }
+  body.printing-quote { background: white; padding: 0; }
+  body.printing-quote #print-sheet[hidden] { display: block !important; white-space: pre-wrap; overflow-wrap: anywhere; color: #0f172a; font: 11pt/1.6 system-ui, sans-serif; }
+  #print-sheet::first-line { font-size: 15pt; font-weight: 700; }
+}

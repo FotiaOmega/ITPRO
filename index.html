@@ -2,7 +2,7 @@
 <html data-theme="dark" lang="fr"><head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
-  <title>Dépannage informatique à Bartenheim (68) | ITPRO68</title>
+  <title>Dépannage informatique à domicile 68, 90 et 67 | ITPRO68</title>
   <meta content="PC lent, Wi-Fi ou aide à un proche à Bartenheim et dans le Haut-Rhin. Déplacement offert jusqu’à 15 km. Tournées dans le 90 et le 67." name="description"/>
   <meta content="index, follow" name="robots"/>
   <link href="https://itpro68.fr/" rel="canonical"/>
@@ -10,7 +10,7 @@
   <link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
   <link href="manifest.webmanifest" rel="manifest"/>
 
-  <link as="style" href="styles.css?v=9" rel="preload"/>
+  <link as="style" href="styles.css?v=10" rel="preload"/>
   <link as="image" fetchpriority="high" href="guillaume-kienlen.webp" media="(min-width: 901px)" rel="preload" type="image/webp"/>
   <script>try{var r=document.documentElement,t=localStorage.getItem("itpro68_theme"),s=localStorage.getItem("itpro68_text_scale");if(t==="light"||t==="dark")r.setAttribute("data-theme",t);if(s==="1")r.classList.add("text-lg");else if(s==="2")r.classList.add("text-xl");if(localStorage.getItem("itpro68_simple")==="1")r.classList.add("simple-mode");}catch(e){}</script>
 
@@ -18,7 +18,7 @@
   <meta content="fr_FR" property="og:locale"/>
   <meta content="website" property="og:type"/>
   <meta content="ITPRO68" property="og:site_name"/>
-  <meta content="Dépannage informatique à Bartenheim (68) | ITPRO68" property="og:title"/>
+  <meta content="Dépannage informatique à domicile 68, 90 et 67 | ITPRO68" property="og:title"/>
   <meta content="PC lent, Wi-Fi ou aide à un proche à Bartenheim et dans le Haut-Rhin. Déplacement offert jusqu’à 15 km. Tournées dans le 90 et le 67." property="og:description"/>
   <meta content="https://itpro68.fr/" property="og:url"/>
   <meta content="https://itpro68.fr/og-image.png" property="og:image"/>
@@ -27,13 +27,13 @@
   <meta content="630" property="og:image:height"/>
   <meta content="ITPRO68 — Dépannage informatique à domicile à Bartenheim et ses alentours, forfaits dès 35 €" property="og:image:alt"/>
   <meta content="summary_large_image" name="twitter:card"/>
-  <meta content="Dépannage informatique à Bartenheim (68) | ITPRO68" name="twitter:title"/>
+  <meta content="Dépannage informatique à domicile 68, 90 et 67 | ITPRO68" name="twitter:title"/>
   <meta content="PC lent, Wi-Fi ou aide à un proche à Bartenheim et dans le Haut-Rhin. Déplacement offert jusqu’à 15 km. Tournées dans le 90 et le 67." name="twitter:description"/>
   <meta content="https://itpro68.fr/og-image.png" name="twitter:image"/>
   <meta content="ITPRO68 — Dépannage informatique à domicile à Bartenheim (68, 90, 67)" name="twitter:image:alt"/>
   <meta content="#06111e" name="theme-color"/>
 
-  <link href="styles.css?v=9" rel="stylesheet"/>
+  <link href="styles.css?v=10" rel="stylesheet"/>
 
   <!-- Données structurées JSON-LD (sans adresse personnelle publique) -->
   <script type="application/ld+json">
@@ -123,6 +123,7 @@
         <h1>Dépannage informatique à domicile à Bartenheim et ses alentours</h1>
         <p class="hero-subtitle">Votre ordinateur ralentit, votre imprimante ne répond plus ou vous aidez un proche ? Appelez-moi, même si vous ne savez pas d’où vient la panne. Je vous explique la solution et le prix avant de commencer.</p>
 
+        <p class="intro-copy"><strong>Guillaume Kienlen, à Bartenheim.</strong> Je vous indique le prix, déplacement compris, avant votre accord.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="tel:+33651514160">
             <svg aria-hidden="true" fill="none" focusable="false" height="18" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" width="18"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
@@ -136,6 +137,8 @@
               Estimer mon tarif
           </a>
           <a class="btn btn-secondary booking-calendar-link" href="https://calendar.app.google/gSfFqUoC1kNNZ9mm9" rel="noopener noreferrer" target="_blank"> Voir l’agenda</a>
+          <a class="btn btn-secondary" href="#orientation">Me guider</a>
+          <a class="btn btn-secondary" href="#rappel">Être rappelé</a>
         </div>
 
         <div class="guarantee-badge">
@@ -206,6 +209,49 @@
   </section>
 
   <!-- NOS PACKS PARTICULIERS, SENIORS & FAMILLES (CLAIRS ET NON REDONDANTS) -->
+  <section id="orientation" tabindex="-1">
+    <div class="container grid-2">
+      <div class="card">
+        <h2>Qu’est-ce qui vous pose problème ?</h2>
+        <p class="wizard-note">Choisissez une situation. Vous pourrez modifier la proposition avant de demander un devis.</p>
+        <div id="guide" hidden>
+          <div class="field-group">
+            <label for="symptom">Ma situation</label>
+            <select id="symptom"><option value="">Choisir dans la liste</option></select>
+          </div>
+          <div id="clarify" class="field-group" hidden>
+            <label for="detail-choice" id="detail-question"></label>
+            <select id="detail-choice"></select>
+          </div>
+          <div id="advice" role="status" aria-atomic="true"></div>
+          <div class="booking-actions" id="advice-actions" hidden>
+            <button type="button" class="btn btn-primary" id="use-advice">Choisir cette prestation</button>
+            <a class="btn btn-secondary" id="advice-link" hidden>Lire le guide</a>
+          </div>
+        </div>
+        <p class="simple-only mt-lg">Vous hésitez ? Demandez un appel. Vous n’avez rien à choisir pour être rappelé.</p>
+        <noscript><a class="btn btn-secondary" href="tel:+33651514160">Appeler Guillaume</a></noscript>
+      </div>
+      <div class="card" id="rappel" tabindex="-1">
+        <h2>Demander un rappel</h2>
+        <p class="wizard-note">Laissez votre prénom et votre numéro. Je vous rappelle pour comprendre votre besoin et discuter du tarif.</p>
+        <form name="rappel-itpro68" id="callback-form" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field">
+          <input type="hidden" name="form-name" value="rappel-itpro68"/>
+          <p hidden><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off"/></label></p>
+          <div class="grid-2">
+            <div class="field-group"><label for="callback-name">Prénom</label>
+              <input type="text" name="Prenom" id="callback-name" autocomplete="given-name" maxlength="70" required/></div>
+            <div class="field-group"><label for="callback-phone">Téléphone</label>
+              <input type="tel" name="Telephone" id="callback-phone" autocomplete="tel" inputmode="tel" maxlength="25" required/></div>
+          </div>
+          <p class="wizard-note">Ces informations servent uniquement à vous rappeler.</p>
+          <button type="submit" class="btn btn-emerald">Me faire rappeler</button>
+          <div id="callback-result" role="status" tabindex="-1" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <section class="section-alt" id="prestations">
     <div class="container">
       <!-- Bandeau géant visible uniquement en Mode Simplifié -->
@@ -221,6 +267,17 @@
         <span class="pill">Tarifs clairs et fixes</span>
         <h2>Des packs simples pour les particuliers, seniors et familles</h2>
         <p>Repérez votre problème dans la liste. Si vous hésitez entre deux prestations, appelez Guillaume ou choisissez « Je ne sais pas » dans le simulateur.</p>
+      </div>
+
+      <div id="comparison" hidden>
+        <button class="btn btn-secondary" id="toggle-compare" type="button" aria-expanded="false" aria-controls="compare-panel">Comparer deux prestations</button>
+        <div id="compare-panel" hidden>
+          <div class="grid-2">
+            <div class="card"><label for="compare-one">Première prestation</label><select id="compare-one"></select><div id="compare-first"></div></div>
+            <div class="card"><label for="compare-two">Deuxième prestation</label><select id="compare-two"></select><div id="compare-second"></div></div>
+          </div>
+          <p class="wizard-note" id="comparison-note" role="status"></p>
+        </div>
       </div>
 
       <div aria-label="Filtrer les packs particuliers" class="filter-bar simple-hide" role="group">
@@ -518,6 +575,10 @@
         <p>Choisissez votre besoin, puis la commune où je dois intervenir. Vous pouvez télécharger le pré-devis sans donner votre nom. Pour une visite chez un proche, indiquez sa commune et votre téléphone.</p>
       <p hidden id="catalog-error">Le simulateur est indisponible. Appelez Guillaume au <span data-config="phoneDisplay">06 51 51 41 60</span> pour une estimation.</p></div>
 
+      <div class="booking-actions" id="draft-actions" hidden>
+        <button class="btn btn-secondary" type="button" id="resume-draft">Reprendre mes prestations</button>
+        <button class="btn btn-secondary" type="button" id="clear-draft">Effacer la sélection enregistrée</button>
+      </div>
       <div aria-label="Étapes du simulateur de tarif" class="stepper" role="tablist">
         <button aria-controls="pane-1" aria-selected="true" class="step-tab active" data-step="1" id="tab-step-1" role="tab" tabindex="0" type="button">1. Mon problème</button>
         <button aria-controls="pane-2" aria-selected="false" class="step-tab" data-step="2" id="tab-step-2" role="tab" tabindex="-1" type="button">2. Ma commune</button>
@@ -549,6 +610,9 @@
             <div aria-labelledby="tab-step-1" class="wizard-pane active" id="pane-1" role="tabpanel">
               <h3>Étape 1 : Sélectionnez votre besoin</h3>
               <p class="wizard-copy">Cochez un ou plusieurs packs, ou l'option diagnostic si vous hésitez.</p>
+              <label class="recipient-option draft-choice"><input type="checkbox" id="remember-draft"/> Garder mes choix de prestations pendant 24 h sur cet appareil</label>
+              <p class="wizard-note">Ce brouillon exclut vos coordonnées, votre commune et votre message. Vous pouvez l’effacer en décochant la case.</p>
+              <p id="draft-status" role="status"></p>
               <div aria-live="polite" class="conflict-notice" id="conflict-notice" role="status"></div>
 
               <div class="sim-group-title">Si vous hésitez</div>
@@ -768,6 +832,7 @@
               </div>
 
               <div class="share-actions">
+                <button class="btn btn-secondary" type="button" id="print-quote">Imprimer le pré-devis</button>
                 <button class="btn btn-secondary" id="btn-download-pdf" type="button">
                   <svg aria-hidden="true" fill="none" focusable="false" height="16" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
                     Télécharger mon pré-devis PDF
@@ -800,6 +865,10 @@
               TVA non applicable, art. 293 B du CGI. Règlement sur place par virement instantané / Wero, chèque ou espèces (carte bancaire bientôt disponible).
           </p>
         </aside>
+      </div>
+      <div id="offline-tools" class="mt-lg" hidden>
+        <button id="offline-toggle" class="btn btn-secondary" type="button">Préparer le simulateur hors connexion</button>
+        <p id="offline-note" class="directory-note" role="status">Une copie du simulateur et du catalogue sur cet appareil permet de calculer et d’imprimer une estimation sans réseau. L’envoi demande une connexion.</p>
       </div>
     </div>
   </section>
@@ -846,6 +915,12 @@
         </div>
       </div>
       <nav aria-label="Pages locales par ville" class="city-links">
+        <a class="city-link-pill" href="depannage-informatique-bartenheim.html">Bartenheim (68)</a>
+        <a class="city-link-pill" href="depannage-informatique-huningue.html">Huningue (68)</a>
+        <a class="city-link-pill" href="depannage-informatique-village-neuf.html">Village-Neuf (68)</a>
+        <a class="city-link-pill" href="depannage-informatique-kembs.html">Kembs (68)</a>
+        <a class="city-link-pill" href="depannage-informatique-altkirch.html">Altkirch (68)</a>
+        <a class="city-link-pill" href="depannage-informatique-rixheim.html">Rixheim (68)</a>
         <a class="city-link-pill" href="depannage-informatique-saint-louis.html">Dépannage informatique Saint-Louis (68)</a>
         <a class="city-link-pill" href="depannage-informatique-sierentz.html">Dépannage informatique Sierentz (68)</a>
         <a class="city-link-pill" href="depannage-informatique-mulhouse.html">Dépannage informatique Mulhouse (68)</a>
@@ -853,6 +928,14 @@
         <a class="city-link-pill" href="depannage-informatique-strasbourg.html">Tournée informatique Strasbourg (67)</a>
         <a class="city-link-pill" href="premiere-visite.html">Guide : Ma première visite à domicile</a>
         <a class="city-link-pill" href="aide-demarches-en-ligne.html">Aide impôts, Ameli &amp; carte Vitale</a>
+      </nav>
+      <h3 class="mt-xl">Guides pratiques</h3>
+      <nav aria-label="Guides pratiques" class="city-links">
+        <a class="city-link-pill" href="pc-lent.html">PC lent</a>
+        <a class="city-link-pill" href="imprimante.html">Imprimante</a>
+        <a class="city-link-pill" href="wifi.html">Wi-Fi</a>
+        <a class="city-link-pill" href="sauvegarde.html">Sauvegarde</a>
+        <a class="city-link-pill" href="arnaques.html">Arnaques</a>
       </nav>
     </div>
   </section>
@@ -1046,6 +1129,7 @@
     </div>
   </section>
   </main>
+  <div id="print-sheet" hidden></div>
 
   <!-- Pied de page -->
   <footer>
@@ -1123,6 +1207,7 @@
 
   <script defer src="services.js?v=9"></script>
   <script defer src="app.js?v=9"></script>
-  <script defer src="simulateur.js?v=9.1"></script>
+  <script defer src="simulateur.js?v=10"></script>
+  <script defer src="parcours.js?v=10"></script>
 
 </body></html>
