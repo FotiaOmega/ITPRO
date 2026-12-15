@@ -70,6 +70,13 @@
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
 [[headers]]
+  for = "/itpro68-hors-ligne.zip"
+  [headers.values]
+    Content-Type = "application/zip"
+    Content-Disposition = 'attachment; filename="ITPRO68-hors-ligne.zip"'
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
   for = "/manifest.webmanifest"
   [headers.values]
     Content-Type = "application/manifest+json; charset=utf-8"
