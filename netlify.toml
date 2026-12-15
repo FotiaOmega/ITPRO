@@ -1,0 +1,111 @@
+# Configuration Netlify pour ITPRO68 (Redirections 301 propres, CSP stricte & Cache)
+
+[[redirects]]
+  from = "/index.html"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/pro"
+  to = "/pro.html"
+  status = 301
+
+[[redirects]]
+  from = "/entreprises"
+  to = "/pro.html"
+  status = 301
+
+[[redirects]]
+  from = "/particuliers"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/premiere-visite"
+  to = "/premiere-visite.html"
+  status = 301
+
+[[redirects]]
+  from = "/demarches"
+  to = "/aide-demarches-en-ligne.html"
+  status = 301
+
+[[redirects]]
+  from = "/aide-impots"
+  to = "/aide-demarches-en-ligne.html"
+  status = 301
+
+[[redirects]]
+  from = "/saint-louis"
+  to = "/depannage-informatique-saint-louis.html"
+  status = 301
+
+[[redirects]]
+  from = "/sierentz"
+  to = "/depannage-informatique-sierentz.html"
+  status = 301
+
+[[redirects]]
+  from = "/mulhouse"
+  to = "/depannage-informatique-mulhouse.html"
+  status = 301
+
+[[redirects]]
+  from = "/belfort"
+  to = "/depannage-informatique-belfort.html"
+  status = 301
+
+[[redirects]]
+  from = "/strasbourg"
+  to = "/depannage-informatique-strasbourg.html"
+  status = 301
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-ulpSTdwLOM4bhhFg76SGqjnp/dE8+mNaJh7aNfvehdA='; style-src 'self'; img-src 'self' data:; connect-src 'self' https://geo.api.gouv.fr; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/.well-known/security.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*.png"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/*.jpg"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/*.webp"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/*.svg"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
