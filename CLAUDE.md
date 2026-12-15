@@ -11,9 +11,11 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 - Données métier : tarifs et configuration dans `site/services.js` (`window.ITPRO68_DATA`), communes dans `site/communes.js`, repli sur geo.api.gouv.fr.
 - Hors ligne : service worker `site/hors-ligne.js` (réseau prioritaire, cache sur demande).
 - Outillage (racine, jamais publié) : Node 22, npm (`package-lock.json`), ESLint 10, html-validate, Vitest, Playwright + axe-core, CI GitHub Actions (`.github/workflows/qualite.yml`) avec gitleaks.
-- Base de données / back-end : aucun pour l'instant. Stack cible à décider (docs/decisions.md, D-010).
+- Application (espace client, paiement, CRM, planning) dans `app/` (D-010) : SvelteKit 3 + Svelte 5 (TypeScript, rendu serveur, adaptateur Node), PostgreSQL 16 via `pg`, migrations SQL réversibles node-pg-migrate, Argon2id via `@node-rs/argon2`, paiement Mollie (D-012). Hébergement UE.
+- Particularités SvelteKit 3 : configuration dans `app/vite.config.ts` (pas de svelte.config.js) ; imports `#lib/...` avec extension (`#lib/server/journal.ts`) ; types des hooks dans `@sveltejs/kit/hooks` ; contrôle d'origine CSRF actif par défaut.
 
 ## Arborescence
+- `app/` : application serveur (`src/lib/server/` : configuration, base, journal, limiteur ; `migrations/` ; `e2e/`).
 - `site/` : tout ce qui est servi publiquement (URL identiques à la racine du domaine).
 - `scripts/` : `verifier-publication.mjs` (commande de build Netlify), `serveur-local.mjs` (serveur local avec les en-têtes de netlify.toml).
 - `tests/unit/` (Vitest), `tests/e2e/` (Playwright).
@@ -27,7 +29,9 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 - Build : `npm run build` (vérifie site/ : aucun fichier privé, scripts inline couverts par la CSP, liens locaux et redirections valides)
 - Tout vérifier : `npm run check`
 - Serveur local : `npm run serve` puis http://127.0.0.1:4173
-- Migrations : sans objet (pas de base). À définir avec la stack back-end.
+- Application (`cd app`) : `npm ci`, `npm run check` (types), `npm test` (unitaires + base PostgreSQL de test), `npm run test:e2e`, `npm run build`.
+- Migrations (`cd app`, variable `DATABASE_URL`) : `npm run migrer`, `npm run migrer:annuler` (une étape), `npm run migration:creer -- nom`. Chaque fichier SQL contient `-- Up Migration` et `-- Down Migration`.
+- Base locale : `service postgresql start` ; bases `itpro_dev` et `itpro_test` (voir `app/.env.example`).
 - Après modification d'un script inline : recalculer son hash sha256 dans la CSP de `netlify.toml` (le build échoue sinon).
 
 ## Règles non négociables

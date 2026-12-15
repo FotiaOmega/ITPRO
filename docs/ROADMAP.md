@@ -100,7 +100,7 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
 - Objectif : trancher framework, base, hébergement (UE), e-mail transactionnel, stockage des PDF.
 - Critères d'acceptation : décision écrite dans docs/decisions.md, validée par Guillaume ; CLAUDE.md mis à jour.
 - Tests attendus : sans objet (décision).
-- Statut : À faire — bloquant pour S-06 et toutes les phases suivantes.
+- Statut : Fait (2026-12-15) : D-010, D-012, D-013 validées par Guillaume.
 
 ### S-06 — Squelette back-end sécurisé
 - Objectif : base saine pour toutes les fonctions privées.
@@ -111,7 +111,9 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
   - Protection CSRF, limitation de débit, en-têtes de sécurité, gestion d'erreurs sans fuite.
   - Horodatages stockés en UTC, affichés en Europe/Paris.
 - Tests attendus : test de migration aller-retour ; test que le logger masque e-mail et téléphone ; test CSRF refusé sans jeton.
-- Statut : À faire.
+- Statut : Fait (2026-12-15).
+- Réalisé : application SvelteKit 3 dans `app/` ; configuration par variables d'environnement validée (HTTPS exigé en production) ; journal JSON masquant e-mails, téléphones, cartes, IBAN et champs sensibles ; pool PostgreSQL en UTC et transactions ; première migration (journal d'audit) avec test aller-retour ; limitation de débit des écritures (30/min/IP) ; CSP stricte (seul le style de l'annonceur d'accessibilité est autorisé par hash) et en-têtes de sécurité ; erreurs génériques avec référence ; CSRF (contrôle d'origine natif) ; job CI avec PostgreSQL. 20 tests unitaires/base, 6 tests e2e.
+- Limite connue : le limiteur est en mémoire (une seule instance). En production derrière un proxy, définir `ADDRESS_HEADER=x-forwarded-for` et `XFF_DEPTH` selon l'hébergeur.
 
 ### S-07 — Catalogue de tarifs côté serveur
 - Objectif : une seule source de vérité des prix, côté serveur.

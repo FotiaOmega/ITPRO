@@ -11,6 +11,8 @@
 - Politique de confidentialité complète (`confidentialite.html`), liée depuis chaque formulaire et chaque page.
 - En-tête HSTS ; contrôle automatique que les tarifs du ZIP hors ligne restent ceux du site.
 
+- Socle de l'application `app/` (SvelteKit, PostgreSQL, migrations réversibles, journal sans données personnelles, limitation de débit, CSP stricte), testé en CI.
+
 ### Modifié
 - Plus aucun pack payant pré-coché dans les simulateurs (site et ZIP hors ligne).
 - Le simulateur délègue son calcul à `tarifs.js` (totaux affichés inchangés) ; la copie hors ligne inclut ce module.

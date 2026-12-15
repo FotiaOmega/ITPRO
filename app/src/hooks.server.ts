@@ -1,0 +1,46 @@
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
+import { randomUUID } from 'node:crypto';
+import { journal } from '#lib/server/journal.ts';
+import { creerLimiteur } from '#lib/server/limiteur.ts';
+
+// Toute requête qui modifie quelque chose est limitée par adresse IP (anti force brute / spam).
+const limiteurEcritures = creerLimiteur({ limite: 30, fenetreMs: 60_000 });
+
+const ENTETES_SECURITE: Record<string, string> = {
+	'Strict-Transport-Security': 'max-age=31536000',
+	'X-Content-Type-Options': 'nosniff',
+	'X-Frame-Options': 'DENY',
+	'Referrer-Policy': 'strict-origin-when-cross-origin',
+	'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+	'Cross-Origin-Opener-Policy': 'same-origin'
+};
+
+export const handle: Handle = async ({ event, resolve }) => {
+	event.locals.requeteId = randomUUID();
+
+	if (event.request.method !== 'GET' && event.request.method !== 'HEAD') {
+		const decision = limiteurEcritures.autoriser(event.getClientAddress());
+		if (!decision.autorise) {
+			journal.avertissement('limite de débit atteinte', { requeteId: event.locals.requeteId, route: event.route.id });
+			return new Response('Trop de demandes. Réessayez dans une minute.', {
+				status: 429,
+				headers: { 'Retry-After': String(decision.attenteSecondes), 'Content-Type': 'text/plain; charset=utf-8' }
+			});
+		}
+	}
+
+	const reponse = await resolve(event);
+	for (const [nom, valeur] of Object.entries(ENTETES_SECURITE)) reponse.headers.set(nom, valeur);
+	reponse.headers.set('X-Request-Id', event.locals.requeteId);
+	if (event.locals.pasDeCache) reponse.headers.set('Cache-Control', 'no-store');
+	return reponse;
+};
+
+// Erreur inattendue : détail dans le journal (masqué), message générique pour le visiteur.
+export const handleError: HandleServerError = (capture) => {
+	const requeteId = capture.event.locals.requeteId ?? randomUUID();
+	if (capture.kind === 'framework' || capture.kind === 'validation') return { message: capture.error.message, requeteId };
+	if (capture.kind === 'app') return { ...capture.error, requeteId };
+	journal.erreur('erreur serveur', { requeteId, route: capture.event.route.id, erreur: capture.error });
+	return { message: 'Une erreur est survenue. Réessayez ou appelez Guillaume au 06 51 51 41 60.', requeteId };
+};
