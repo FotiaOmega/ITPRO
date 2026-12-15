@@ -77,10 +77,13 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 
 ### D-010 — Stack back-end, base de données et hébergement
 - Besoin : espace client, paiement, CRM/facturation, planning.
-- Statut : Proposé — en attente de validation (question posée lors de l'audit).
+- Recommandation : application Node.js/TypeScript (framework web full-stack type SvelteKit ou Next.js), PostgreSQL géré, hébergée dans l'UE (Scaleway ou Clever Cloud) ; site vitrine conservé sur Netlify. Raisons : réutilise `tarifs.js` et l'outillage actuel ; PostgreSQL apporte transactions et contraintes (numérotation sans trou, anti double réservation) ; hébergement UE supprime le transfert hors UE pour les données clients et factures.
+- Statut : Proposé — en attente de validation.
 
 ### D-012 — Fournisseur de paiement (Stripe Checkout ou Mollie)
+- Recommandation : Mollie (société européenne, Wero/virement/carte sur page hébergée, webhooks simples). Stripe Checkout reste valable si l'outillage Stripe est préféré.
 - Statut : Proposé — en attente de validation.
 
 ### D-013 — Calcul des temps de trajet et synchronisation d'agenda
+- Recommandation : OpenRouteService (gratuit jusqu'à un quota, européen) avec repli sur l'estimation actuelle ; flux ICS en lecture seule vers l'agenda de Guillaume dans un premier temps.
 - Statut : Proposé — en attente de validation.
