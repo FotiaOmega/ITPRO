@@ -881,9 +881,19 @@
           </p>
         </aside>
       </div>
-      <div id="offline-tools" class="mt-lg" hidden>
-        <button id="offline-toggle" class="btn btn-secondary" type="button">Préparer le simulateur et les fiches hors connexion</button>
-        <p id="offline-note" class="directory-note" role="status">Une copie du simulateur, des 20 fiches et du livret PDF vous permet de les consulter et de les imprimer sans réseau. L’envoi demande une connexion.</p>
+      <div id="telechargements" class="card mt-xl">
+        <h3>Garder le simulateur et les fiches hors connexion</h3>
+        <p class="wizard-note">Sur ordinateur, téléchargez les deux simulateurs et les 20 fiches. Pour lire ou imprimer les fiches sur téléphone, choisissez le PDF.</p>
+        <div class="booking-actions">
+          <a class="btn btn-primary" href="itpro68-hors-ligne.zip" download="ITPRO68-hors-ligne.zip">Télécharger le simulateur et les fiches (ZIP)</a>
+          <a class="btn btn-secondary" href="fiches-itpro68.pdf" download="ITPRO68-fiches.pdf">Télécharger les 20 fiches (PDF)</a>
+        </div>
+        <p class="directory-note">Dans Téléchargements, décompressez le ZIP avec « Extraire tout » sous Windows ou un double-clic sur Mac. Ouvrez ensuite <strong>Ouvrir-ITPRO68.html</strong> dans le dossier extrait.</p>
+        <p class="directory-note">Le calcul et l’impression fonctionnent sans Internet. Pour envoyer une demande, revenez sur le site en ligne.</p>
+        <div id="offline-tools" class="share-actions" hidden>
+          <button id="offline-toggle" class="btn btn-secondary" type="button" aria-describedby="offline-note">Garder une copie dans ce navigateur</button>
+          <p id="offline-note" class="directory-note" role="status">Cette option conserve le simulateur et les fiches dans ce navigateur, sans créer de fichier dans Téléchargements.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -1223,7 +1233,7 @@
   <script defer src="services.js?v=9"></script>
   <script defer src="app.js?v=9"></script>
   <script defer src="simulateur.js?v=10"></script>
-  <script defer src="parcours.js?v=11"></script>
+  <script defer src="parcours.js?v=11.1"></script>
   <script defer src="fiches.js?v=11"></script>
 
 </body></html>

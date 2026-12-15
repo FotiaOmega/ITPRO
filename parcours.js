@@ -175,14 +175,14 @@
 /* Copie volontaire des fichiers publics du simulateur. */
 (async function () {
   "use strict";
-  if (!("serviceWorker" in navigator) || !window.caches || !window.isSecureContext) return;
+  if (location.protocol === "file:" || !("serviceWorker" in navigator) || !window.caches || !window.isSecureContext) return;
   const toggle = document.getElementById("offline-toggle");
   const note = document.getElementById("offline-note");
   const cacheName = "itpro68-sim-v10";
   const workerURL = new URL("hors-ligne.js", document.baseURI);
   const scope = new URL("./", document.baseURI);
   const files = ["./", "pro.html", "styles.css?v=10", "services.js?v=9", "app.js?v=9",
-    "simulateur.js?v=10", "parcours.js?v=11", "communes.js?v=9", "outils.js?v=9",
+    "simulateur.js?v=10", "parcours.js?v=11.1", "communes.js?v=9", "outils.js?v=9",
     "aide-informatique.html", "fiches.js?v=11", "fiches.css?v=11", "fiches-itpro68.pdf",
     "guillaume-kienlen.webp", "favicon.svg", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png"];
   const description = note.textContent;
@@ -193,13 +193,17 @@
   warning.setAttribute("role", "status");
   warning.textContent = "Hors connexion. Vous pouvez préparer un devis. Les tarifs sont à confirmer et l’envoi sera possible une fois reconnecté.";
   document.querySelector("#simulateur .section-header").append(warning);
-  function showNetwork() { warning.hidden = navigator.onLine; }
+  const archive = document.querySelector('#telechargements a[download$=".zip"]');
+  function showNetwork() {
+    warning.hidden = navigator.onLine;
+    archive.hidden = !navigator.onLine;
+  }
   showNetwork();
   window.addEventListener("offline", showNetwork);
   window.addEventListener("online", showNetwork);
   function showState() {
-    toggle.textContent = active ? "Supprimer la copie hors connexion" : "Préparer le simulateur et les fiches hors connexion";
-    note.textContent = active ? "Le simulateur, les 20 fiches et le livret PDF sont disponibles hors connexion. Les tarifs sont à confirmer. L’envoi et RustDesk nécessitent Internet." : description;
+    toggle.textContent = active ? "Supprimer la copie de ce navigateur" : "Garder une copie dans ce navigateur";
+    note.textContent = active ? "Copie enregistrée dans ce navigateur. Rouvrez ce site ici, même sans Internet, pour consulter les fiches ou calculer un devis. Les tarifs restent à confirmer." : description;
     if (legacy) note.textContent = "Cette copie contient uniquement le simulateur. Pour inclure les fiches, supprimez la copie puis préparez-en une nouvelle.";
   }
   try {
@@ -220,7 +224,7 @@
         }
         await caches.delete(cacheName);
       } else {
-        note.textContent = "Préparation en cours…";
+        note.textContent = "Enregistrement dans ce navigateur…";
         const cache = await caches.open(cacheName);
         await cache.addAll(files.map(path => new Request(new URL(path, scope), {cache: "reload"})));
         const registration = await navigator.serviceWorker.register(workerURL, {scope: scope.href});
@@ -231,7 +235,7 @@
       showState();
     } catch (_) {
       if (!active) await caches.delete(cacheName).catch(() => {});
-      note.textContent = "Opération impossible. Vérifiez la connexion et les autorisations de stockage du navigateur.";
+      note.textContent = "Ce navigateur n’a pas pu enregistrer la modification. Vérifiez la connexion et les autorisations de stockage. Vous pouvez aussi télécharger le ZIP ou le PDF en ligne.";
     } finally { toggle.disabled = false; }
   });
 })();
