@@ -628,11 +628,29 @@
       document.getElementById("remote-notice").hidden = !remote;
       document.getElementById("commune-selector-block").hidden = remote;
       var slot = document.getElementById("client-slot");
-      var suggested = remote ? 3 : state.tour && state.regular ? 2 : 0;
-      if (slot.dataset.suggested !== String(suggested)) {
-        slot.selectedIndex = suggested;
-        slot.dataset.suggested = String(suggested);
+      var tourDate = state.tour ? nextTourDate(activeCommune.dept) : "";
+      var monthly = state.tour && state.regular;
+      var saturdayOnly = state.checked.some(function (cb) {
+        return cb.dataset.id === "journee_samedi" || cb.dataset.id === "demi_journee";
+      });
+      var allowed = remote ? ["remote"] : monthly ? ["tour"] : saturdayOnly ? ["saturday"] : ["week", "saturday"];
+      var options = Array.from(slot.options);
+      options.forEach(function (option) {
+        var type = option.dataset.slot;
+        option.disabled = option.hidden = !allowed.includes(type);
+        if (type === "tour" && monthly) {
+          option.textContent = "Tournée " + activeCommune.dept;
+          option.value = option.textContent + " • " + tourDate + " (à confirmer)";
+        }
+      });
+      if (slot.selectedIndex < 0 || slot.options[slot.selectedIndex].disabled) {
+        slot.selectedIndex = options.findIndex(function (option) { return !option.disabled; });
       }
+      document.getElementById("slot-help").textContent = monthly
+        ? "Le " + tourDate + ", à confirmer. Pour une visite hors tournée, revenez à l’étape 2."
+        : remote
+          ? "Vous pouvez préciser vos disponibilités dans le message."
+          : saturdayOnly ? "Ce forfait est proposé le samedi." : "Guillaume vous rappellera pour fixer l’heure.";
       var notice = document.getElementById("tour-notice");
       notice.hidden = !state.tour;
       if (state.tour) {
@@ -640,7 +658,7 @@
         document.getElementById("tour-notice-title").textContent =
           "Tournée dans le " + state.tour.area + " (" + dept + ")";
         document.getElementById("tour-notice-text").textContent =
-          "Date prévue, à confirmer avec Guillaume • " + nextTourDate(dept) + ".";
+          "Date prévue, à confirmer avec Guillaume • " + tourDate + ".";
         notice.querySelectorAll("label span").forEach(function (el, i) {
           el.textContent =
             i === 0
@@ -690,7 +708,9 @@
         travelEl.style.color = state.travel === 0 ? "var(--emerald)" : "var(--cyan)";
       }
       if (grandEl && grandEl.textContent !== state.totalLabel) grandEl.textContent = state.totalLabel;
-      document.getElementById("final-summary").textContent = state.zoneDesc + " · " + state.totalLabel;
+      var names = state.checked.map(function (cb) { return cb.dataset.name; });
+      document.getElementById("final-summary").textContent = [names.join(", "), state.zoneDesc, state.totalLabel]
+        .filter(Boolean).join(" · ");
       updateContactFields(state);
     }
 
@@ -818,9 +838,6 @@
       var msgBody =
         prefix +
         NL +
-        "- Packs : " +
-        srvSummary +
-        NL +
         "- Zone : " +
         state.zoneDesc +
         NL +
@@ -829,6 +846,9 @@
         NL +
         "- Créneau : " +
         slotVal +
+        NL +
+        "- Packs : " +
+        srvSummary +
         (parrainVal ? NL + "- Parrainage (-" + CFG.referralBonusEur + " € à confirmer) : " + parrainVal : "") +
         (companyVal ? NL + "- Entreprise : " + companyVal : "") +
         (nameVal ? NL + "- Contact : " + nameVal : "") +
@@ -838,7 +858,8 @@
 
       function encodedMessage(limit) {
         // Ne pas couper un caractère Unicode en deux (ex. emoji).
-        return encodeURIComponent(Array.from(msgBody).slice(0, limit).join(""));
+        var chars = Array.from(msgBody);
+        return encodeURIComponent(chars.length > limit ? chars.slice(0, limit - 1).join("") + "…" : msgBody);
       }
       var mailLink = document.getElementById("direct-email-link");
       var smsLink = document.getElementById("direct-sms-link");
@@ -952,24 +973,34 @@
       });
     }
 
-    function chooseAidant() {
-      var radio = document.querySelector('input[name="pour_qui"][value="Un proche (Aidant familial)"]');
+    var explicitChoice = false;
+    var manualRecipient = false;
+    var edits = 0;
+    function syncRecipient() {
+      if (isProPage || manualRecipient) return;
+      var aidant = bookingForm.querySelector('.srv-check[data-id="aidant"]:checked');
+      var radio = bookingForm.querySelector(aidant ? 'input[name="pour_qui"][value="Un proche (Aidant familial)"]'
+        : 'input[name="pour_qui"][value="Moi-même"]');
       if (radio) radio.checked = true;
     }
     document.querySelectorAll(".pick-service").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var targetId = btn.dataset.srv;
         clearFeedback();
+        edits++;
+        // Le forfait proposé à l’ouverture ne vaut pas sélection par le client.
+        var keepSelection = targetId === "ssd" || (btn.hasAttribute("data-add") && explicitChoice);
+        explicitChoice = true;
         var selected;
         document.querySelectorAll(".srv-check").forEach(function (cb) {
-          if (targetId !== "ssd") cb.checked = false;
+          if (!keepSelection) cb.checked = false;
           if (cb.dataset.id === targetId) {
             cb.checked = true;
             selected = cb;
           }
         });
         enforceServiceExclusions(selected);
-        if (targetId === "aidant") chooseAidant();
+        syncRecipient();
         updateSummary();
         goToStep(1, true, true);
       });
@@ -977,8 +1008,9 @@
 
     document.querySelectorAll(".srv-check").forEach(function (cb) {
       cb.addEventListener("change", function () {
-        if (cb.checked && cb.dataset.id === "aidant") chooseAidant();
+        explicitChoice = true;
         enforceServiceExclusions(cb);
+        syncRecipient();
         updateSummary();
       });
     });
@@ -986,10 +1018,13 @@
       r.addEventListener("change", updateSummary);
     });
     document.querySelectorAll('input[name="pour_qui"]').forEach(function (r) {
-      r.addEventListener("change", updateSummary);
+      r.addEventListener("change", function () {
+        manualRecipient = true;
+        updateContactFields();
+      });
     });
     bookingForm.querySelectorAll('[id^="client-"]').forEach(function (el) {
-      el.addEventListener("input", function () {
+      el.addEventListener(el.tagName === "SELECT" ? "change" : "input", function () {
         updateContactFields();
       });
     });
@@ -1016,7 +1051,8 @@
       document.querySelectorAll(".srv-check").forEach(function (cb) {
         cb.checked = cb.dataset.id === urlPack;
       });
-      if (urlPack === "aidant") chooseAidant();
+      explicitChoice = true;
+      syncRecipient();
     }
     goToStep(1, false, false);
     updateSummary();
@@ -1041,7 +1077,10 @@
         el.removeAttribute("aria-describedby");
       });
     }
-    bookingForm.addEventListener("input", clearFeedback);
+    bookingForm.addEventListener("input", function () {
+      edits++;
+      clearFeedback();
+    });
     bookingForm.addEventListener("submit", async function (e) {
       e.preventDefault();
       if (submitBtn.disabled || document.getElementById("bot-field").value) return;
@@ -1078,6 +1117,8 @@
         params.set(key, bookingForm.elements.namedItem(key).value);
       });
       var label = submitBtn.textContent;
+      var submittedEdits = edits;
+      var submittedRevision = revision;
       var ctrl = window.AbortController ? new AbortController() : null;
       var timer =
         ctrl &&
@@ -1094,7 +1135,13 @@
           signal: ctrl ? ctrl.signal : undefined
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
+        if (edits !== submittedEdits || revision !== submittedRevision) {
+          return feedback("Demande initiale transmise. Vos changements depuis l’envoi sont conservés ici. Ils n’ont pas été envoyés.", true);
+        }
         bookingForm.reset();
+        bookingForm.querySelectorAll(".srv-check").forEach(function (cb) { cb.checked = false; });
+        explicitChoice = false;
+        manualRecipient = false;
         revision++;
         activeCommune = null;
         communeDirty = false;
@@ -1102,6 +1149,7 @@
         clearCommuneError();
         showConflictNotice("");
         updateSummary();
+        goToStep(1, false, false);
         feedback(
           "Demande transmise à ITPRO68. Guillaume vous recontactera pour confirmer le prix et le rendez-vous.",
           true

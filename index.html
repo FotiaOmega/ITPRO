@@ -543,6 +543,8 @@
             <textarea aria-hidden="true" class="hidden-honeypot" id="hidden-message" name="Message" tabindex="-1"></textarea>
             <input id="hidden-whatsapp" name="Repondre_WhatsApp" type="hidden"/>
 
+            <div aria-live="polite" class="alert-box" id="form-feedback" role="status" tabindex="-1"></div>
+
             <!-- ÉTAPE 1 -->
             <div aria-labelledby="tab-step-1" class="wizard-pane active" id="pane-1" role="tabpanel">
               <h3>Étape 1 : Sélectionnez votre besoin</h3>
@@ -740,12 +742,13 @@
                 </div>
                 <div class="field-group">
                   <label for="client-slot">Créneau souhaité</label>
-                  <select id="client-slot">
-                    <option value="En semaine dès 17 h 30">En semaine dès 17 h 30</option>
-                    <option value="Le samedi (journée)">Le samedi (journée)</option>
-                    <option value="Tournée mensuelle 90 ou 67">Tournée mensuelle 90 ou 67</option>
-                    <option value="Assistance à distance">Assistance à distance</option>
+                  <select aria-describedby="slot-help" id="client-slot">
+                    <option data-slot="week" value="En semaine dès 17 h 30">En semaine dès 17 h 30</option>
+                    <option data-slot="saturday" value="Le samedi (journée)">Le samedi (journée)</option>
+                    <option data-slot="tour" value="Tournée mensuelle 90 ou 67">Tournée mensuelle 90 ou 67</option>
+                    <option data-slot="remote" value="Assistance à distance">Assistance à distance</option>
                   </select>
+                  <small class="directory-note" id="slot-help"></small>
                 </div>
               </div>
 
@@ -763,8 +766,6 @@
                 <button class="btn btn-secondary" id="back-to-2" type="button">← Retour</button>
                 <button class="btn btn-primary" id="submit-rdv-btn" type="submit">Envoyer ma demande de rendez-vous</button>
               </div>
-
-              <div aria-live="polite" class="alert-box" id="form-feedback" role="status" tabindex="-1"></div>
 
               <div class="share-actions">
                 <button class="btn btn-secondary" id="btn-download-pdf" type="button">
@@ -1122,6 +1123,6 @@
 
   <script defer src="services.js?v=9"></script>
   <script defer src="app.js?v=9"></script>
-  <script defer src="simulateur.js?v=9"></script>
+  <script defer src="simulateur.js?v=9.1"></script>
 
 </body></html>

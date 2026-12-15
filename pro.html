@@ -232,7 +232,7 @@
           </div>
           <p class="caption">Déblocage rapide à distance : boîte mail pro, logiciel bureautique, imprimante réseau ou réglage urgent sans attendre.</p>
           <div class="pack-footer">
-            <button aria-label="Ajouter au devis Pro • Dépannage Express À Distance Pro" class="btn btn-secondary pick-service full-width" data-srv="pro_distance" type="button">Ajouter au devis Pro</button>
+            <button aria-label="Ajouter au devis Pro • Dépannage Express À Distance Pro" class="btn btn-secondary pick-service full-width" data-srv="pro_distance" data-add type="button">Ajouter au devis Pro</button>
           </div>
         </article>
 
@@ -248,7 +248,7 @@
           </div>
           <p class="caption">Mise en route d'un ordinateur pro neuf, configuration boîte mail professionnelle, logiciels métiers et transfert complet des dossiers.</p>
           <div class="pack-footer">
-            <button aria-label="Ajouter au devis Pro • Pack Installation Poste Pro Clé en Main" class="btn btn-secondary pick-service full-width" data-srv="poste_pro" type="button">Ajouter au devis Pro</button>
+            <button aria-label="Ajouter au devis Pro • Pack Installation Poste Pro Clé en Main" class="btn btn-secondary pick-service full-width" data-srv="poste_pro" data-add type="button">Ajouter au devis Pro</button>
           </div>
         </article>
 
@@ -264,7 +264,7 @@
           </div>
           <p class="caption">Mise en place d'une sauvegarde automatique de vos dossiers comptables, devis et factures sur disque externe ou cloud, avec test de récupération.</p>
           <div class="pack-footer">
-            <button aria-label="Ajouter au devis Pro • Pack Sauvegarde Devis &amp; Factures" class="btn btn-secondary pick-service full-width" data-srv="backup_pro" type="button">Ajouter au devis Pro</button>
+            <button aria-label="Ajouter au devis Pro • Pack Sauvegarde Devis &amp; Factures" class="btn btn-secondary pick-service full-width" data-srv="backup_pro" data-add type="button">Ajouter au devis Pro</button>
           </div>
         </article>
 
@@ -280,7 +280,7 @@
           </div>
           <p class="caption">Mise au propre des accès de l'entreprise, gestionnaire de mots de passe partagé proprement, double validation et protection contre les faux RIB/mails.</p>
           <div class="pack-footer">
-            <button aria-label="Ajouter au devis Pro • Pack Sécurité Mail &amp; Mots de Passe TPE" class="btn btn-secondary pick-service full-width" data-srv="phishing_tpe" type="button">Ajouter au devis Pro</button>
+            <button aria-label="Ajouter au devis Pro • Pack Sécurité Mail &amp; Mots de Passe TPE" class="btn btn-secondary pick-service full-width" data-srv="phishing_tpe" data-add type="button">Ajouter au devis Pro</button>
           </div>
         </article>
 
@@ -312,7 +312,7 @@
           </div>
           <p class="caption">Installation d'un boîtier de stockage partagé (NAS) au bureau, séparation du Wi-Fi équipe / Wi-Fi clients et partage d'imprimantes.</p>
           <div class="pack-footer">
-            <button aria-label="Ajouter au devis Pro • Pack Réseau Bureau, Wi-Fi &amp; NAS Partagé" class="btn btn-secondary pick-service full-width" data-srv="nas_reseau" type="button">Ajouter au devis Pro</button>
+            <button aria-label="Ajouter au devis Pro • Pack Réseau Bureau, Wi-Fi &amp; NAS Partagé" class="btn btn-secondary pick-service full-width" data-srv="nas_reseau" data-add type="button">Ajouter au devis Pro</button>
           </div>
         </article>
 
@@ -328,7 +328,7 @@
           </div>
           <p class="caption">Vérification mensuelle des sauvegardes et mises à jour + 3 interventions prioritaires (à distance ou sur place) incluses sur le trimestre.</p>
           <div class="pack-footer">
-            <button aria-label="Ajouter au devis Pro • Forfait Suivi &amp; Tranquillité Pro (3 mois)" class="btn btn-secondary pick-service full-width" data-srv="suivi_trimestriel" type="button">Ajouter au devis Pro</button>
+            <button aria-label="Ajouter au devis Pro • Forfait Suivi &amp; Tranquillité Pro (3 mois)" class="btn btn-secondary pick-service full-width" data-srv="suivi_trimestriel" data-add type="button">Ajouter au devis Pro</button>
           </div>
         </article>
 
@@ -344,7 +344,7 @@
           </div>
           <p class="caption">Passage en revue complet de vos postes, box, Wi-Fi, sauvegardes et mots de passe, nettoyage, mises à jour et fiche récapitulative claire.</p>
           <div class="pack-footer">
-            <button aria-label="Ajouter au devis Pro • Bilan Complet &amp; Remise à Niveau TPE" class="btn btn-secondary pick-service full-width" data-srv="bilan_parc" type="button">Ajouter au devis Pro</button>
+            <button aria-label="Ajouter au devis Pro • Bilan Complet &amp; Remise à Niveau TPE" class="btn btn-secondary pick-service full-width" data-srv="bilan_parc" data-add type="button">Ajouter au devis Pro</button>
           </div>
         </article>
 
@@ -470,6 +470,8 @@
             <input id="hidden-creneau" name="Creneau" type="hidden"/><input id="hidden-parrainage" name="Parrainage" type="hidden"/>
             <textarea aria-hidden="true" class="hidden-honeypot" id="hidden-message" name="Message" tabindex="-1"></textarea>
             <input id="hidden-whatsapp" name="Repondre_WhatsApp" type="hidden"/>
+
+            <div aria-live="polite" class="alert-box" id="form-feedback" role="status" tabindex="-1"></div>
 
             <!-- ÉTAPE 1 PRO -->
             <div aria-labelledby="tab-step-1" class="wizard-pane active" id="pane-1" role="tabpanel">
@@ -644,12 +646,13 @@
 
               <div class="field-group">
                 <label for="client-slot">Créneau d'intervention souhaité</label>
-                <select id="client-slot">
-                  <option value="Le samedi (journée ou demi-journée)">Le samedi (journée ou demi-journée)</option>
-                  <option value="En semaine dès 17 h 30 (après fermeture)">En semaine dès 17 h 30 (après fermeture)</option>
-                  <option value="Tournée mensuelle 90 ou 67">Tournée mensuelle 90 ou 67</option>
-                  <option value="Intervention à distance">Intervention à distance</option>
+                <select aria-describedby="slot-help" id="client-slot">
+                  <option data-slot="saturday" value="Le samedi (journée ou demi-journée)">Le samedi (journée ou demi-journée)</option>
+                  <option data-slot="week" value="En semaine dès 17 h 30 (après fermeture)">En semaine dès 17 h 30 (après fermeture)</option>
+                  <option data-slot="tour" value="Tournée mensuelle 90 ou 67">Tournée mensuelle 90 ou 67</option>
+                  <option data-slot="remote" value="Intervention à distance">Intervention à distance</option>
                 </select>
+                <small class="directory-note" id="slot-help"></small>
               </div>
 
               <div class="field-group">
@@ -661,8 +664,6 @@
                 <button class="btn btn-secondary" id="back-to-2" type="button">← Retour</button>
                 <button class="btn btn-primary" id="submit-rdv-btn" type="submit">Envoyer ma demande de devis Pro</button>
               </div>
-
-              <div aria-live="polite" class="alert-box" id="form-feedback" role="status" tabindex="-1"></div>
 
               <div class="share-actions">
                 <button class="btn btn-secondary" id="btn-download-pdf" type="button">
@@ -1014,6 +1015,6 @@
 
   <script defer src="services.js?v=9"></script>
   <script defer src="app.js?v=9"></script>
-  <script defer src="simulateur.js?v=9"></script>
+  <script defer src="simulateur.js?v=9.1"></script>
 
 </body></html>
