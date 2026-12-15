@@ -14,6 +14,7 @@
 - Socle de l'application `app/` (SvelteKit, PostgreSQL, migrations réversibles, journal sans données personnelles, limitation de débit, CSP stricte), testé en CI.
 - Calcul des devis côté serveur, à partir des mêmes données et du même code que le simulateur.
 - Espace client : inscription avec confirmation d'adresse, connexion, déconnexion, mot de passe oublié.
+- Paiement en ligne par Mollie depuis l'espace client : commande au montant calculé par le serveur, suivi des paiements, échecs et remboursements.
 
 ### Modifié
 - Les tarifs se modifient dans `partage/catalogue.json` (fichiers du site générés).

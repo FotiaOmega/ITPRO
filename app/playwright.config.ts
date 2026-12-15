@@ -10,8 +10,8 @@ export default defineConfig({
 	forbidOnly: !!process.env.CI,
 	reporter: process.env.CI ? 'github' : 'list',
 	use: { baseURL: `http://127.0.0.1:${port}`, trace: 'off', extraHTTPHeaders: { 'x-forwarded-for': '10.1.1.1' } },
-	webServer: {
-		command: `npm run build && DATABASE_URL=${URL_TEST} npm run migrer && node build`,
+	webServer: [{ command: 'node e2e/faux-mollie.mjs', url: 'http://127.0.0.1:4175/v2/payments/x', reuseExistingServer: false }, {
+		command: `npm run build && DATABASE_URL=${URL_TEST} npm run migrer && node serveur.js`,
 		url: `http://127.0.0.1:${port}/sante`,
 		reuseExistingServer: false,
 		timeout: 120_000,
@@ -23,7 +23,10 @@ export default defineConfig({
 			// Derrière le proxy de l'hébergeur, l'IP réelle vient de cet en-tête ; les tests s'en servent pour simuler des visiteurs.
 			ADDRESS_HEADER: 'x-forwarded-for',
 			XFF_DEPTH: '1',
-			EMAIL_DOSSIER_TEST: DOSSIER_COURRIELS
+			EMAIL_DOSSIER_TEST: DOSSIER_COURRIELS,
+			MOLLIE_API_KEY: 'test_e2e',
+			MOLLIE_API_URL: 'http://127.0.0.1:4175/v2',
+			MOLLIE_CHECKOUT_ORIGIN: 'http://127.0.0.1:4175'
 		}
-	}
+	}]
 });

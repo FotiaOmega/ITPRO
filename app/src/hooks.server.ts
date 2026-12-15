@@ -16,11 +16,20 @@ const ENTETES_SECURITE: Record<string, string> = {
 	'Cross-Origin-Opener-Policy': 'same-origin'
 };
 
+/** Adresse du visiteur ; sans en-tête du proxy (appel direct), toutes ces requêtes partagent un même compteur. */
+function adresseClient(event: { getClientAddress: () => string }) {
+	try {
+		return event.getClientAddress();
+	} catch {
+		return 'adresse-inconnue';
+	}
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.requeteId = randomUUID();
 
 	if (event.request.method !== 'GET' && event.request.method !== 'HEAD') {
-		const decision = limiteurEcritures.autoriser(event.getClientAddress());
+		const decision = limiteurEcritures.autoriser(adresseClient(event));
 		if (!decision.autorise) {
 			journal.avertissement('limite de débit atteinte', { requeteId: event.locals.requeteId, route: event.route.id });
 			return new Response('Trop de demandes. Réessayez dans une minute.', {

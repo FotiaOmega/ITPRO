@@ -31,7 +31,7 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 - Build : `npm run build` (vérifie que les fichiers générés sont à jour, puis site/ : aucun fichier privé, scripts inline couverts par la CSP, liens locaux et redirections valides)
 - Tout vérifier : `npm run check`
 - Serveur local : `npm run serve` puis http://127.0.0.1:4173
-- Application (`cd app`) : `npm ci`, `npm run check` (types), `npm test` (unitaires + base PostgreSQL de test), `npm run test:e2e`, `npm run build`.
+- Application (`cd app`) : `npm ci`, `npm run check` (types), `npm test` (unitaires + base PostgreSQL de test), `npm run test:e2e` (avec un faux Mollie local), `npm run build`, puis démarrage `node serveur.js` (jamais `node build` : voir D-019).
 - Migrations (`cd app`, variable `DATABASE_URL`) : `npm run migrer`, `npm run migrer:annuler` (une étape), `npm run migration:creer -- nom`. Chaque fichier SQL contient `-- Up Migration` et `-- Down Migration`.
 - Variables de l'application : voir `app/.env.example` (`DATABASE_URL`, `ORIGIN`, `SMTP_URL`, `ADDRESS_HEADER`…).
 - Base locale : `service postgresql start` ; bases `itpro_dev` et `itpro_test` (voir `app/.env.example`).

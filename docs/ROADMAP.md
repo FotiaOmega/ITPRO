@@ -129,19 +129,23 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
 - Objectif : payer une prestation ou un acompte sans jamais toucher un numéro de carte.
 - Critères d'acceptation : session de paiement créée côté serveur à partir de S-07 ; redirection vers la page hébergée ; page de retour qui n'accorde rien tant que le webhook n'a pas confirmé.
 - Tests attendus : unitaire du montant recalculé ; e2e en mode test du fournisseur ; test qu'un montant modifié côté client n'a aucun effet.
-- Statut : À faire.
+- Statut : Fait (2026-12-15).
+- Réalisé : tables `commandes`, `paiements`, `evenements_paiement` ; page `/compte/commande` (sélection reçue sous forme d'identifiants dans l'adresse, montant recalculé, tout prix ajouté ignoré) ; paiement Mollie sur page hébergée ; redirection externe limitée à l'origine du checkout Mollie (liste blanche SvelteKit + CSP `form-action`) ; prestations « sur devis » non payables en ligne. Client Mollie minimal sans dépendance.
+- Reste : bouton « Payer en ligne » dans le simulateur du site, qui renverra vers `/compte/commande?...` (dépend du moment du paiement, question ouverte) ; vérifier l'origine exacte du checkout Mollie avec une clé de test réelle.
 
 ### P-02 — Webhooks de paiement
 - Objectif : enregistrer de façon fiable les paiements, échecs et remboursements.
 - Critères d'acceptation : vérification de signature ; table d'événements traités (idempotence par identifiant d'événement) ; rejouer le même événement ne change rien ; journalisation sans donnée personnelle.
 - Tests attendus : signature invalide → 400 ; événement dupliqué → un seul effet ; événements hors ordre gérés.
-- Statut : À faire.
+- Statut : Fait (2026-12-15).
+- Réalisé : Mollie ne signe pas ses webhooks (il n'envoie que l'identifiant) : l'authenticité vient de la relecture du paiement par l'API avec la clé secrète, avec vérification du montant et de la commande. Idempotence par contrainte unique (paiement, statut, montant remboursé) sous verrou de commande ; testé avec 3 webhooks simultanés. Identifiant inconnu ou mal formé : ignoré, réponse 200. Mini-serveur `serveur.js` pour ce seul chemin (le contrôle CSRF de SvelteKit refuse à juste titre les formulaires sans Origin).
 
 ### P-03 — Statuts de commande et remboursements
 - Objectif : suivre devis → commande → payée → intervention réalisée → facturée ; remboursement partiel ou total.
 - Critères d'acceptation : machine à états testée ; un remboursement déclenche un avoir (F-03).
 - Tests attendus : unitaires des transitions autorisées et interdites.
-- Statut : À faire.
+- Statut : Fait (2026-12-15), sauf l'avoir automatique (dépend de F-03).
+- Réalisé : état de commande recalculé à partir de tous ses paiements (ordre d'arrivée des webhooks indifférent) : en attente, payée, échec, partiellement remboursée, remboursée ; nouvelle tentative après échec ; double paiement refusé. 11 tests de la machine à états, 23 tests du service, 6 tests e2e (dont anti-IDOR et faux Mollie).
 
 ## Phase 2 — Espace client
 

@@ -83,6 +83,11 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Envoi d'e-mails : par SMTP, fournisseur interchangeable (`SMTP_URL`). **Proposé : Brevo** (société française, hébergement UE, offre gratuite suffisante). À confirmer.
 - Statut : Validé (« fais au mieux », 2026-12-15) sauf choix du fournisseur d'e-mails (Proposé).
 
+### D-019 — Point d'entrée `serveur.js` pour le webhook Mollie
+- Décision : l'application démarre par `node serveur.js` (et non `node build`). Ce mini-serveur marque uniquement `POST /webhooks/mollie` d'un type de contenu dédié avant de passer la main à SvelteKit.
+- Raison : SvelteKit refuse tout POST de formulaire sans Origin (protection CSRF), sans exemption par route ; désactiver la protection globalement serait dangereux. La route ne fait aucune confiance au contenu.
+- Statut : Validé (« fais au mieux », 2026-12-15).
+
 ## Décisions validées après l'audit
 
 ### D-010 — Stack back-end, base de données et hébergement
