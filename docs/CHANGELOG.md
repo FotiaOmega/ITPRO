@@ -8,6 +8,7 @@
 - Vérification automatique avant publication (fichiers privés, CSP, liens, redirections).
 
 - Module de calcul des devis `tarifs.js`, testé, réutilisable côté serveur ; tests e2e des totaux du simulateur.
+- Politique de confidentialité complète (`confidentialite.html`), liée depuis chaque formulaire et chaque page.
 
 ### Modifié
 - Le simulateur délègue son calcul à `tarifs.js` (totaux affichés inchangés) ; la copie hors ligne inclut ce module.

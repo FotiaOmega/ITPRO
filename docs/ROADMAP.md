@@ -76,7 +76,9 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
   - Mention courte + lien sous chaque formulaire.
   - Purge documentée des soumissions Netlify au-delà de la durée retenue.
 - Tests attendus : e2e vérifiant la présence du lien sous chaque formulaire ; test de lien non cassé.
-- Statut : À faire.
+- Statut : Fait (2026-12-15) — durées de conservation à confirmer (D-016).
+- Réalisé : `site/confidentialite.html` (responsable, finalités, bases légales, destinataires, transfert hors UE, durées, stockage local, droits, CNIL) ; lien sous les 4 formulaires, dans la modale et le pied de page des 23 pages ; sitemap ; 14 tests e2e.
+- Action manuelle de Guillaume : supprimer chaque mois dans Netlify (Forms → Submissions) les demandes de plus de 3 mois ; vérifier que l'accord de traitement des données (DPA) Netlify est accepté sur le compte.
 
 ### S-04 — Durcissement des en-têtes et contenu
 - Objectif : fermer les petits écarts relevés.

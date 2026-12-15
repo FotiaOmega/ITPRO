@@ -68,6 +68,11 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Raison : outils standards, sans dépendance d'exécution côté site.
 - Statut : Validé (« fais au mieux », 2026-12-15).
 
+### D-016 — Durées de conservation (proposition par défaut)
+- Décision : demande sans suite 3 ans après le dernier contact ; copie Netlify Forms 3 mois maximum ; client 3 ans après la dernière intervention ; pièces comptables 10 ans.
+- Raison : alignées sur les recommandations de la CNIL (prospection : 3 ans) et l'article L123-22 du Code de commerce ; 3 mois chez Netlify limite le transfert hors UE.
+- Statut : Proposé — publié dans la politique de confidentialité, **à confirmer** par Guillaume.
+
 ## Décisions ouvertes (à trancher avant la phase concernée)
 
 ### D-010 — Stack back-end, base de données et hébergement
