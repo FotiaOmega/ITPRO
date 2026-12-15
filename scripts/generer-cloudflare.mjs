@@ -1,4 +1,4 @@
-// Prépare la publication sur Cloudflare (Worker « itpro68 » avec ressources statiques, D-022) dans dist-cloudflare/ :
+// Prépare la publication sur Cloudflare (Worker « site » avec ressources statiques, D-022) dans dist-cloudflare/ :
 //   - copie de site/ (après les mêmes vérifications que la publication Netlify) ;
 //   - _headers et _redirects générés depuis netlify.toml, qui reste la source unique des règles.
 // Cloudflare sert /page pour page.html et redirige /page.html vers /page : les redirections vers « x.html »
