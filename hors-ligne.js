@@ -11,7 +11,8 @@ self.addEventListener("fetch", event => {
   const path = url.pathname.slice(new URL(scope).pathname.length);
   const page = ["", "index.html", "pro.html", "pro", "particuliers", "entreprises"].includes(path);
   const help = path === "aide-informatique.html" || path === "aide-informatique";
-  if (!page && !help && path !== "fiches-itpro68.pdf" && !/^[\w-]+\.(?:css|js|webp|png|svg|webmanifest)$/.test(path)) return;
+  const booklet = path === "fiches-itpro68.pdf" || path === "fiches-express-itpro68.pdf";
+  if (!page && !help && !booklet && !/^[\w-]+\.(?:css|js|webp|png|svg|webmanifest)$/.test(path)) return;
   const file = help ? "aide-informatique.html" :
     page ? (["pro.html", "pro", "entreprises"].includes(path) ? "pro.html" : "./") : path + url.search;
   event.respondWith(fetch(request).catch(async error => {

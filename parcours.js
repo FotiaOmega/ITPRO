@@ -182,8 +182,8 @@
   const workerURL = new URL("hors-ligne.js", document.baseURI);
   const scope = new URL("./", document.baseURI);
   const files = ["./", "pro.html", "styles.css?v=10", "services.js?v=9", "app.js?v=9",
-    "simulateur.js?v=10", "parcours.js?v=11.1", "communes.js?v=9", "outils.js?v=9",
-    "aide-informatique.html", "fiches.js?v=11", "fiches.css?v=11", "fiches-itpro68.pdf",
+    "simulateur.js?v=10", "parcours.js?v=12", "communes.js?v=9", "outils.js?v=9",
+    "aide-informatique.html", "fiches.js?v=12", "fiches.css?v=12", "fiches-itpro68.pdf", "fiches-express-itpro68.pdf",
     "guillaume-kienlen.webp", "favicon.svg", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png"];
   const description = note.textContent;
   let active;
@@ -204,13 +204,13 @@
   function showState() {
     toggle.textContent = active ? "Supprimer la copie de ce navigateur" : "Garder une copie dans ce navigateur";
     note.textContent = active ? "Copie enregistrée dans ce navigateur. Rouvrez ce site ici, même sans Internet, pour consulter les fiches ou calculer un devis. Les tarifs restent à confirmer." : description;
-    if (legacy) note.textContent = "Cette copie contient uniquement le simulateur. Pour inclure les fiches, supprimez la copie puis préparez-en une nouvelle.";
+    if (legacy) note.textContent = "Votre copie est ancienne. Pour inclure les deux nouveaux livrets, supprimez la copie puis préparez-en une nouvelle.";
   }
   try {
     const registration = await navigator.serviceWorker.getRegistration(scope);
     if (registration && registration.active && registration.active.scriptURL !== workerURL.href) return;
     active = !!registration && await caches.has(cacheName);
-    legacy = active && !(await caches.match("aide-informatique.html", { cacheName }));
+    legacy = active && !(await caches.match("fiches-express-itpro68.pdf", { cacheName }));
     showState();
     document.getElementById("offline-tools").hidden = false;
   } catch (_) { return; }
