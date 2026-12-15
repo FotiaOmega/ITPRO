@@ -1,0 +1,25 @@
+# Journal des modifications
+
+## 2026-12-15
+
+### Ajouté
+- Paiement Stripe (D-020, P-04) : page de paiement hébergée Checkout, facture Stripe émise au paiement avec la mention « TVA non applicable, art. 293 B du CGI », webhooks signés et idempotents, remboursements et litiges suivis, protection contre le double envoi du formulaire. Remplace Mollie.
+- CLAUDE.md, audit et feuille de route (docs/).
+- Outillage qualité : lint (ESLint, html-validate), tests unitaires (Vitest), tests e2e et accessibilité (Playwright, axe), CI GitHub Actions avec recherche de secrets.
+- Vérification automatique avant publication (fichiers privés, CSP, liens, redirections).
+
+- Module de calcul des devis `tarifs.js`, testé, réutilisable côté serveur ; tests e2e des totaux du simulateur.
+- Politique de confidentialité complète (`confidentialite.html`), liée depuis chaque formulaire et chaque page.
+- En-tête HSTS ; contrôle automatique que les tarifs du ZIP hors ligne restent ceux du site.
+
+- Socle de l'application `app/` (SvelteKit, PostgreSQL, migrations réversibles, journal sans données personnelles, limitation de débit, CSP stricte), testé en CI.
+- Calcul des devis côté serveur, à partir des mêmes données et du même code que le simulateur.
+- Espace client : inscription avec confirmation d'adresse, connexion, déconnexion, mot de passe oublié.
+- Paiement en ligne par Mollie depuis l'espace client : commande au montant calculé par le serveur, suivi des paiements, échecs et remboursements.
+
+### Modifié
+- Les tarifs se modifient dans `partage/catalogue.json` (fichiers du site générés).
+- Plus aucun pack payant pré-coché dans les simulateurs (site et ZIP hors ligne).
+- Le simulateur délègue son calcul à `tarifs.js` (totaux affichés inchangés) ; la copie hors ligne inclut ce module.
+- Le site public est servi depuis `site/` (URL inchangées).
+- Champs anti-spam : attribut `type` explicite ; corrections mineures de lint dans `outils.js` et `simulateur.js` (aucun changement visible).

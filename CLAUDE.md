@@ -1,0 +1,61 @@
+# ITPRO — règles permanentes du projet
+
+## Contexte
+Site + espace client + paiement en ligne + CRM/facturation + planning pour un service à domicile.
+Fuseau métier : Europe/Paris. Données stockées en UTC.
+
+## Stack
+- Site public statique dans `site/` : HTML5 + CSS + JavaScript vanilla (ES2022), sans framework ni bundler. Seul `site/` est publié.
+- Hébergement : Netlify (`netlify.toml` à la racine : `publish = "site"`, redirections, CSP, en-têtes de cache).
+- Formulaires : Netlify Forms (`data-netlify="true"`, honeypot `bot-field`), envoi en `fetch` POST sur `/`.
+- Données métier : **source unique dans `partage/`** (`catalogue.json` : tarifs, configuration, trajets ; `communes.json` ; `tarifs.js` : calcul des devis). `site/services.js`, `site/communes.js` et `site/tarifs.js` sont **générés** (`npm run generer`) et ne se modifient jamais à la main ; le build échoue s'ils sont périmés. Le serveur (`app/src/lib/server/devis.ts`) importe directement `partage/`.
+- Hors ligne : service worker `site/hors-ligne.js` (réseau prioritaire, cache sur demande).
+- Outillage (racine, jamais publié) : Node 22, npm (`package-lock.json`), ESLint 10, html-validate, Vitest, Playwright + axe-core, CI GitHub Actions (`.github/workflows/qualite.yml`) avec gitleaks.
+- Application (espace client, paiement, CRM, planning) dans `app/` (D-010) : SvelteKit 3 + Svelte 5 (TypeScript, rendu serveur, adaptateur Node), PostgreSQL 16 via `pg`, migrations SQL réversibles node-pg-migrate, Argon2id via `@node-rs/argon2`, paiement Stripe Checkout + factures Stripe via le SDK officiel `stripe` (D-020, remplace Mollie). Hébergement UE.
+- Particularités SvelteKit 3 : configuration dans `app/vite.config.ts` (pas de svelte.config.js) ; imports `#lib/...` avec extension (`#lib/server/journal.ts`) ; types des hooks dans `@sveltejs/kit/hooks` ; contrôle d'origine CSRF actif par défaut.
+
+## Arborescence
+- `app/` : application serveur (`src/lib/server/` : configuration, base, journal, limiteur ; `migrations/` ; `e2e/`).
+- `site/` : tout ce qui est servi publiquement (URL identiques à la racine du domaine).
+- `partage/` : données et calcul communs au site et au serveur.
+- `scripts/` : `generer-partage.mjs` (génère les fichiers du site depuis partage/), `verifier-publication.mjs` (commande de build Netlify), `serveur-local.mjs` (serveur local avec les en-têtes de netlify.toml).
+- `tests/unit/` (Vitest), `tests/e2e/` (Playwright).
+- `docs/` : suivi du projet (privé, non publié).
+
+## Commandes
+- Installer : `npm ci`
+- Lint : `npm run lint` (ESLint + html-validate)
+- Tests unitaires : `npm test`
+- Tests end-to-end : `npm run test:e2e` (démarre `scripts/serveur-local.mjs` sur le port 4173 ; inclut axe WCAG 2.2 AA)
+- Modifier un tarif : éditer `partage/catalogue.json`, puis `npm run generer`.
+- Build : `npm run build` (vérifie que les fichiers générés sont à jour, puis site/ : aucun fichier privé, scripts inline couverts par la CSP, liens locaux et redirections valides)
+- Tout vérifier : `npm run check`
+- Serveur local : `npm run serve` puis http://127.0.0.1:4173
+- Application (`cd app`) : `npm ci`, `npm run check` (types), `npm test` (unitaires + base PostgreSQL de test), `npm run test:e2e` (avec un faux Stripe local, webhooks signés), `npm run build`, puis démarrage `node serveur.js`.
+- Migrations (`cd app`, variable `DATABASE_URL`) : `npm run migrer`, `npm run migrer:annuler` (une étape), `npm run migration:creer -- nom`. Chaque fichier SQL contient `-- Up Migration` et `-- Down Migration`.
+- Variables de l'application : voir `app/.env.example` (`DATABASE_URL`, `ORIGIN`, `SMTP_URL`, `ADDRESS_HEADER`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`…).
+- Base locale : `service postgresql start` ; bases `itpro_dev` et `itpro_test` (voir `app/.env.example`).
+- Après modification d'un script inline : recalculer son hash sha256 dans la CSP de `netlify.toml` (le build échoue sinon).
+
+## Règles non négociables
+- Ne jamais manipuler de numéros de carte. Paiement uniquement via Stripe Checkout ou Mollie.
+- Ne jamais faire confiance à un montant ou un prix envoyé par le client : recalcul serveur (`calculerDevisServeur`, montants en centimes).
+- Tout webhook : vérification de signature + idempotence.
+- Mots de passe : Argon2id. Cookies : HttpOnly, Secure, SameSite.
+- Toute lecture/écriture de ressource vérifie que l'utilisateur connecté en est propriétaire (anti-IDOR), avec un test.
+- Une facture émise n'est jamais modifiée ni supprimée. Correction = avoir. Numérotation sans trou.
+- Migrations versionnées et réversibles. Jamais de modification manuelle en production.
+- Aucun secret dans le dépôt. Variables d'environnement uniquement.
+- Aucune donnée personnelle dans les journaux.
+
+## Méthode de travail
+- Avant de coder une fonctionnalité : écrire le test qui la décrit (TDD) pour la logique métier.
+- Une tâche = une branche = une pull request. Un commit par étape cohérente.
+- Avant de déclarer une tâche finie : lint, tests et build passent. Montrer la sortie.
+- Ne jamais désactiver un test pour le faire passer.
+- Si une décision engage le produit, la sécurité ou l'argent, la noter dans docs/decisions.md et demander confirmation.
+
+## Fichiers de suivi
+- docs/ROADMAP.md : tâches, statut, ce qui reste.
+- docs/decisions.md : choix techniques et leur raison.
+- docs/CHANGELOG.md : ce qui a été livré, par date.

@@ -1,0 +1,120 @@
+# Décisions
+
+Format : identifiant — décision — raison — statut (Constaté = déjà présent dans le dépôt ; Proposé = à valider ; Validé = confirmé par Guillaume).
+
+## Choix déjà visibles dans le dépôt (audit du 2026-12-15)
+
+### D-001 — Site 100 % statique, sans framework ni dépendance
+- Décision : HTML/CSS/JS vanilla servis tels quels, aucun bundler ni `package.json`.
+- Raison probable : simplicité, coût nul, rapidité de chargement, pas de maintenance de dépendances.
+- Conséquence : aucune logique serveur possible ; tout ce qui touche à l'argent, aux comptes ou au planning exige un back-end (voir D-010).
+- Statut : Constaté.
+
+### D-002 — Hébergement Netlify
+- Décision : publication de la racine du dépôt sur Netlify, configuration dans `netlify.toml`.
+- Raison probable : offre gratuite, HTTPS automatique, Netlify Forms intégré.
+- Point d'attention : Netlify Inc. est établi aux États-Unis (transfert hors UE à documenter dans la politique de confidentialité).
+- Statut : Constaté.
+
+### D-003 — Formulaires via Netlify Forms
+- Décision : demandes de rappel et de devis envoyées à Netlify Forms (`fetch` POST sur `/`), anti-spam par honeypot `bot-field` uniquement.
+- Point d'attention : données personnelles (nom, téléphone, commune, message) stockées chez Netlify ; validation côté navigateur seulement.
+- Statut : Constaté.
+
+### D-004 — Tarifs codés côté client dans `services.js`
+- Décision : `window.ITPRO68_DATA` est la « source de vérité » des tarifs, frais de trajet et règles d'incompatibilité.
+- Point d'attention : acceptable tant que le prix affiché est une estimation « à confirmer ». Incompatible avec un paiement en ligne (règle « recalcul serveur »).
+- Statut : Constaté.
+
+### D-005 — CSP stricte avec hash du script inline
+- Décision : `script-src 'self'` + un seul hash sha256 pour le script inline de thème présent sur les 22 pages (vérifié identique), `frame-ancestors 'none'`, `object-src 'none'`.
+- Raison : bloquer l'injection de scripts.
+- Statut : Constaté. Toute modification du script inline impose de recalculer le hash.
+
+### D-006 — Aucune insertion HTML dynamique
+- Décision : aucun `innerHTML`, `eval`, `new Function`, `document.write` dans les scripts (vérifié) ; le DOM est construit via `textContent` / API DOM.
+- Raison : prévenir le XSS.
+- Statut : Constaté. À garder comme règle de lint (S-01).
+
+### D-007 — Devis PDF généré dans le navigateur
+- Décision : `simulateur.js` produit un PDF vectoriel (WinAnsi) côté client, sans bibliothèque.
+- Statut : Constaté. Ce document reste une estimation, pas une pièce comptable.
+
+### D-008 — Prise de rendez-vous déléguée à Google Agenda
+- Décision : lien de réservation `calendar.app.google` (configuré dans `services.js`).
+- Point d'attention : pas de contrôle des conflits ni des temps de trajet côté ITPRO.
+- Statut : Constaté.
+
+### D-009 — Mode hors ligne par service worker « réseau d'abord »
+- Décision : `hors-ligne.js` ne sert le cache qu'en cas d'échec réseau, sur une liste blanche de fichiers publics, après action du visiteur.
+- Statut : Constaté.
+
+### D-011 — Régime fiscal : franchise en base de TVA
+- Décision : « TVA non applicable, art. 293 B du CGI » affiché. Entrepreneur individuel (SIRET 109 602 565 00011).
+- Conséquence : factures HT = TTC avec la mention obligatoire ; à prévoir dans le moteur de facturation (et gérer un éventuel dépassement de seuil).
+- Statut : Constaté.
+
+## Décisions prises pendant la phase 0
+
+### D-014 — Site public isolé dans `site/`
+- Décision : tous les fichiers servis sont déplacés dans `site/` ; `netlify.toml` déclare `publish = "site"` et la commande de build `node scripts/verifier-publication.mjs`.
+- Raison : Netlify publiait la racine du dépôt ; sans cela, CLAUDE.md, docs/ (dont l'audit des failles), tests et package.json seraient devenus publics.
+- Conséquence : URL publiques inchangées. Le build refuse la mise en ligne si un fichier privé, un script inline hors CSP, un lien local cassé ou une redirection invalide est détecté.
+- Point à vérifier : aucun réglage « Publish directory » dans l'interface Netlify ne doit contredire netlify.toml (le fichier a priorité).
+- Statut : Validé (« fais au mieux », 2026-12-15).
+
+### D-015 — Outillage qualité
+- Décision : npm + ESLint (règles anti-`innerHTML`/`eval`) + html-validate + Vitest + Playwright + axe-core ; CI GitHub Actions ; gitleaks.
+- Raison : outils standards, sans dépendance d'exécution côté site.
+- Statut : Validé (« fais au mieux », 2026-12-15).
+
+### D-016 — Durées de conservation (proposition par défaut)
+- Décision : demande sans suite 3 ans après le dernier contact ; copie Netlify Forms 3 mois maximum ; client 3 ans après la dernière intervention ; pièces comptables 10 ans.
+- Raison : alignées sur les recommandations de la CNIL (prospection : 3 ans) et l'article L123-22 du Code de commerce ; 3 mois chez Netlify limite le transfert hors UE.
+- Statut : Validé (Guillaume, 2026-12-15).
+
+### D-017 — Source unique des tarifs dans `partage/`
+- Décision : catalogue, communes et calcul vivent dans `partage/` ; le site reçoit des copies générées, le serveur importe l'original. Le build Netlify refuse une copie périmée.
+- Raison : garantir que le prix payé (serveur) est exactement le prix affiché (simulateur), sans double saisie.
+- Statut : Validé (« fais au mieux », 2026-12-15). Remplace D-004.
+
+### D-018 — Authentification des clients
+- Décision : e-mail + mot de passe (Argon2id), sans lien magique pour l'instant ; mot de passe d'au moins 10 caractères, phrases encouragées, pas de règles de composition (recommandation NIST/ANSSI) ; session de 30 jours.
+- Envoi d'e-mails : par SMTP, fournisseur interchangeable (`SMTP_URL`). **Proposé : Brevo** (société française, hébergement UE, offre gratuite suffisante). À confirmer.
+- Statut : Validé (« fais au mieux », 2026-12-15) sauf choix du fournisseur d'e-mails (Proposé).
+
+### D-019 — Point d'entrée `serveur.js` pour le webhook Mollie
+- Décision : l'application démarre par `node serveur.js` (et non `node build`). Ce mini-serveur marque uniquement `POST /webhooks/mollie` d'un type de contenu dédié avant de passer la main à SvelteKit.
+- Raison : SvelteKit refuse tout POST de formulaire sans Origin (protection CSRF), sans exemption par route ; désactiver la protection globalement serait dangereux. La route ne fait aucune confiance au contenu.
+- Statut : Validé (« fais au mieux », 2026-12-15). **Contournement retiré par D-020** (2026-12-15) : les webhooks Stripe sont en JSON, non visés par le contrôle CSRF ; `serveur.js` reste le point d'entrée, sans traitement particulier.
+
+## Décisions validées après l'audit
+
+### D-010 — Stack back-end, base de données et hébergement
+- Besoin : espace client, paiement, CRM/facturation, planning.
+- Décision : application dans `app/` : SvelteKit (TypeScript, rendu serveur, formulaires fonctionnant sans JavaScript, protection CSRF intégrée) avec l'adaptateur Node ; PostgreSQL 16 via `pg` ; migrations SQL versionnées et réversibles avec node-pg-migrate ; Argon2id via `@node-rs/argon2`. Hébergement UE (Scaleway ou Clever Cloud, choisi au déploiement : l'application ne dépend que de variables d'environnement). Le site vitrine reste sur Netlify.
+- Raisons : réutilise `tarifs.js` et l'outillage actuel ; rendu serveur accessible aux seniors même sans JavaScript ; PostgreSQL apporte transactions et contraintes (numérotation sans trou, anti double réservation) ; hébergement UE évite le transfert hors UE des données clients et factures.
+- Statut : Validé (Guillaume, 2026-12-15).
+
+### D-012 — Fournisseur de paiement (Stripe Checkout ou Mollie)
+- Décision : Mollie (société européenne ; carte, virement, Wero sur page hébergée). Aucun numéro de carte ne transite par ITPRO.
+- Point technique : un webhook Mollie ne contient que l'identifiant du paiement et n'est pas signé ; l'authenticité est garantie en relisant le paiement par l'API Mollie avec la clé secrète (jamais en faisant confiance au contenu reçu), plus un identifiant de session imprévisible dans l'URL du webhook. Idempotence par identifiant de paiement et transition d'état.
+- Statut : Validé (Guillaume, 2026-12-15). **Remplacé par D-020** (Stripe), le 2026-12-15.
+
+### D-013 — Calcul des temps de trajet et synchronisation d'agenda
+- Décision : OpenRouteService avec repli sur l'estimation actuelle ; flux ICS en lecture seule vers l'agenda de Guillaume.
+- Statut : Validé (Guillaume, 2026-12-15).
+
+### D-020 — Stripe remplace Mollie (Payments + Invoicing, sans Connect ni Tax)
+- Demande : Guillaume, 2026-12-15 (produits demandés : Payments, Connect, Invoicing, Tax).
+- Décisions confirmées : Stripe **remplace** Mollie (un seul prestataire) ; **pas de Connect** (ITPRO68 n'encaisse pour personne d'autre) ; **pas de Stripe Tax** : franchise en base de TVA, mention « TVA non applicable, art. 293 B du CGI » sur chaque facture.
+- Paiement : Checkout Sessions, page hébergée par Stripe (aucune donnée de carte chez ITPRO). Montant recalculé par `calculerDevisServeur` puis envoyé en `price_data` (centimes, EUR) ; le prix du client est ignoré. Ne jamais passer `payment_method_types` (moyens de paiement réglés dans le tableau de bord). SDK Node `stripe` officiel, `new Stripe(clé)` par instance, version d'API figée.
+- Webhook : signature `Stripe-Signature` vérifiée sur le corps brut avec `STRIPE_WEBHOOK_SECRET` ; idempotence par identifiant d'événement (`evt_…`, contrainte UNIQUE) et transition d'état sous verrou. Événements traités : `checkout.session.completed` et `checkout.session.async_payment_succeeded` (si `payment_status` ≠ `unpaid`), `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `charge.dispute.created`. La page de retour n'est jamais la source de vérité. Le corps JSON n'est pas visé par le contrôle CSRF de SvelteKit : le contournement de `serveur.js` (D-019) devient inutile et sera retiré.
+- Factures : Stripe Invoicing via `invoice_creation` sur la session Checkout (facture finalisée = immuable ; correction = avoir, « credit note »). Numérotation séquentielle au niveau du compte, préfixe à fixer dans le tableau de bord. Mentions obligatoires (SIRET, adresse, mention 293 B) en pied de facture. Nom et adresse du client collectés par Checkout (`billing_address_collection: required`). Reste à vérifier pour F-04 : conformité à la facturation électronique française (réception sept. 2026, émission micro-entreprises sept. 2027).
+- Clés : clé secrète **restreinte** (`rk_test_…` puis `rk_live_…`, droits minimaux : Checkout Sessions, Invoices, Credit notes, Refunds en écriture ; Events en lecture) et secret de webhook, en variables d'environnement uniquement (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`). La clé publiable n'est pas nécessaire avec la page hébergée. Bacs à sable Stripe séparés pour le développement et la CI.
+- CSP de l'application : `form-action` et redirection externe vers `https://checkout.stripe.com`.
+- Planificateur Stripe (`stripe tools plan`, 2026-12-15, guide accepté) : parcours « Stripe seul → navigateur → pas de biens numériques → Checkout hébergé » (`checkout_type: hosted`, `origin_context: web`) ; modèle « one-time-payment-with-checkout ». Écart assumé : pas de Product/Price créés d'avance, car nos prix sont calculés à chaque devis (`price_data` en ligne). Les factures passent par `invoice_creation` de Checkout plutôt que par les factures hébergées envoyées (branche « send invoices » non retenue : le client paie en réservant).
+- Exigences de production retenues du plan : clé d'idempotence stable par opération (paramètres identiques à chaque nouvel essai) ; enregistrer l'opération avant l'appel et chaque identifiant Stripe dès réception ; au webhook, relire l'objet chez Stripe par son identifiant (ne pas stocker le contenu de l'événement), vérifier référence et montant, marquer l'événement traité dans la même transaction, répondre en erreur si la commande n'est pas encore prête (Stripe réessaie) ; transition d'état par compare-and-set, sans trier par `event.created`. Tests : requête rejouée, rejeu après succès, webhook en double, webhook ancien après un récent, webhook arrivé avant l'enregistrement.
+- Réalisation (P-04, 2026-12-15) : SDK `stripe` 23.3.0 (API 2026-11-18.endive). Vérifié contre l'API réelle : paramètres acceptés, page servie par `https://checkout.stripe.com`, même session renvoyée pour une même clé d'idempotence, facture avec la mention 293 B. Constat : le SDK Node ne passe pas par un proxy HTTP d'environnement ; sans incidence chez l'hébergeur (accès direct à Stripe).
+- Statut : Validé (Guillaume, 2026-12-15) ; réalisé en P-04.
+
