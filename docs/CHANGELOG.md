@@ -7,6 +7,9 @@
 - Outillage qualité : lint (ESLint, html-validate), tests unitaires (Vitest), tests e2e et accessibilité (Playwright, axe), CI GitHub Actions avec recherche de secrets.
 - Vérification automatique avant publication (fichiers privés, CSP, liens, redirections).
 
+- Module de calcul des devis `tarifs.js`, testé, réutilisable côté serveur ; tests e2e des totaux du simulateur.
+
 ### Modifié
+- Le simulateur délègue son calcul à `tarifs.js` (totaux affichés inchangés) ; la copie hors ligne inclut ce module.
 - Le site public est servi depuis `site/` (URL inchangées).
 - Champs anti-spam : attribut `type` explicite ; corrections mineures de lint dans `outils.js` et `simulateur.js` (aucun changement visible).

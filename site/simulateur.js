@@ -2,10 +2,12 @@
 (function () {
   "use strict";
   var DATA = window.ITPRO68_DATA;
-  if (!DATA || !DATA.travel) return;
+  var TARIFS = window.ITPRO68_TARIFS;
+  if (!DATA || !DATA.travel || !TARIFS) return;
   var isProPage = document.body.dataset.page === "pro";
+  var CATALOGUE = isProPage ? DATA.pro : DATA.particuliers;
   var serviceMap = Object.create(null);
-  (isProPage ? DATA.pro : DATA.particuliers).forEach(function (item) {
+  CATALOGUE.forEach(function (item) {
     serviceMap[item.id] = item;
   });
   var CFG = DATA.config || {};
@@ -213,12 +215,7 @@
     indexCommunes(communes);
 
     function calcKm(lat, lon) {
-      var origin = DATA.travel.origin;
-      var rad = Math.PI / 180;
-      var a =
-        Math.sin(((lat - origin.lat) * rad) / 2) ** 2 +
-        Math.cos(origin.lat * rad) * Math.cos(lat * rad) * Math.sin(((lon - origin.lon) * rad) / 2) ** 2;
-      return Math.round(6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * DATA.travel.factor);
+      return TARIFS.distanceKm(DATA.travel, lat, lon);
     }
 
     function mergeDirectory(rows) {
@@ -337,30 +334,13 @@
     }
 
     function nextTourDate(dept) {
-      var today = new Intl.DateTimeFormat("fr-CA", {
-        timeZone: "Europe/Paris",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-      }).formatToParts(new Date());
-      var now = {};
-      today.forEach(function (p) {
-        now[p.type] = Number(p.value);
+      return TARIFS.prochaineTournee(DATA.travel.tours[dept].saturday, TARIFS.aujourdhuiParis()).toLocaleDateString("fr-FR", {
+        timeZone: "UTC",
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
       });
-      var rank = DATA.travel.tours[dept].saturday;
-      for (var m = 0; m <= 1; m++) {
-        var first = new Date(Date.UTC(now.year, now.month - 1 + m, 1));
-        var day = 1 + (6 - first.getUTCDay()) + (rank - 1) * 7;
-        if (m === 0 && day < now.day) continue;
-        first.setUTCDate(day);
-        return first.toLocaleDateString("fr-FR", {
-          timeZone: "UTC",
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          year: "numeric"
-        });
-      }
     }
 
     var activeCommune = null;
@@ -559,10 +539,13 @@
         return;
       }
 
+      var checkedIds = Array.from(document.querySelectorAll(".srv-check:checked")).map(function (cb) {
+        return cb.dataset.id;
+      });
+      var removed = TARIFS.appliquerExclusions(CATALOGUE, id, checkedIds).retires;
       var uncheckedNames = [];
       document.querySelectorAll(".srv-check:checked").forEach(function (other) {
-        if (other === changedCheckbox) return;
-        if (conflicts.indexOf(other.dataset.id) !== -1) {
+        if (removed.indexOf(other.dataset.id) !== -1) {
           other.checked = false;
           uncheckedNames.push(other.dataset.name);
         }
@@ -584,43 +567,37 @@
     /* 6. Calcul temps réel */
     function getQuoteState() {
       var checked = Array.from(document.querySelectorAll(".srv-check:checked"));
-      var items = checked.map(function (cb) {
-        return serviceMap[cb.dataset.id];
-      });
-      var srvTotal = items.reduce(function (sum, item) {
-        return sum + (item.quote ? 0 : item.price);
-      }, 0);
-      var needsTravel = items.some(function (item) {
-        return !item.remote;
-      });
-      var hasQuoteOnly = items.some(function (item) {
-        return item.quote;
-      });
-      var tour = needsTravel && activeCommune && DATA.travel.tours[activeCommune.dept];
       var choice = document.querySelector('input[name="tourChoice"]:checked');
       var regular = !choice || choice.value === "tour";
-      var travel = 0;
+      var devis = TARIFS.calculerDevis(
+        CATALOGUE,
+        DATA.travel,
+        checked.map(function (cb) {
+          return cb.dataset.id;
+        }),
+        activeCommune,
+        regular
+      );
       var zoneDesc = "Intervention à distance";
-      var pending = needsTravel && !activeCommune;
-      if (!items.length) zoneDesc = "Aucune prestation";
-      else if (pending) zoneDesc = "Commune à préciser";
-      else if (needsTravel) {
+      if (!devis.packs.length) zoneDesc = "Aucune prestation";
+      else if (devis.enAttente) zoneDesc = "Commune à préciser";
+      else if (devis.deplacement) {
         zoneDesc = activeCommune.nom + " (" + activeCommune.cp + ")";
-        if (tour) {
-          travel = regular ? tour.tour : tour.urgent;
-          zoneDesc += regular ? " — Tournée mensuelle" : " — Déplacement individuel";
-        } else {
-          travel = DATA.travel.bands.find(function (b) {
-            return b.maxKm === null || activeCommune.km <= b.maxKm;
-          }).fee;
-          zoneDesc += " • ~" + activeCommune.km + " km";
-        }
+        if (devis.tournee) zoneDesc += regular ? " — Tournée mensuelle" : " — Déplacement individuel";
+        else zoneDesc += " • ~" + activeCommune.km + " km";
       }
-      var totalLabel = hasQuoteOnly ? "Sur devis" : srvTotal + travel + " €";
-      if (!items.length) totalLabel = "—";
-      else if (pending) totalLabel += " + trajet";
-      else if (hasQuoteOnly && travel) totalLabel += " (+" + travel + " € de trajet)";
-      return { checked, srvTotal, needsTravel, hasQuoteOnly, tour, regular, pending, travel, zoneDesc, totalLabel };
+      return {
+        checked: checked,
+        srvTotal: devis.totalPrestations,
+        needsTravel: devis.deplacement,
+        hasQuoteOnly: devis.surDevis,
+        tour: devis.tournee,
+        regular: regular,
+        pending: devis.enAttente,
+        travel: devis.trajet,
+        zoneDesc: zoneDesc,
+        totalLabel: TARIFS.libelleTotal(devis)
+      };
     }
 
     function displayTravel(state) {

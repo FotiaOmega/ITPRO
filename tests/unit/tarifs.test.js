@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { chargerScripts } from "./charger-script.js";
+
+const ctx = chargerScripts("services.js", "tarifs.js");
+const DATA = ctx.window.ITPRO68_DATA;
+const T = ctx.window.ITPRO68_TARIFS;
+const catalogue = [...DATA.particuliers, ...DATA.pro];
+const devis = (ids, commune = null, regulier = true) => T.calculerDevis(catalogue, DATA.travel, ids, commune, regulier);
+const commune68 = km => ({ dept: "68", km });
+
+describe("distanceKm", () => {
+  it("vaut 0 au point d'origine", () => {
+    expect(T.distanceKm(DATA.travel, DATA.travel.origin.lat, DATA.travel.origin.lon)).toBe(0);
+  });
+  it("applique le coefficient routier et arrondit au km", () => {
+    // Mulhouse centre : 17,0 km à vol d'oiseau × 1,18 = 20,05 → 20 km (tranche 16–30 km, 10 €)
+    expect(T.distanceKm(DATA.travel, 47.7494, 7.3253)).toBe(20);
+  });
+});
+
+describe("fraisDeplacement", () => {
+  it.each([[0, 0], [15, 0], [16, 10], [30, 10], [31, 15], [50, 15], [51, 20], [200, 20]])("68 à %i km → %i €", (km, frais) => {
+    expect(T.fraisDeplacement(DATA.travel, commune68(km), true)).toBe(frais);
+  });
+  it.each([["90", true, 15], ["90", false, 35], ["67", true, 20], ["67", false, 45]])("tournée %s régulière=%s → %i €", (dept, reg, frais) => {
+    expect(T.fraisDeplacement(DATA.travel, { dept, km: 999 }, reg)).toBe(frais);
+  });
+});
+
+describe("calculerDevis", () => {
+  it("sans prestation : total nul, libellé tiret", () => {
+    const d = devis([]);
+    expect(d.total).toBeNull();
+    expect(T.libelleTotal(d)).toBe("—");
+  });
+  it("somme des packs + trajet", () => {
+    const d = devis(["wifi", "nettoyage"], commune68(25));
+    expect([d.totalPrestations, d.trajet, d.total]).toEqual([140, 10, 150]);
+    expect(T.libelleTotal(d)).toBe("150 €");
+  });
+  it("commune manquante pour un pack sur place : en attente", () => {
+    const d = devis(["wifi"]);
+    expect(d.enAttente).toBe(true);
+    expect(T.libelleTotal(d)).toBe("65 € + trajet");
+  });
+  it("pack à distance seul : aucun trajet, même sans commune", () => {
+    const d = devis(["distance"]);
+    expect([d.deplacement, d.enAttente, d.trajet, d.total]).toEqual([false, false, 0, 35]);
+  });
+  it("tournée 90 : forfait réduit ou individuel", () => {
+    expect(devis(["wifi"], { dept: "90", km: 70 }).total).toBe(80);
+    expect(devis(["wifi"], { dept: "90", km: 70 }, false).total).toBe(100);
+  });
+  it("prestation sur devis : pas de total chiffré, trajet indiqué à part", () => {
+    expect(T.libelleTotal(devis(["diagnostic"], commune68(5)))).toBe("Sur devis");
+    expect(T.libelleTotal(devis(["diagnostic"], commune68(25)))).toBe("Sur devis (+10 € de trajet)");
+    expect(T.libelleTotal(devis(["diagnostic"]))).toBe("Sur devis + trajet");
+    expect(devis(["diagnostic"], commune68(25)).total).toBeNull();
+  });
+  it("ignore un identifiant inconnu au lieu de planter ou d'accepter un prix", () => {
+    expect(devis(["wifi", "pack-invente"], commune68(5)).total).toBe(65);
+  });
+  it("ne compte pas deux fois un pack répété", () => {
+    expect(devis(["wifi", "wifi"], commune68(5)).total).toBe(65);
+  });
+});
+
+describe("appliquerExclusions", () => {
+  it("le pack ajouté retire ceux avec lesquels il est incompatible", () => {
+    expect(T.appliquerExclusions(catalogue, "diagnostic", ["wifi", "nettoyage", "diagnostic"])).toEqual({ conserves: ["diagnostic"], retires: ["wifi", "nettoyage"] });
+  });
+  it("sans incompatibilité, rien n'est retiré", () => {
+    expect(T.appliquerExclusions(catalogue, "wifi", ["wifi", "senior"]).retires).toEqual([]);
+  });
+});
+
+describe("prochaineTournee (date en Europe/Paris)", () => {
+  it("2e samedi du mois courant s'il n'est pas passé", () => {
+    expect(T.prochaineTournee(2, { year: 2026, month: 12, day: 1 }).toISOString().slice(0, 10)).toBe("2026-12-12");
+  });
+  it("le jour même compte encore", () => {
+    expect(T.prochaineTournee(2, { year: 2026, month: 12, day: 12 }).toISOString().slice(0, 10)).toBe("2026-12-12");
+  });
+  it("passe au mois suivant, y compris en changeant d'année", () => {
+    expect(T.prochaineTournee(4, { year: 2026, month: 12, day: 27 }).toISOString().slice(0, 10)).toBe("2027-01-23");
+  });
+  it("mois commençant un samedi", () => {
+    expect(T.prochaineTournee(1, { year: 2026, month: 8, day: 1 }).toISOString().slice(0, 10)).toBe("2026-08-01");
+  });
+});
+
+describe("cohérence du catalogue", () => {
+  it("identifiants uniques et prix entiers positifs", () => {
+    const ids = catalogue.map(s => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const s of catalogue) if (!s.quote) expect(Number.isInteger(s.price) && s.price > 0, s.id).toBe(true);
+  });
+  it("chaque incompatibilité désigne un pack existant", () => {
+    const ids = new Set(catalogue.map(s => s.id));
+    for (const s of catalogue) for (const c of s.conflictsWith || []) expect(ids.has(c), `${s.id} → ${c}`).toBe(true);
+  });
+});

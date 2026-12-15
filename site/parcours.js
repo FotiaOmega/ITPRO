@@ -182,7 +182,7 @@
   const workerURL = new URL("hors-ligne.js", document.baseURI);
   const scope = new URL("./", document.baseURI);
   const files = ["./", "pro.html", "styles.css?v=10", "services.js?v=9", "app.js?v=9",
-    "simulateur.js?v=10", "parcours.js?v=12", "communes.js?v=9", "outils.js?v=9",
+    "tarifs.js?v=1", "simulateur.js?v=11", "parcours.js?v=12", "communes.js?v=9", "outils.js?v=9",
     "aide-informatique.html", "fiches.js?v=12", "fiches.css?v=12", "fiches-itpro68.pdf", "fiches-express-itpro68.pdf",
     "guillaume-kienlen.webp", "favicon.svg", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png"];
   const description = note.textContent;
