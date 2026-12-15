@@ -19,6 +19,7 @@ test('la page d’accueil s’affiche sans erreur ni violation CSP', async ({ pa
 	page.on('pageerror', (e) => erreurs.push(e.message));
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Espace client ITPRO68');
+	await page.getByRole('link', { name: 'Me connecter' }).click();
 	await expect(page.locator('#svelte-announcer')).toHaveCount(1);
 	expect(erreurs).toEqual([]);
 });

@@ -13,6 +13,7 @@
 
 - Socle de l'application `app/` (SvelteKit, PostgreSQL, migrations réversibles, journal sans données personnelles, limitation de débit, CSP stricte), testé en CI.
 - Calcul des devis côté serveur, à partir des mêmes données et du même code que le simulateur.
+- Espace client : inscription avec confirmation d'adresse, connexion, déconnexion, mot de passe oublié.
 
 ### Modifié
 - Les tarifs se modifient dans `partage/catalogue.json` (fichiers du site générés).

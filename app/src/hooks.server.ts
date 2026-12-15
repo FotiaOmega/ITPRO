@@ -2,6 +2,7 @@ import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import { randomUUID } from 'node:crypto';
 import { journal } from '#lib/server/journal.ts';
 import { creerLimiteur } from '#lib/server/limiteur.ts';
+import { contexte, COOKIE_SESSION } from '#lib/server/contexte.ts';
 
 // Toute requête qui modifie quelque chose est limitée par adresse IP (anti force brute / spam).
 const limiteurEcritures = creerLimiteur({ limite: 30, fenetreMs: 60_000 });
@@ -28,6 +29,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 			});
 		}
 	}
+
+	const jeton = event.cookies.get(COOKIE_SESSION);
+	event.locals.utilisateur = jeton ? await contexte().comptes.lireSession(jeton) : null;
+	// Pages d'un client connecté : jamais en cache (données personnelles).
+	if (event.locals.utilisateur) event.locals.pasDeCache = true;
 
 	const reponse = await resolve(event);
 	for (const [nom, valeur] of Object.entries(ENTETES_SECURITE)) reponse.headers.set(nom, valeur);

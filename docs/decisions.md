@@ -78,6 +78,11 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Raison : garantir que le prix payé (serveur) est exactement le prix affiché (simulateur), sans double saisie.
 - Statut : Validé (« fais au mieux », 2026-12-15). Remplace D-004.
 
+### D-018 — Authentification des clients
+- Décision : e-mail + mot de passe (Argon2id), sans lien magique pour l'instant ; mot de passe d'au moins 10 caractères, phrases encouragées, pas de règles de composition (recommandation NIST/ANSSI) ; session de 30 jours.
+- Envoi d'e-mails : par SMTP, fournisseur interchangeable (`SMTP_URL`). **Proposé : Brevo** (société française, hébergement UE, offre gratuite suffisante). À confirmer.
+- Statut : Validé (« fais au mieux », 2026-12-15) sauf choix du fournisseur d'e-mails (Proposé).
+
 ## Décisions validées après l'audit
 
 ### D-010 — Stack back-end, base de données et hébergement

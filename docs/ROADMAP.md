@@ -149,7 +149,9 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
 - Objectif : inscription, connexion, vérification d'e-mail, mot de passe oublié, déconnexion.
 - Critères d'acceptation : Argon2id ; cookies HttpOnly + Secure + SameSite ; rotation de session à la connexion ; limitation des tentatives ; messages ne révélant pas l'existence d'un compte ; option lien magique (à décider) adaptée au public senior.
 - Tests attendus : unitaires du hachage ; e2e parcours complet ; test de force brute bloquée ; test de fixation de session.
-- Statut : À faire.
+- Statut : Fait (2026-12-15). Réalisé avant P-01 : le paiement et l'anti-IDOR ont besoin d'un propriétaire identifié.
+- Réalisé : tables `utilisateurs`, `sessions`, `jetons_email` (seules les empreintes SHA-256 des jetons sont stockées) ; Argon2id (19 Mio, t=2, p=1) ; mot de passe d'au moins 10 caractères, sans règle de composition ; adresse à confirmer (lien 48 h, confirmé par un bouton pour résister aux antivirus qui ouvrent les liens) ; connexion avec message générique, temps constant pour un compte inconnu, blocage 15 min après 5 échecs ; session de 30 jours en cookie HttpOnly, SameSite=Lax, Secure en HTTPS ; déconnexion par POST ; mot de passe oublié (lien 1 h, usage unique, ferme toutes les sessions) ; inscription d'une adresse existante sans révélation ; pas de redirection ouverte ; pages sans JavaScript requis, accessibles (axe, thèmes clair et sombre). 16 tests de service, 8 tests de redirection, 13 tests e2e de comptes.
+- Reste à décider : fournisseur d'e-mails transactionnels (D-018). Option « lien de connexion par e-mail » non retenue pour l'instant.
 
 ### C-02 — Tableau de bord client
 - Objectif : voir ses rendez-vous, devis, factures, paiements ; télécharger ses PDF.

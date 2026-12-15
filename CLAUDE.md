@@ -33,6 +33,7 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 - Serveur local : `npm run serve` puis http://127.0.0.1:4173
 - Application (`cd app`) : `npm ci`, `npm run check` (types), `npm test` (unitaires + base PostgreSQL de test), `npm run test:e2e`, `npm run build`.
 - Migrations (`cd app`, variable `DATABASE_URL`) : `npm run migrer`, `npm run migrer:annuler` (une étape), `npm run migration:creer -- nom`. Chaque fichier SQL contient `-- Up Migration` et `-- Down Migration`.
+- Variables de l'application : voir `app/.env.example` (`DATABASE_URL`, `ORIGIN`, `SMTP_URL`, `ADDRESS_HEADER`…).
 - Base locale : `service postgresql start` ; bases `itpro_dev` et `itpro_test` (voir `app/.env.example`).
 - Après modification d'un script inline : recalculer son hash sha256 dans la CSP de `netlify.toml` (le build échoue sinon).
 

@@ -7,6 +7,7 @@ declare global {
 		}
 		interface Locals {
 			requeteId: string;
+			utilisateur: import('#lib/server/comptes/comptes.ts').Utilisateur | null;
 			/** Réponse contenant des données personnelles : interdire la mise en cache. */
 			pasDeCache?: boolean;
 		}
