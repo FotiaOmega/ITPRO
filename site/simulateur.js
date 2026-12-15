@@ -1165,7 +1165,7 @@
       submitBtn.disabled = true;
       submitBtn.textContent = "Envoi en cours…";
       try {
-        var res = await fetch("/", {
+        var res = await fetch("/envoyer", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: params.toString(),

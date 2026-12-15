@@ -1,6 +1,5 @@
-// Cloudflare Pages Function (D-022) : reçoit les formulaires du site (POST /) à la place de Netlify Forms
-// et les transmet à Guillaume par e-mail via l'API transactionnelle de Brevo.
-// Seul POST est traité ici : les GET continuent d'être servis par les fichiers statiques.
+// Formulaires du site (D-022) : reçus par le Worker Cloudflare sur POST /envoyer, à la place de Netlify Forms,
+// et transmis à Guillaume par e-mail via l'API transactionnelle de Brevo.
 // Variables (secrets Cloudflare, jamais dans le dépôt) : BREVO_API_KEY, EMAIL_DESTINATAIRE, EMAIL_EXPEDITEUR.
 // Aucune donnée personnelle n'est journalisée.
 
@@ -27,11 +26,11 @@ function reponse(statut, requete, message) {
   if (html && statut === 200) return new Response(null, { status: 303, headers: { Location: "/merci.html" } });
   return new Response(JSON.stringify(statut === 200 ? { ok: true } : { ok: false, message }), {
     status: statut,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
   });
 }
 
-export async function onRequestPost({ request, env }) {
+export async function traiterFormulaire(request, env) {
   const origine = request.headers.get("Origin");
   if (origine && origine !== new URL(request.url).origin) return reponse(403, request, "Origine refusée.");
   if (!/^application\/x-www-form-urlencoded\b/.test(request.headers.get("Content-Type") || "")) return reponse(415, request, "Format non pris en charge.");

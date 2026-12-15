@@ -22,5 +22,5 @@ export default [
   js.configs.recommended,
   { files: ["site/**/*.js"], languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: globals.browser }, rules: antiXss },
   { files: ["site/hors-ligne.js"], languageOptions: { globals: globals.serviceworker } },
-  { files: ["site/**/*.mjs", "scripts/**", "tests/**", "functions/**", "*.config.js"], languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: { ...globals.node, ...globals.browser } }, rules: antiXss }
+  { files: ["site/**/*.mjs", "scripts/**", "tests/**", "worker/**", "*.config.js"], languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: { ...globals.node, ...globals.browser } }, rules: antiXss }
 ];

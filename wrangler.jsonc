@@ -1,0 +1,16 @@
+// Configuration du Worker Cloudflare « itpro68 » (D-022), construit et publié par Workers Builds à chaque
+// fusion dans main : commande de build « npm run build:cloudflare », puis « npx wrangler deploy ».
+// Secrets à définir dans Cloudflare (jamais ici) : BREVO_API_KEY, EMAIL_DESTINATAIRE, EMAIL_EXPEDITEUR.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "itpro68",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    "directory": "./dist-cloudflare",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Seule l'adresse des formulaires passe par le Worker ; tout le reste est servi en statique.
+    "run_worker_first": ["/envoyer"]
+  }
+}
