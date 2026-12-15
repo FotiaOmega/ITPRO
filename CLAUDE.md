@@ -8,7 +8,7 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 - Site public statique dans `site/` : HTML5 + CSS + JavaScript vanilla (ES2022), sans framework ni bundler. Seul `site/` est publié.
 - Hébergement : Netlify (`netlify.toml` à la racine : `publish = "site"`, redirections, CSP, en-têtes de cache).
 - Formulaires : Netlify Forms (`data-netlify="true"`, honeypot `bot-field`), envoi en `fetch` POST sur `/`.
-- Données métier : tarifs et configuration dans `site/services.js` (`window.ITPRO68_DATA`), communes dans `site/communes.js`, repli sur geo.api.gouv.fr.
+- Données métier : **source unique dans `partage/`** (`catalogue.json` : tarifs, configuration, trajets ; `communes.json` ; `tarifs.js` : calcul des devis). `site/services.js`, `site/communes.js` et `site/tarifs.js` sont **générés** (`npm run generer`) et ne se modifient jamais à la main ; le build échoue s'ils sont périmés. Le serveur (`app/src/lib/server/devis.ts`) importe directement `partage/`.
 - Hors ligne : service worker `site/hors-ligne.js` (réseau prioritaire, cache sur demande).
 - Outillage (racine, jamais publié) : Node 22, npm (`package-lock.json`), ESLint 10, html-validate, Vitest, Playwright + axe-core, CI GitHub Actions (`.github/workflows/qualite.yml`) avec gitleaks.
 - Application (espace client, paiement, CRM, planning) dans `app/` (D-010) : SvelteKit 3 + Svelte 5 (TypeScript, rendu serveur, adaptateur Node), PostgreSQL 16 via `pg`, migrations SQL réversibles node-pg-migrate, Argon2id via `@node-rs/argon2`, paiement Mollie (D-012). Hébergement UE.
@@ -17,7 +17,8 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 ## Arborescence
 - `app/` : application serveur (`src/lib/server/` : configuration, base, journal, limiteur ; `migrations/` ; `e2e/`).
 - `site/` : tout ce qui est servi publiquement (URL identiques à la racine du domaine).
-- `scripts/` : `verifier-publication.mjs` (commande de build Netlify), `serveur-local.mjs` (serveur local avec les en-têtes de netlify.toml).
+- `partage/` : données et calcul communs au site et au serveur.
+- `scripts/` : `generer-partage.mjs` (génère les fichiers du site depuis partage/), `verifier-publication.mjs` (commande de build Netlify), `serveur-local.mjs` (serveur local avec les en-têtes de netlify.toml).
 - `tests/unit/` (Vitest), `tests/e2e/` (Playwright).
 - `docs/` : suivi du projet (privé, non publié).
 
@@ -26,7 +27,8 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 - Lint : `npm run lint` (ESLint + html-validate)
 - Tests unitaires : `npm test`
 - Tests end-to-end : `npm run test:e2e` (démarre `scripts/serveur-local.mjs` sur le port 4173 ; inclut axe WCAG 2.2 AA)
-- Build : `npm run build` (vérifie site/ : aucun fichier privé, scripts inline couverts par la CSP, liens locaux et redirections valides)
+- Modifier un tarif : éditer `partage/catalogue.json`, puis `npm run generer`.
+- Build : `npm run build` (vérifie que les fichiers générés sont à jour, puis site/ : aucun fichier privé, scripts inline couverts par la CSP, liens locaux et redirections valides)
 - Tout vérifier : `npm run check`
 - Serveur local : `npm run serve` puis http://127.0.0.1:4173
 - Application (`cd app`) : `npm ci`, `npm run check` (types), `npm test` (unitaires + base PostgreSQL de test), `npm run test:e2e`, `npm run build`.
@@ -36,7 +38,7 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 
 ## Règles non négociables
 - Ne jamais manipuler de numéros de carte. Paiement uniquement via Stripe Checkout ou Mollie.
-- Ne jamais faire confiance à un montant ou un prix envoyé par le client : recalcul serveur.
+- Ne jamais faire confiance à un montant ou un prix envoyé par le client : recalcul serveur (`calculerDevisServeur`, montants en centimes).
 - Tout webhook : vérification de signature + idempotence.
 - Mots de passe : Argon2id. Cookies : HttpOnly, Secure, SameSite.
 - Toute lecture/écriture de ressource vérifie que l'utilisateur connecté en est propriétaire (anti-IDOR), avec un test.

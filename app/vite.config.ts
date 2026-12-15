@@ -3,6 +3,8 @@ import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
+	// Le dossier partage/ (tarifs, communes, calcul) est à la racine du dépôt.
+	server: { fs: { allow: ['..'] } },
 	plugins: [
 		sveltekit({
 			compilerOptions: {

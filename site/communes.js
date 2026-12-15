@@ -1,4 +1,4 @@
-/* Source : API Découpage administratif, geo.api.gouv.fr, départements 68, 90 et 67. Extraction du 15/12/2026, Licence Ouverte 2.0. Nom, CP, département, longitude, latitude. */
+/* Source : API Découpage administratif, geo.api.gouv.fr, départements 68, 90 et 67. Extraction du 15/12/2026, Licence Ouverte 2.0. Nom, CP, département, longitude, latitude. Fichier généré par scripts/generer-partage.mjs : ne pas modifier, éditer partage/ puis lancer « npm run generer ». */
 window.ITPRO68_COMMUNES = [
 ["Algolsheim","68600","68",7.5513,48.0043],
 ["Altenach","68210","68",7.1077,47.6005],

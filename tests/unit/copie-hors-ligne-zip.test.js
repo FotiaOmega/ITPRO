@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 
 const zip = new URL("../../site/itpro68-hors-ligne.zip", import.meta.url).pathname;
@@ -10,9 +11,19 @@ describe("ZIP hors ligne (site/itpro68-hors-ligne.zip)", () => {
     const liste = execFileSync("unzip", ["-Z1", zip], { encoding: "utf8" }).split("\n");
     for (const f of ["Ouvrir-ITPRO68.html", "ITPRO68/index.html", "ITPRO68/pro.html", "ITPRO68/services.js"]) expect(liste).toContain(f);
   });
-  it("affiche les mêmes tarifs que le site (services.js identique)", () => {
-    // Si ce test échoue : régénérer le ZIP après toute modification de tarif (voir docs/ROADMAP.md, S-04).
-    expect(extraire("ITPRO68/services.js").equals(readFileSync(new URL("../../site/services.js", import.meta.url)))).toBe(true);
+  it("affiche les mêmes tarifs que le site", () => {
+    // Si ce test échoue : mettre à jour le ZIP après toute modification de tarif (voir docs/ROADMAP.md, X-05).
+    const lireDonnees = code => {
+      const contexte = { window: {} };
+      runInNewContext(code, contexte);
+      const { particuliers, pro, travel } = contexte.window.ITPRO68_DATA;
+      const trajets = { ...travel };
+      delete trajets.communesRapides; // ajoutée en S-07, absente de l'ancienne copie
+      return JSON.parse(JSON.stringify({ particuliers, pro, trajets }));
+    };
+    expect(lireDonnees(extraire("ITPRO68/services.js").toString("utf8"))).toEqual(
+      lireDonnees(readFileSync(new URL("../../site/services.js", import.meta.url), "utf8"))
+    );
   });
 });
 

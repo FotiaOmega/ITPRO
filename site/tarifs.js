@@ -1,14 +1,9 @@
-/* global module */
-/* ITPRO68 — Calcul des devis : fonctions pures, sans DOM.
-   Utilisé par simulateur.js dans le navigateur et destiné à être repris tel quel côté serveur (S-07).
-   Les données (catalogue, trajets) viennent de services.js. */
-(function (racine, fabrique) {
+/* Fichier généré par scripts/generer-partage.mjs : ne pas modifier, éditer partage/ puis lancer « npm run generer ». */
+(function () {
   "use strict";
-  if (typeof module === "object" && module.exports) module.exports = fabrique();
-  else racine.ITPRO68_TARIFS = fabrique();
-})(typeof self !== "undefined" ? self : this, function () {
-  "use strict";
-
+  /* ITPRO68 — Calcul des devis : fonctions pures, sans DOM ni réseau.
+     SOURCE UNIQUE : partagée par le navigateur (copie générée dans site/tarifs.js)
+     et par le serveur (app/src/lib/server/devis.ts). Après modification : npm run generer. */
   /** Distance routière estimée (km entiers) depuis l'origine : vol d'oiseau × coefficient. */
   function distanceKm(trajets, lat, lon) {
     var o = trajets.origin;
@@ -123,13 +118,37 @@
     return { year: parties.year, month: parties.month, day: parties.day };
   }
 
-  return {
-    distanceKm: distanceKm,
-    fraisDeplacement: fraisDeplacement,
-    calculerDevis: calculerDevis,
-    libelleTotal: libelleTotal,
-    appliquerExclusions: appliquerExclusions,
-    prochaineTournee: prochaineTournee,
-    aujourdhuiParis: aujourdhuiParis
-  };
-});
+  /** Normalise un nom de commune pour la comparaison (accents, casse, tirets, apostrophes). */
+  function normaliserNom(texte) {
+    return String(texte || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/œ/g, "oe")
+      .replace(/[-’'\s]+/g, " ")
+      .trim();
+  }
+
+  /**
+   * Retrouve une commune { nom, cp, dept, lat, lon } par code postal et nom, comme le simulateur :
+   * les coordonnées de la liste rapide priment sur l'annuaire pour un même nom et département.
+   * Lignes au format [nom, cp, dept, lon, lat]. Retourne null si la commune est inconnue.
+   */
+  function resoudreCommune(rapides, annuaire, cp, nom) {
+    var cle = normaliserNom(nom);
+    var trouver = function (lignes) {
+      return lignes.find(function (r) {
+        return r[1] === String(cp) && normaliserNom(r[0]) === cle;
+      });
+    };
+    var ligne = trouver(rapides) || trouver(annuaire);
+    if (!ligne) return null;
+    var rapide = rapides.find(function (r) {
+      return r[2] === ligne[2] && normaliserNom(r[0]) === cle;
+    });
+    var source = rapide || ligne;
+    return { nom: ligne[0], cp: ligne[1], dept: ligne[2], lon: source[3], lat: source[4] };
+  }
+
+  window.ITPRO68_TARIFS = { distanceKm, fraisDeplacement, calculerDevis, libelleTotal, appliquerExclusions, prochaineTournee, aujourdhuiParis, normaliserNom, resoudreCommune };
+})();

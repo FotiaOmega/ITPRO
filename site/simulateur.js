@@ -32,31 +32,10 @@
   if (bookingForm && DATA.travel) initSimulator();
   function initSimulator() {
     /* 4. Communes et tournées */
-    var communes = [
-      { nom: "Bartenheim", cp: "68870", dept: "68", lat: 47.6347, lon: 7.4753 },
-      { nom: "Sierentz", cp: "68510", dept: "68", lat: 47.6553, lon: 7.4561 },
-      { nom: "Blotzheim", cp: "68730", dept: "68", lat: 47.6014, lon: 7.4956 },
-      { nom: "Kembs", cp: "68680", dept: "68", lat: 47.6889, lon: 7.5036 },
-      { nom: "Saint-Louis", cp: "68300", dept: "68", lat: 47.5894, lon: 7.5631 },
-      { nom: "Huningue", cp: "68330", dept: "68", lat: 47.5917, lon: 7.5833 },
-      { nom: "Village-Neuf", cp: "68128", dept: "68", lat: 47.6067, lon: 7.5697 },
-      { nom: "Hégenheim", cp: "68220", dept: "68", lat: 47.5619, lon: 7.5261 },
-      { nom: "Habsheim", cp: "68440", dept: "68", lat: 47.7294, lon: 7.4192 },
-      { nom: "Rixheim", cp: "68170", dept: "68", lat: 47.7422, lon: 7.4044 },
-      { nom: "Mulhouse", cp: "68100", dept: "68", lat: 47.7508, lon: 7.3359 },
-      { nom: "Sausheim", cp: "68390", dept: "68", lat: 47.7867, lon: 7.3728 },
-      { nom: "Altkirch", cp: "68130", dept: "68", lat: 47.6231, lon: 7.2392 },
-      { nom: "Colmar", cp: "68000", dept: "68", lat: 48.0794, lon: 7.3585 },
-      { nom: "Belfort", cp: "90000", dept: "90", lat: 47.638, lon: 6.8628 },
-      { nom: "Delle", cp: "90100", dept: "90", lat: 47.5072, lon: 6.9981 },
-      { nom: "Beaucourt", cp: "90500", dept: "90", lat: 47.4861, lon: 6.9256 },
-      { nom: "Valdoie", cp: "90300", dept: "90", lat: 47.6672, lon: 6.8414 },
-      { nom: "Strasbourg", cp: "67000", dept: "67", lat: 48.5734, lon: 7.7521 },
-      { nom: "Sélestat", cp: "67600", dept: "67", lat: 48.2594, lon: 7.4542 },
-      { nom: "Obernai", cp: "67210", dept: "67", lat: 48.4622, lon: 7.4819 },
-      { nom: "Illkirch-Graffenstaden", cp: "67400", dept: "67", lat: 48.5292, lon: 7.7144 },
-      { nom: "Haguenau", cp: "67500", dept: "67", lat: 48.8156, lon: 7.7906 }
-    ];
+    // Liste rapide (partage/catalogue.json) : ses coordonnées priment pour garder les mêmes tarifs.
+    var communes = DATA.travel.communesRapides.map(function (r) {
+      return { nom: r[0], cp: r[1], dept: r[2], lon: r[3], lat: r[4] };
+    });
 
     // La recherche ne transmet jamais la commune saisie à un service externe.
     // Les coordonnées rapides de la v8 sont prioritaires pour garder le même tarif.
@@ -308,7 +287,7 @@
       directoryInfo.textContent = "Chargement de la liste des communes…";
       directoryLoad = new Promise(function (resolve) {
         var script = document.createElement("script");
-        script.src = "communes.js?v=9";
+        script.src = "communes.js?v=10";
         var timer = setTimeout(resolve, 4000);
         script.onload = script.onerror = function () {
           clearTimeout(timer);

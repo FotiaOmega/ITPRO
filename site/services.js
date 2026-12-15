@@ -1,5 +1,4 @@
-/* ITPRO68 — Source de vérité unique des tarifs, règles de compatibilité et liens externes */
-/* Modifiez un tarif, votre lien Google ou votre lien Calendrier ici : tout le site suit automatiquement. */
+/* ITPRO68 — Tarifs, règles de compatibilité et liens externes. Fichier généré par scripts/generer-partage.mjs : ne pas modifier, éditer partage/ puis lancer « npm run generer ». */
 window.ITPRO68_DATA = {
   "config": {
     "brand": "ITPRO68",
@@ -346,18 +345,181 @@ window.ITPRO68_DATA = {
       }
     ],
     "tours": {
-      "90": {
-        "saturday": 2,
-        "tour": 15,
-        "urgent": 35,
-        "area": "Territoire de Belfort"
-      },
       "67": {
         "saturday": 4,
         "tour": 20,
         "urgent": 45,
         "area": "Bas-Rhin"
+      },
+      "90": {
+        "saturday": 2,
+        "tour": 15,
+        "urgent": 35,
+        "area": "Territoire de Belfort"
       }
-    }
+    },
+    "communesRapides": [
+      [
+        "Bartenheim",
+        "68870",
+        "68",
+        7.4753,
+        47.6347
+      ],
+      [
+        "Sierentz",
+        "68510",
+        "68",
+        7.4561,
+        47.6553
+      ],
+      [
+        "Blotzheim",
+        "68730",
+        "68",
+        7.4956,
+        47.6014
+      ],
+      [
+        "Kembs",
+        "68680",
+        "68",
+        7.5036,
+        47.6889
+      ],
+      [
+        "Saint-Louis",
+        "68300",
+        "68",
+        7.5631,
+        47.5894
+      ],
+      [
+        "Huningue",
+        "68330",
+        "68",
+        7.5833,
+        47.5917
+      ],
+      [
+        "Village-Neuf",
+        "68128",
+        "68",
+        7.5697,
+        47.6067
+      ],
+      [
+        "Hégenheim",
+        "68220",
+        "68",
+        7.5261,
+        47.5619
+      ],
+      [
+        "Habsheim",
+        "68440",
+        "68",
+        7.4192,
+        47.7294
+      ],
+      [
+        "Rixheim",
+        "68170",
+        "68",
+        7.4044,
+        47.7422
+      ],
+      [
+        "Mulhouse",
+        "68100",
+        "68",
+        7.3359,
+        47.7508
+      ],
+      [
+        "Sausheim",
+        "68390",
+        "68",
+        7.3728,
+        47.7867
+      ],
+      [
+        "Altkirch",
+        "68130",
+        "68",
+        7.2392,
+        47.6231
+      ],
+      [
+        "Colmar",
+        "68000",
+        "68",
+        7.3585,
+        48.0794
+      ],
+      [
+        "Belfort",
+        "90000",
+        "90",
+        6.8628,
+        47.638
+      ],
+      [
+        "Delle",
+        "90100",
+        "90",
+        6.9981,
+        47.5072
+      ],
+      [
+        "Beaucourt",
+        "90500",
+        "90",
+        6.9256,
+        47.4861
+      ],
+      [
+        "Valdoie",
+        "90300",
+        "90",
+        6.8414,
+        47.6672
+      ],
+      [
+        "Strasbourg",
+        "67000",
+        "67",
+        7.7521,
+        48.5734
+      ],
+      [
+        "Sélestat",
+        "67600",
+        "67",
+        7.4542,
+        48.2594
+      ],
+      [
+        "Obernai",
+        "67210",
+        "67",
+        7.4819,
+        48.4622
+      ],
+      [
+        "Illkirch-Graffenstaden",
+        "67400",
+        "67",
+        7.7144,
+        48.5292
+      ],
+      [
+        "Haguenau",
+        "67500",
+        "67",
+        7.7906,
+        48.8156
+      ]
+    ]
   }
 };

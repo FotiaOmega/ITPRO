@@ -119,7 +119,9 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
 - Objectif : une seule source de vérité des prix, côté serveur.
 - Critères d'acceptation : le serveur calcule le total à partir des identifiants de packs et de la commune ; `services.js` est généré depuis cette source ou consomme une API ; le module de S-02 est partagé.
 - Tests attendus : unitaires sur le calcul serveur ; test qu'un total falsifié envoyé par le client est ignoré.
-- Statut : À faire.
+- Statut : Fait (2026-12-15).
+- Réalisé : dossier `partage/` (catalogue, communes, calcul) comme source unique ; fichiers du site générés et vérifiés au build ; liste de communes rapides du simulateur déplacée dans le catalogue ; `calculerDevisServeur` (centimes, packs inconnus ou incompatibles refusés, commune obligatoire et vérifiée, tout prix envoyé par le client ignoré) ; 15 tests serveur reprenant les totaux du simulateur ; tests de génération et de résolution de commune.
+- Changement de pratique : les tarifs se modifient dans `partage/catalogue.json` puis `npm run generer` (et non plus dans `site/services.js`).
 
 ## Phase 1 — Paiement
 

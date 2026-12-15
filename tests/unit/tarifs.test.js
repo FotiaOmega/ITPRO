@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chargerScripts } from "./charger-script.js";
 
-const ctx = chargerScripts("services.js", "tarifs.js");
+const ctx = chargerScripts("services.js", "communes.js", "tarifs.js");
 const DATA = ctx.window.ITPRO68_DATA;
 const T = ctx.window.ITPRO68_TARIFS;
 const catalogue = [...DATA.particuliers, ...DATA.pro];
@@ -98,5 +98,29 @@ describe("cohérence du catalogue", () => {
   it("chaque incompatibilité désigne un pack existant", () => {
     const ids = new Set(catalogue.map(s => s.id));
     for (const s of catalogue) for (const c of s.conflictsWith || []) expect(ids.has(c), `${s.id} → ${c}`).toBe(true);
+  });
+});
+
+describe("resoudreCommune", () => {
+  const rapides = DATA.travel.communesRapides;
+  const annuaire = ctx.window.ITPRO68_COMMUNES || [];
+  it("trouve une commune de la liste rapide, quelle que soit l'écriture du nom", () => {
+    expect(T.resoudreCommune(rapides, annuaire, "68300", "saint louis")).toMatchObject({ nom: "Saint-Louis", dept: "68" });
+  });
+  it("commune inconnue ou code postal incohérent : null", () => {
+    expect(T.resoudreCommune(rapides, annuaire, "68300", "Mulhouse")).toBeNull();
+    expect(T.resoudreCommune(rapides, annuaire, "75001", "Paris")).toBeNull();
+  });
+});
+
+describe("resoudreCommune avec l'annuaire complet", () => {
+  const rapides = DATA.travel.communesRapides;
+  const annuaire = ctx.window.ITPRO68_COMMUNES;
+  it("une commune absente de la liste rapide vient de l'annuaire", () => {
+    expect(T.resoudreCommune(rapides, annuaire, "68210", "Altenach")).toMatchObject({ dept: "68", lat: 47.6005, lon: 7.1077 });
+  });
+  it("pour une commune des deux listes, les coordonnées rapides priment (même tarif que la v8)", () => {
+    const rapide = rapides.find(r => r[0] === "Altkirch");
+    expect(T.resoudreCommune(rapides, annuaire, "68130", "Altkirch")).toMatchObject({ lon: rapide[3], lat: rapide[4] });
   });
 });

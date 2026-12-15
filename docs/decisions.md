@@ -73,6 +73,11 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Raison : alignées sur les recommandations de la CNIL (prospection : 3 ans) et l'article L123-22 du Code de commerce ; 3 mois chez Netlify limite le transfert hors UE.
 - Statut : Validé (Guillaume, 2026-12-15).
 
+### D-017 — Source unique des tarifs dans `partage/`
+- Décision : catalogue, communes et calcul vivent dans `partage/` ; le site reçoit des copies générées, le serveur importe l'original. Le build Netlify refuse une copie périmée.
+- Raison : garantir que le prix payé (serveur) est exactement le prix affiché (simulateur), sans double saisie.
+- Statut : Validé (« fais au mieux », 2026-12-15). Remplace D-004.
+
 ## Décisions validées après l'audit
 
 ### D-010 — Stack back-end, base de données et hébergement
