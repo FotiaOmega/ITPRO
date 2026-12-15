@@ -10,8 +10,10 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   const path = url.pathname.slice(new URL(scope).pathname.length);
   const page = ["", "index.html", "pro.html", "pro", "particuliers", "entreprises"].includes(path);
-  if (!page && !/^[\w-]+\.(?:css|js|webp|png|svg|webmanifest)$/.test(path)) return;
-  const file = page ? (["pro.html", "pro", "entreprises"].includes(path) ? "pro.html" : "./") : path + url.search;
+  const help = path === "aide-informatique.html" || path === "aide-informatique";
+  if (!page && !help && path !== "fiches-itpro68.pdf" && !/^[\w-]+\.(?:css|js|webp|png|svg|webmanifest)$/.test(path)) return;
+  const file = help ? "aide-informatique.html" :
+    page ? (["pro.html", "pro", "entreprises"].includes(path) ? "pro.html" : "./") : path + url.search;
   event.respondWith(fetch(request).catch(async error => {
     const saved = await caches.match(new URL(file, scope).href, {cacheName});
     if (saved) return saved;

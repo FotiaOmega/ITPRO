@@ -34,6 +34,7 @@
   <meta content="#06111e" name="theme-color"/>
 
   <link href="styles.css?v=10" rel="stylesheet"/>
+  <link href="fiches.css?v=11" media="screen" rel="stylesheet"/>
 
   <!-- Données structurées JSON-LD (sans adresse personnelle publique) -->
   <script type="application/ld+json">
@@ -98,6 +99,8 @@
   </div>
 
   <nav aria-label="Menu mobile" class="mobile-drawer" id="mobile-drawer">
+    <a href="aide-informatique.html">Fiches de dépannage gratuites</a>
+    <a href="aide-informatique.html#assistance">Assistance à distance · RustDesk</a>
     <div class="drawer-switch">
       <a class="active" href="index.html">Particuliers</a>
       <a href="pro.html">Entreprises &amp; Pro</a>
@@ -137,7 +140,7 @@
               Estimer mon tarif
           </a>
           <a class="btn btn-secondary booking-calendar-link" href="https://calendar.app.google/gSfFqUoC1kNNZ9mm9" rel="noopener noreferrer" target="_blank"> Voir l’agenda</a>
-          <a class="btn btn-secondary" href="#orientation">Me guider</a>
+          <a class="btn btn-secondary" href="#orientation">Résoudre un problème</a>
           <a class="btn btn-secondary" href="#rappel">Être rappelé</a>
         </div>
 
@@ -213,7 +216,19 @@
     <div class="container grid-2">
       <div class="card">
         <h2>Qu’est-ce qui vous pose problème ?</h2>
-        <p class="wizard-note">Choisissez une situation. Vous pourrez modifier la proposition avant de demander un devis.</p>
+        <form role="search" class="help-search" hidden autocomplete="off">
+          <label for="help-text">Décrivez le problème avec vos mots</label>
+          <input type="text" maxlength="240" id="help-text" aria-describedby="help-privacy" placeholder="Ex. Mon PC n’a plus de son" required spellcheck="false" autocapitalize="off"/>
+          <p id="help-privacy" class="wizard-note">La recherche reste sur cet appareil. N’écrivez aucun code ni mot de passe.</p>
+          <button type="submit" class="btn btn-primary">Trouver ma fiche</button>
+          <div class="help-response" role="status" tabindex="-1"></div>
+        </form>
+        <div class="help-links">
+          <a class="btn btn-secondary" href="aide-informatique.html#repertoire">20 fiches à imprimer</a>
+          <a class="btn btn-secondary" href="aide-informatique.html#assistance">Assistance RustDesk</a>
+        </div>
+        <h3>Vous préférez une intervention ?</h3>
+        <p class="wizard-note">Choisissez votre situation pour trouver la prestation adaptée.</p>
         <div id="guide" hidden>
           <div class="field-group">
             <label for="symptom">Ma situation</label>
@@ -867,8 +882,8 @@
         </aside>
       </div>
       <div id="offline-tools" class="mt-lg" hidden>
-        <button id="offline-toggle" class="btn btn-secondary" type="button">Préparer le simulateur hors connexion</button>
-        <p id="offline-note" class="directory-note" role="status">Une copie du simulateur et du catalogue sur cet appareil permet de calculer et d’imprimer une estimation sans réseau. L’envoi demande une connexion.</p>
+        <button id="offline-toggle" class="btn btn-secondary" type="button">Préparer le simulateur et les fiches hors connexion</button>
+        <p id="offline-note" class="directory-note" role="status">Une copie du simulateur, des 20 fiches et du livret PDF vous permet de les consulter et de les imprimer sans réseau. L’envoi demande une connexion.</p>
       </div>
     </div>
   </section>
@@ -1208,6 +1223,7 @@
   <script defer src="services.js?v=9"></script>
   <script defer src="app.js?v=9"></script>
   <script defer src="simulateur.js?v=10"></script>
-  <script defer src="parcours.js?v=10"></script>
+  <script defer src="parcours.js?v=11"></script>
+  <script defer src="fiches.js?v=11"></script>
 
 </body></html>

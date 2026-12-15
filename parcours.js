@@ -182,10 +182,12 @@
   const workerURL = new URL("hors-ligne.js", document.baseURI);
   const scope = new URL("./", document.baseURI);
   const files = ["./", "pro.html", "styles.css?v=10", "services.js?v=9", "app.js?v=9",
-    "simulateur.js?v=10", "parcours.js?v=10", "communes.js?v=9", "outils.js?v=9",
+    "simulateur.js?v=10", "parcours.js?v=11", "communes.js?v=9", "outils.js?v=9",
+    "aide-informatique.html", "fiches.js?v=11", "fiches.css?v=11", "fiches-itpro68.pdf",
     "guillaume-kienlen.webp", "favicon.svg", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png"];
   const description = note.textContent;
   let active;
+  let legacy = false;
   const warning = document.createElement("p");
   warning.className = "alert-box alert-error";
   warning.setAttribute("role", "status");
@@ -196,13 +198,15 @@
   window.addEventListener("offline", showNetwork);
   window.addEventListener("online", showNetwork);
   function showState() {
-    toggle.textContent = active ? "Supprimer la copie hors connexion" : "Préparer le simulateur hors connexion";
-    note.textContent = active ? "Copie disponible pour les pages Particuliers et Pro. Hors connexion, les prix enregistrés sont à confirmer. Les guides, l’agenda et l’envoi nécessitent Internet." : description;
+    toggle.textContent = active ? "Supprimer la copie hors connexion" : "Préparer le simulateur et les fiches hors connexion";
+    note.textContent = active ? "Le simulateur, les 20 fiches et le livret PDF sont disponibles hors connexion. Les tarifs sont à confirmer. L’envoi et RustDesk nécessitent Internet." : description;
+    if (legacy) note.textContent = "Cette copie contient uniquement le simulateur. Pour inclure les fiches, supprimez la copie puis préparez-en une nouvelle.";
   }
   try {
     const registration = await navigator.serviceWorker.getRegistration(scope);
     if (registration && registration.active && registration.active.scriptURL !== workerURL.href) return;
     active = !!registration && await caches.has(cacheName);
+    legacy = active && !(await caches.match("aide-informatique.html", { cacheName }));
     showState();
     document.getElementById("offline-tools").hidden = false;
   } catch (_) { return; }
@@ -223,6 +227,7 @@
         if (!registration.active) await navigator.serviceWorker.ready;
       }
       active = !active;
+      legacy = false;
       showState();
     } catch (_) {
       if (!active) await caches.delete(cacheName).catch(() => {});
