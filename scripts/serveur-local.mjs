@@ -17,7 +17,7 @@ export function demarrer(port = Number(process.env.PORT) || 4173) {
     const chemin = decodeURIComponent(new URL(req.url, "http://x").pathname);
     const redir = (conf.redirects || []).find(r => r.from === chemin);
     if (redir) { res.writeHead(redir.status || 301, { Location: redir.to }); return res.end(); }
-    if (req.method === "POST") { res.writeHead(200); return res.end("ok"); } // simule Netlify Forms
+    if (req.method === "POST") { res.writeHead(200); return res.end("ok"); } // simule l’envoi des formulaires (POST /envoyer)
     for (const h of conf.headers || []) if (correspond(h.for, chemin)) for (const [k, v] of Object.entries(h.values)) res.setHeader(k, v);
     let fichier = normalize(join(site, chemin));
     if (!fichier.startsWith(site)) { res.writeHead(403); return res.end(); }

@@ -35,7 +35,7 @@
     result.textContent = "Envoi en cours…";
     try {
       if (!navigator.onLine || location.protocol === "file:") throw new Error();
-      const response = await fetch("/", {
+      const response = await fetch("/envoyer", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: body.toString(),

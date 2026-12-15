@@ -18,9 +18,9 @@ const antiXss = {
 };
 
 export default [
-  { ignores: ["node_modules/", "test-results/", "playwright-report/", "app/"] }, // app/ : contrôlé par svelte-check et ses propres tests
+  { ignores: ["node_modules/", "test-results/", "playwright-report/", "app/", "dist-cloudflare/", ".wrangler/"] }, // app/ : contrôlé par svelte-check et ses propres tests
   js.configs.recommended,
   { files: ["site/**/*.js"], languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: globals.browser }, rules: antiXss },
   { files: ["site/hors-ligne.js"], languageOptions: { globals: globals.serviceworker } },
-  { files: ["site/**/*.mjs", "scripts/**", "tests/**", "*.config.js"], languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: { ...globals.node, ...globals.browser } }, rules: antiXss }
+  { files: ["site/**/*.mjs", "scripts/**", "tests/**", "worker/**", "*.config.js"], languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: { ...globals.node, ...globals.browser } }, rules: antiXss }
 ];

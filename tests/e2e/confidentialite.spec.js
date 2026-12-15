@@ -9,7 +9,7 @@ test("la politique de confidentialité couvre les informations obligatoires (RGP
   await page.goto("/confidentialite.html");
   const texte = (await page.locator("main").innerText()).toLowerCase();
   for (const attendu of [
-    "Responsable du traitement", "Finalités", "Base légale", "Destinataires", "Netlify",
+    "Responsable du traitement", "Finalités", "Base légale", "Destinataires", "Cloudflare", "Brevo",
     "hors de l’Union européenne", "Durées de conservation", "Vos droits", "CNIL", "cookie"
   ]) expect(texte, attendu).toContain(attendu.toLowerCase());
 });
