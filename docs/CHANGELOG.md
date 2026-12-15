@@ -2,6 +2,9 @@
 
 ## 2026-12-15
 
+### Modifié
+- Hébergement préparé pour Cloudflare Pages (D-022) : règles générées depuis `netlify.toml`, formulaires reçus par une fonction Cloudflare et transmis par e-mail (Brevo), page de confirmation `merci.html`, politique de confidentialité et mentions légales mises à jour.
+
 ### Retiré
 - Copie hors ligne du site (ZIP et copie dans le navigateur), devenue obsolète (D-021).
 

@@ -1,0 +1,111 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { onRequestPost } from "../../functions/index.js";
+
+// Fonction Cloudflare Pages qui remplace Netlify Forms (D-022) : POST / → e-mail via Brevo.
+const ORIGINE = "https://itpro68.pages.dev";
+const env = { BREVO_API_KEY: "xkeysib-test", EMAIL_DESTINATAIRE: "guillaume@exemple.fr", EMAIL_EXPEDITEUR: "site@exemple.fr" };
+
+function requete(champs, { origine = ORIGINE, accept = "*/*", type = "application/x-www-form-urlencoded", corps } = {}) {
+  const headers = { "Content-Type": type, Accept: accept };
+  if (origine) headers.Origin = origine;
+  return new Request(`${ORIGINE}/`, { method: "POST", headers, body: corps ?? new URLSearchParams(champs).toString() });
+}
+const rappel = { "form-name": "rappel-itpro68", "bot-field": "", Prenom: "Jean", Telephone: "06 12 34 56 78" };
+const rdv = {
+  "form-name": "demande-rdv-itpro68", "bot-field": "", subject: "[ITPRO68] Nouvelle demande", Client: "Jean Dupont",
+  email: "jean@exemple.fr", Prestations_et_Tarif: "Wi-Fi : 55 €\nDéplacement : 20 €", Creneau: "Samedi matin",
+  Parrainage: "", Message: "Bonjour", Repondre_WhatsApp: "Non"
+};
+
+let envois;
+function brevo(statut = 201) {
+  envois = [];
+  vi.stubGlobal("fetch", vi.fn(async (url, init) => {
+    envois.push({ url, init, corps: JSON.parse(init.body) });
+    return new Response("{}", { status: statut });
+  }));
+}
+afterEach(() => vi.unstubAllGlobals());
+
+describe("formulaires (functions/index.js)", () => {
+  it("transmet une demande de rappel par e-mail à Guillaume via Brevo", async () => {
+    brevo();
+    const r = await onRequestPost({ request: requete(rappel), env });
+    expect(r.status).toBe(200);
+    expect(envois).toHaveLength(1);
+    const { url, init, corps } = envois[0];
+    expect(url).toBe("https://api.brevo.com/v3/smtp/email");
+    expect(init.headers["api-key"]).toBe(env.BREVO_API_KEY);
+    expect(corps.to).toEqual([{ email: env.EMAIL_DESTINATAIRE }]);
+    expect(corps.sender.email).toBe(env.EMAIL_EXPEDITEUR);
+    expect(corps.subject).toBe("[ITPRO68] Demande de rappel");
+    expect(corps.textContent).toContain("Prenom : Jean");
+    expect(corps.textContent).toContain("Telephone : 06 12 34 56 78");
+  });
+
+  it("transmet une demande de rendez-vous, avec réponse possible au client", async () => {
+    brevo();
+    const r = await onRequestPost({ request: requete(rdv), env });
+    expect(r.status).toBe(200);
+    const { corps } = envois[0];
+    expect(corps.subject).toBe("[ITPRO68] Nouvelle demande de rendez-vous");
+    expect(corps.replyTo).toEqual({ email: "jean@exemple.fr", name: "Jean Dupont" });
+    expect(corps.textContent).toContain("Prestations_et_Tarif : Wi-Fi : 55 €\nDéplacement : 20 €");
+  });
+
+  it("fixe l’objet côté serveur : un objet ou des retours à la ligne envoyés par le visiteur sont ignorés", async () => {
+    brevo();
+    await onRequestPost({ request: requete({ ...rdv, subject: "Pub\r\nBcc: victime@exemple.fr" }), env });
+    expect(envois[0].corps.subject).toBe("[ITPRO68] Nouvelle demande de rendez-vous");
+    expect(envois[0].corps.textContent).not.toContain("Bcc:");
+  });
+
+  it("n’utilise pas une adresse invalide comme adresse de réponse", async () => {
+    brevo();
+    await onRequestPost({ request: requete({ ...rdv, email: "pas-une-adresse\nBcc: x@y" }), env });
+    expect(envois[0].corps.replyTo).toBeUndefined();
+  });
+
+  it("ignore en silence un robot qui remplit le champ piège", async () => {
+    brevo();
+    const r = await onRequestPost({ request: requete({ ...rappel, "bot-field": "spam" }), env });
+    expect(r.status).toBe(200);
+    expect(envois).toHaveLength(0);
+  });
+
+  it("refuse un formulaire inconnu, un champ obligatoire vide ou un type de contenu inattendu", async () => {
+    brevo();
+    expect((await onRequestPost({ request: requete({ ...rappel, "form-name": "autre" }), env })).status).toBe(400);
+    expect((await onRequestPost({ request: requete({ ...rappel, Telephone: " " }), env })).status).toBe(400);
+    expect((await onRequestPost({ request: requete(rappel, { type: "application/json", corps: "{}" }), env })).status).toBe(415);
+    expect(envois).toHaveLength(0);
+  });
+
+  it("refuse un envoi depuis un autre site", async () => {
+    brevo();
+    const r = await onRequestPost({ request: requete(rappel, { origine: "https://pirate.exemple" }), env });
+    expect(r.status).toBe(403);
+    expect(envois).toHaveLength(0);
+  });
+
+  it("refuse un corps trop volumineux", async () => {
+    brevo();
+    const r = await onRequestPost({ request: requete({ ...rdv, Message: "x".repeat(30_000) }), env });
+    expect(r.status).toBe(413);
+    expect(envois).toHaveLength(0);
+  });
+
+  it("signale l’échec (le site invite alors à appeler) si Brevo refuse ou n’est pas configuré", async () => {
+    brevo(401);
+    expect((await onRequestPost({ request: requete(rappel), env })).status).toBe(502);
+    brevo();
+    expect((await onRequestPost({ request: requete(rappel), env: {} })).status).toBe(503);
+  });
+
+  it("sans JavaScript, renvoie vers la page de confirmation", async () => {
+    brevo();
+    const r = await onRequestPost({ request: requete(rappel, { accept: "text/html,application/xhtml+xml" }), env });
+    expect(r.status).toBe(303);
+    expect(r.headers.get("location")).toBe("/merci.html");
+  });
+});

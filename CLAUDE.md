@@ -6,8 +6,8 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 
 ## Stack
 - Site public statique dans `site/` : HTML5 + CSS + JavaScript vanilla (ES2022), sans framework ni bundler. Seul `site/` est publié.
-- Hébergement : Netlify (`netlify.toml` à la racine : `publish = "site"`, redirections, CSP, en-têtes de cache).
-- Formulaires : Netlify Forms (`data-netlify="true"`, honeypot `bot-field`), envoi en `fetch` POST sur `/`.
+- Hébergement : Cloudflare Pages (D-022), relié au dépôt GitHub : chaque fusion dans `main` est construite par `npm run build:cloudflare` (dossier `dist-cloudflare/`). Les règles (CSP, en-têtes, redirections) restent écrites dans `netlify.toml`, source unique, et sont converties en `_headers` / `_redirects`.
+- Formulaires : envoi en `fetch` POST sur `/` (honeypot `bot-field`), reçus par la fonction Cloudflare `functions/index.js` qui les transmet par e-mail via Brevo (secrets `BREVO_API_KEY`, `EMAIL_DESTINATAIRE`, `EMAIL_EXPEDITEUR` dans Cloudflare).
 - Données métier : **source unique dans `partage/`** (`catalogue.json` : tarifs, configuration, trajets ; `communes.json` ; `tarifs.js` : calcul des devis). `site/services.js`, `site/communes.js` et `site/tarifs.js` sont **générés** (`npm run generer`) et ne se modifient jamais à la main ; le build échoue s'ils sont périmés. Le serveur (`app/src/lib/server/devis.ts`) importe directement `partage/`.
 - Fiches pratiques : `site/aide-informatique.html` (30 fiches) ; recherche dans `site/fiches.js` ; PDF régénérés par `npm run pdf:fiches`. Copie hors ligne supprimée (D-021) : `site/hors-ligne.js` ne sert plus qu'à désinstaller l'ancien service worker.
 - Outillage (racine, jamais publié) : Node 22, npm (`package-lock.json`), ESLint 10, html-validate, Vitest, Playwright + axe-core, CI GitHub Actions (`.github/workflows/qualite.yml`) avec gitleaks.
@@ -18,7 +18,7 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 - `app/` : application serveur (`src/lib/server/` : configuration, base, journal, limiteur ; `migrations/` ; `e2e/`).
 - `site/` : tout ce qui est servi publiquement (URL identiques à la racine du domaine).
 - `partage/` : données et calcul communs au site et au serveur.
-- `scripts/` : `generer-partage.mjs` (génère les fichiers du site depuis partage/), `generer-pdf-fiches.mjs` (PDF des fiches), `verifier-publication.mjs` (commande de build Netlify), `serveur-local.mjs` (serveur local avec les en-têtes de netlify.toml).
+- `scripts/` : `generer-partage.mjs` (génère les fichiers du site depuis partage/), `generer-pdf-fiches.mjs` (PDF des fiches), `generer-cloudflare.mjs` (publication Cloudflare), `verifier-publication.mjs` (commande de build Netlify), `serveur-local.mjs` (serveur local avec les en-têtes de netlify.toml).
 - `tests/unit/` (Vitest), `tests/e2e/` (Playwright).
 - `docs/` : suivi du projet (privé, non publié).
 
