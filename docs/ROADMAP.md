@@ -55,7 +55,8 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
   - GitHub Actions exécute lint + tests + e2e sur chaque pull request ; scan de secrets (gitleaks).
   - CLAUDE.md mis à jour avec les commandes réelles.
 - Tests attendus : la CI échoue volontairement sur un `innerHTML` ajouté puis retiré (démonstration dans la PR).
-- Statut : À faire.
+- Statut : Fait (2026-12-15).
+- Réalisé : site déplacé dans `site/` (publish Netlify) pour ne plus publier docs/ et outillage ; build = `scripts/verifier-publication.mjs` ; 6 tests unitaires ; 138 tests e2e (22 pages × 2 appareils sans erreur ni violation CSP, redirections, 404, fichiers privés non servis, axe sans violation sur 22 pages × 2 thèmes). Démonstration CSP : un script inline ajouté fait échouer le test. gitleaks : aucune fuite sur l'historique. Prettier non ajouté (reformaterait tout le site : à décider séparément).
 
 ### S-02 — Tests de caractérisation du simulateur
 - Objectif : figer le comportement actuel du calcul (packs, incompatibilités, trajet, tournée, offert) avant toute refonte.

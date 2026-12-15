@@ -54,6 +54,20 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Conséquence : factures HT = TTC avec la mention obligatoire ; à prévoir dans le moteur de facturation (et gérer un éventuel dépassement de seuil).
 - Statut : Constaté.
 
+## Décisions prises pendant la phase 0
+
+### D-014 — Site public isolé dans `site/`
+- Décision : tous les fichiers servis sont déplacés dans `site/` ; `netlify.toml` déclare `publish = "site"` et la commande de build `node scripts/verifier-publication.mjs`.
+- Raison : Netlify publiait la racine du dépôt ; sans cela, CLAUDE.md, docs/ (dont l'audit des failles), tests et package.json seraient devenus publics.
+- Conséquence : URL publiques inchangées. Le build refuse la mise en ligne si un fichier privé, un script inline hors CSP, un lien local cassé ou une redirection invalide est détecté.
+- Point à vérifier : aucun réglage « Publish directory » dans l'interface Netlify ne doit contredire netlify.toml (le fichier a priorité).
+- Statut : Validé (« fais au mieux », 2026-12-15).
+
+### D-015 — Outillage qualité
+- Décision : npm + ESLint (règles anti-`innerHTML`/`eval`) + html-validate + Vitest + Playwright + axe-core ; CI GitHub Actions ; gitleaks.
+- Raison : outils standards, sans dépendance d'exécution côté site.
+- Statut : Validé (« fais au mieux », 2026-12-15).
+
 ## Décisions ouvertes (à trancher avant la phase concernée)
 
 ### D-010 — Stack back-end, base de données et hébergement

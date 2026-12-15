@@ -96,9 +96,7 @@
 
     function updateStrengthUI(bits) {
       var rounded = Math.round(bits);
-      var label = "Moyen";
-      var color = "var(--amber)";
-      var pct = 45;
+      var label, color, pct;
       if (rounded < 45) {
         label = "Faible (augmentez la longueur)";
         color = "var(--rose)";

@@ -5,22 +5,30 @@ Site + espace client + paiement en ligne + CRM/facturation + planning pour un se
 Fuseau métier : Europe/Paris. Données stockées en UTC.
 
 ## Stack
-État au 2026-12-15 (audit) :
-- Site statique : HTML5 + CSS + JavaScript vanilla (ES2017+), aucun framework, aucune dépendance, aucun bundler.
-- Hébergement : Netlify (publication de la racine du dépôt, config dans `netlify.toml` : redirections, CSP, en-têtes de cache).
+- Site public statique dans `site/` : HTML5 + CSS + JavaScript vanilla (ES2022), sans framework ni bundler. Seul `site/` est publié.
+- Hébergement : Netlify (`netlify.toml` à la racine : `publish = "site"`, redirections, CSP, en-têtes de cache).
 - Formulaires : Netlify Forms (`data-netlify="true"`, honeypot `bot-field`), envoi en `fetch` POST sur `/`.
-- Données métier : tarifs et configuration codés en dur dans `services.js` (`window.ITPRO68_DATA`), communes dans `communes.js`, repli sur geo.api.gouv.fr.
-- Hors ligne : service worker `hors-ligne.js` (réseau prioritaire, cache sur demande).
-- Base de données : aucune. Back-end : aucun. Gestionnaire de paquets : aucun (Node 22 disponible localement).
-- Cible (espace client, paiement, CRM, planning) : stack back-end **à décider** — voir docs/decisions.md (D-010).
+- Données métier : tarifs et configuration dans `site/services.js` (`window.ITPRO68_DATA`), communes dans `site/communes.js`, repli sur geo.api.gouv.fr.
+- Hors ligne : service worker `site/hors-ligne.js` (réseau prioritaire, cache sur demande).
+- Outillage (racine, jamais publié) : Node 22, npm (`package-lock.json`), ESLint 10, html-validate, Vitest, Playwright + axe-core, CI GitHub Actions (`.github/workflows/qualite.yml`) avec gitleaks.
+- Base de données / back-end : aucun pour l'instant. Stack cible à décider (docs/decisions.md, D-010).
+
+## Arborescence
+- `site/` : tout ce qui est servi publiquement (URL identiques à la racine du domaine).
+- `scripts/` : `verifier-publication.mjs` (commande de build Netlify), `serveur-local.mjs` (serveur local avec les en-têtes de netlify.toml).
+- `tests/unit/` (Vitest), `tests/e2e/` (Playwright).
+- `docs/` : suivi du projet (privé, non publié).
 
 ## Commandes
-- Installer : aucune dépendance aujourd'hui (pas de `package.json`). À créer en tâche S-01.
-- Lint : non configuré. Provisoire : `npx --yes html-validate "*.html"` et `node --check <fichier>.js`.
-- Tests unitaires : aucun. À mettre en place en tâche S-01.
-- Tests end-to-end : aucun. À mettre en place en tâche S-01 (Playwright).
-- Build : aucun ; Netlify publie la racine telle quelle. Local : `npx --yes serve .` (sans les formulaires Netlify).
+- Installer : `npm ci`
+- Lint : `npm run lint` (ESLint + html-validate)
+- Tests unitaires : `npm test`
+- Tests end-to-end : `npm run test:e2e` (démarre `scripts/serveur-local.mjs` sur le port 4173 ; inclut axe WCAG 2.2 AA)
+- Build : `npm run build` (vérifie site/ : aucun fichier privé, scripts inline couverts par la CSP, liens locaux et redirections valides)
+- Tout vérifier : `npm run check`
+- Serveur local : `npm run serve` puis http://127.0.0.1:4173
 - Migrations : sans objet (pas de base). À définir avec la stack back-end.
+- Après modification d'un script inline : recalculer son hash sha256 dans la CSP de `netlify.toml` (le build échoue sinon).
 
 ## Règles non négociables
 - Ne jamais manipuler de numéros de carte. Paiement uniquement via Stripe Checkout ou Mollie.

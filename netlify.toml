@@ -1,5 +1,11 @@
 # Configuration Netlify pour ITPRO68 (Redirections 301 propres, CSP stricte & Cache)
 
+# Seul le dossier site/ est publié : docs/, tests/, scripts/ et package.json restent privés.
+# Aucune étape de construction : les fichiers de site/ sont servis tels quels.
+[build]
+  publish = "site"
+  command = "node scripts/verifier-publication.mjs"
+
 [[redirects]]
   from = "/index.html"
   to = "/"

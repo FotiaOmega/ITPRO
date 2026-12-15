@@ -1172,7 +1172,7 @@
       var mail = document.getElementById("client-email");
       if (name.value.trim().length < 2)
         return feedback("Indiquez votre nom pour que Guillaume puisse vous rappeler.", false, name);
-      if (!/^\+?[\d ().\/-]+$/.test(phone.value.trim()) || !/^\d{8,15}$/.test(phone.value.replace(/\D/g, ""))) {
+      if (!/^\+?[\d ()./-]+$/.test(phone.value.trim()) || !/^\d{8,15}$/.test(phone.value.replace(/\D/g, ""))) {
         return feedback("Vérifiez votre numéro de téléphone, y compris l’indicatif si nécessaire.", false, phone);
       }
       if (!mail.validity.valid) return feedback("Vérifiez l’adresse e-mail ou laissez ce champ vide.", false, mail);
