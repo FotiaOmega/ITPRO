@@ -153,7 +153,7 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
 ### P-04 — Remplacer Mollie par Stripe (D-020)
 - Contenu : module `paiements/stripe.ts` (Checkout Session, `invoice_creation`), webhook signé `/webhooks/stripe` avec table d'événements idempotente, migration réversible (colonnes `cs_…`/`pi_…`), CSP, faux Stripe local pour les e2e, retrait de Mollie et du contournement de `serveur.js`.
 - Critères d'acceptation : mêmes tests que P-01 à P-03 (montant serveur, anti-IDOR, webhook rejoué 3 fois = 1 effet) + signature invalide refusée (400) + événement inconnu ignoré (200).
-- Statut : À faire (plan validé sur le principe, en attente du planificateur et d'une clé restreinte de test).
+- Statut : À faire (plan Stripe accepté ; clé de test enregistrée dans l'environnement cloud, hors dépôt).
 ### C-01 — Comptes et authentification
 - Objectif : inscription, connexion, vérification d'e-mail, mot de passe oublié, déconnexion.
 - Critères d'acceptation : Argon2id ; cookies HttpOnly + Secure + SameSite ; rotation de session à la connexion ; limitation des tentatives ; messages ne révélant pas l'existence d'un compte ; option lien magique (à décider) adaptée au public senior.
