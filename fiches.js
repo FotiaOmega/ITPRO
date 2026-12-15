@@ -151,10 +151,15 @@
   form.hidden = false;
   if (home) return;
   for (const sheet of sheets) {
-    const print = sheet.querySelector(".print-help");
-    print.hidden = false;
-    print.addEventListener("click", () => window.print());
+    for (const button of sheet.querySelectorAll(".print-help, .print-full")) {
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        document.body.classList.toggle("short-print", button.classList.contains("print-help"));
+        window.print();
+      });
+    }
   }
+  window.addEventListener("afterprint", () => document.body.classList.remove("short-print"));
   window.addEventListener("hashchange", displaySheet);
   displaySheet();
 })();
