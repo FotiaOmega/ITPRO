@@ -99,8 +99,19 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 ### D-012 — Fournisseur de paiement (Stripe Checkout ou Mollie)
 - Décision : Mollie (société européenne ; carte, virement, Wero sur page hébergée). Aucun numéro de carte ne transite par ITPRO.
 - Point technique : un webhook Mollie ne contient que l'identifiant du paiement et n'est pas signé ; l'authenticité est garantie en relisant le paiement par l'API Mollie avec la clé secrète (jamais en faisant confiance au contenu reçu), plus un identifiant de session imprévisible dans l'URL du webhook. Idempotence par identifiant de paiement et transition d'état.
-- Statut : Validé (Guillaume, 2026-12-15).
+- Statut : Validé (Guillaume, 2026-12-15). **Remplacé par D-020** (Stripe), le 2026-12-15.
 
 ### D-013 — Calcul des temps de trajet et synchronisation d'agenda
 - Décision : OpenRouteService avec repli sur l'estimation actuelle ; flux ICS en lecture seule vers l'agenda de Guillaume.
 - Statut : Validé (Guillaume, 2026-12-15).
+
+### D-020 — Stripe remplace Mollie (Payments + Invoicing, sans Connect ni Tax)
+- Demande : Guillaume, 2026-12-15 (produits demandés : Payments, Connect, Invoicing, Tax).
+- Décisions confirmées : Stripe **remplace** Mollie (un seul prestataire) ; **pas de Connect** (ITPRO68 n'encaisse pour personne d'autre) ; **pas de Stripe Tax** : franchise en base de TVA, mention « TVA non applicable, art. 293 B du CGI » sur chaque facture.
+- Paiement : Checkout Sessions, page hébergée par Stripe (aucune donnée de carte chez ITPRO). Montant recalculé par `calculerDevisServeur` puis envoyé en `price_data` (centimes, EUR) ; le prix du client est ignoré. Ne jamais passer `payment_method_types` (moyens de paiement réglés dans le tableau de bord). SDK Node `stripe` officiel, `new Stripe(clé)` par instance, version d'API figée.
+- Webhook : signature `Stripe-Signature` vérifiée sur le corps brut avec `STRIPE_WEBHOOK_SECRET` ; idempotence par identifiant d'événement (`evt_…`, contrainte UNIQUE) et transition d'état sous verrou. Événements traités : `checkout.session.completed` et `checkout.session.async_payment_succeeded` (si `payment_status` ≠ `unpaid`), `checkout.session.async_payment_failed`, `checkout.session.expired`, `charge.refunded`, `charge.dispute.created`. La page de retour n'est jamais la source de vérité. Le corps JSON n'est pas visé par le contrôle CSRF de SvelteKit : le contournement de `serveur.js` (D-019) devient inutile et sera retiré.
+- Factures : Stripe Invoicing via `invoice_creation` sur la session Checkout (facture finalisée = immuable ; correction = avoir, « credit note »). Numérotation séquentielle au niveau du compte, préfixe à fixer dans le tableau de bord. Mentions obligatoires (SIRET, adresse, mention 293 B) en pied de facture. Nom et adresse du client collectés par Checkout (`billing_address_collection: required`). Reste à vérifier pour F-04 : conformité à la facturation électronique française (réception sept. 2026, émission micro-entreprises sept. 2027).
+- Clés : clé secrète **restreinte** (`rk_test_…` puis `rk_live_…`, droits minimaux : Checkout Sessions, Invoices, Credit notes, Refunds en écriture ; Events en lecture) et secret de webhook, en variables d'environnement uniquement (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`). La clé publiable n'est pas nécessaire avec la page hébergée. Bacs à sable Stripe séparés pour le développement et la CI.
+- CSP de l'application : `form-action` et redirection externe vers `https://checkout.stripe.com`.
+- Statut : Validé sur le principe (Guillaume, 2026-12-15) ; plan détaillé en attente du planificateur Stripe (`stripe tools plan`), dont l'installation de la CLI attend l'accord de Guillaume.
+
