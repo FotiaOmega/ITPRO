@@ -10,7 +10,7 @@ export default defineConfig({
 	forbidOnly: !!process.env.CI,
 	reporter: process.env.CI ? 'github' : 'list',
 	use: { baseURL: `http://127.0.0.1:${port}`, trace: 'off', extraHTTPHeaders: { 'x-forwarded-for': '10.1.1.1' } },
-	webServer: [{ command: 'node e2e/faux-mollie.mjs', url: 'http://127.0.0.1:4175/v2/payments/x', reuseExistingServer: false }, {
+	webServer: [{ command: 'node e2e/faux-stripe.mjs', url: 'http://127.0.0.1:4175/sante', reuseExistingServer: false, env: { WEBHOOK_URL: `http://127.0.0.1:${port}/webhooks/stripe` } }, {
 		command: `npm run build && DATABASE_URL=${URL_TEST} npm run migrer && node serveur.js`,
 		url: `http://127.0.0.1:${port}/sante`,
 		reuseExistingServer: false,
@@ -24,9 +24,10 @@ export default defineConfig({
 			ADDRESS_HEADER: 'x-forwarded-for',
 			XFF_DEPTH: '1',
 			EMAIL_DOSSIER_TEST: DOSSIER_COURRIELS,
-			MOLLIE_API_KEY: 'test_e2e',
-			MOLLIE_API_URL: 'http://127.0.0.1:4175/v2',
-			MOLLIE_CHECKOUT_ORIGIN: 'http://127.0.0.1:4175'
+			STRIPE_SECRET_KEY: 'sk_test_e2e',
+			STRIPE_WEBHOOK_SECRET: 'whsec_e2e',
+			STRIPE_API_URL: 'http://127.0.0.1:4175',
+			STRIPE_CHECKOUT_ORIGIN: 'http://127.0.0.1:4175'
 		}
 	}]
 });

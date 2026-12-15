@@ -2,7 +2,7 @@ import { configuration } from './config.ts';
 import { creerEnvoi } from './courriel.ts';
 import { creerPool } from './db.ts';
 import { creerServiceComptes, type ServiceComptes } from './comptes/comptes.ts';
-import { creerMollie } from './paiements/mollie.ts';
+import { creerStripe } from './paiements/stripe.ts';
 import { creerServicePaiements, type ServicePaiements } from './paiements/paiements.ts';
 
 /** Services partagés par l'application, créés à la première utilisation (aucune connexion au build). */
@@ -14,7 +14,7 @@ export function contexte() {
 		const pool = creerPool(config.baseDeDonnees);
 		services = {
 			comptes: creerServiceComptes({ pool, envoyer: creerEnvoi(), origine: config.origine }),
-			paiements: creerServicePaiements({ pool, fournisseur: creerMollie(config.cleMollie, config.urlMollie), origine: config.origine }),
+			paiements: creerServicePaiements({ pool, fournisseur: creerStripe(config.cleStripe, config.secretWebhookStripe, config.urlStripe), origine: config.origine }),
 			securise: config.origine.startsWith('https://'),
 			origineCheckout: config.origineCheckout
 		};

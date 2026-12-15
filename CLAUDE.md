@@ -11,7 +11,7 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 - Données métier : **source unique dans `partage/`** (`catalogue.json` : tarifs, configuration, trajets ; `communes.json` ; `tarifs.js` : calcul des devis). `site/services.js`, `site/communes.js` et `site/tarifs.js` sont **générés** (`npm run generer`) et ne se modifient jamais à la main ; le build échoue s'ils sont périmés. Le serveur (`app/src/lib/server/devis.ts`) importe directement `partage/`.
 - Hors ligne : service worker `site/hors-ligne.js` (réseau prioritaire, cache sur demande).
 - Outillage (racine, jamais publié) : Node 22, npm (`package-lock.json`), ESLint 10, html-validate, Vitest, Playwright + axe-core, CI GitHub Actions (`.github/workflows/qualite.yml`) avec gitleaks.
-- Application (espace client, paiement, CRM, planning) dans `app/` (D-010) : SvelteKit 3 + Svelte 5 (TypeScript, rendu serveur, adaptateur Node), PostgreSQL 16 via `pg`, migrations SQL réversibles node-pg-migrate, Argon2id via `@node-rs/argon2`, paiement Mollie (D-012). Hébergement UE.
+- Application (espace client, paiement, CRM, planning) dans `app/` (D-010) : SvelteKit 3 + Svelte 5 (TypeScript, rendu serveur, adaptateur Node), PostgreSQL 16 via `pg`, migrations SQL réversibles node-pg-migrate, Argon2id via `@node-rs/argon2`, paiement Stripe Checkout + factures Stripe via le SDK officiel `stripe` (D-020, remplace Mollie). Hébergement UE.
 - Particularités SvelteKit 3 : configuration dans `app/vite.config.ts` (pas de svelte.config.js) ; imports `#lib/...` avec extension (`#lib/server/journal.ts`) ; types des hooks dans `@sveltejs/kit/hooks` ; contrôle d'origine CSRF actif par défaut.
 
 ## Arborescence
@@ -31,9 +31,9 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 - Build : `npm run build` (vérifie que les fichiers générés sont à jour, puis site/ : aucun fichier privé, scripts inline couverts par la CSP, liens locaux et redirections valides)
 - Tout vérifier : `npm run check`
 - Serveur local : `npm run serve` puis http://127.0.0.1:4173
-- Application (`cd app`) : `npm ci`, `npm run check` (types), `npm test` (unitaires + base PostgreSQL de test), `npm run test:e2e` (avec un faux Mollie local), `npm run build`, puis démarrage `node serveur.js` (jamais `node build` : voir D-019).
+- Application (`cd app`) : `npm ci`, `npm run check` (types), `npm test` (unitaires + base PostgreSQL de test), `npm run test:e2e` (avec un faux Stripe local, webhooks signés), `npm run build`, puis démarrage `node serveur.js`.
 - Migrations (`cd app`, variable `DATABASE_URL`) : `npm run migrer`, `npm run migrer:annuler` (une étape), `npm run migration:creer -- nom`. Chaque fichier SQL contient `-- Up Migration` et `-- Down Migration`.
-- Variables de l'application : voir `app/.env.example` (`DATABASE_URL`, `ORIGIN`, `SMTP_URL`, `ADDRESS_HEADER`…).
+- Variables de l'application : voir `app/.env.example` (`DATABASE_URL`, `ORIGIN`, `SMTP_URL`, `ADDRESS_HEADER`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`…).
 - Base locale : `service postgresql start` ; bases `itpro_dev` et `itpro_test` (voir `app/.env.example`).
 - Après modification d'un script inline : recalculer son hash sha256 dans la CSP de `netlify.toml` (le build échoue sinon).
 

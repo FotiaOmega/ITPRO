@@ -13,7 +13,7 @@ async function clientConnecte(page: Page) {
 	return email;
 }
 
-test('paiement réussi : montant serveur, page Mollie, webhook, commande payée', async ({ page }) => {
+test('paiement réussi : montant serveur, page Stripe, webhook signé, commande payée', async ({ page }) => {
 	await clientConnecte(page);
 	await page.goto(COMMANDE + '&total=1&prix=1');
 	await expect(page.getByRole('table')).toContainText('75,00');
@@ -37,14 +37,15 @@ test('paiement refusé puis réessayé avec succès', async ({ page }) => {
 	await expect(page.locator('.statut')).toContainText('Payée');
 });
 
-test('remboursement signalé par Mollie', async ({ page, request }) => {
+test('remboursement signalé par Stripe', async ({ page, request }) => {
 	await clientConnecte(page);
 	await page.goto(COMMANDE);
 	await page.getByRole('button', { name: /Payer/ }).click();
 	const id = new URL(page.url()).pathname.split('/').pop();
 	await page.getByRole('button', { name: 'Payer' }).click();
 	await expect(page.locator('.statut')).toContainText('Payée');
-	await request.post(`http://127.0.0.1:4175/rembourser/${id}?montant=75.00`);
+	const r = await request.post(`http://127.0.0.1:4175/rembourser/${id}?montant=7500`);
+	expect((await r.json()).webhook).toBe(200);
 	await page.reload();
 	await expect(page.locator('.statut')).toContainText('Remboursée');
 });
@@ -65,9 +66,25 @@ test('anti-IDOR : la commande d’un autre client répond 404', async ({ page, b
 	await autre.close();
 });
 
-test('un webhook forgé (identifiant inventé) ne change rien et répond 200', async ({ request }) => {
-	const r = await request.post('/webhooks/mollie', { headers: { 'content-type': 'application/x-www-form-urlencoded' }, data: 'id=tr_invente' });
-	expect(r.status()).toBe(200);
+test('un webhook sans signature valide est refusé (400)', async ({ request }) => {
+	const corps = JSON.stringify({ id: 'evt_forge', type: 'checkout.session.completed', data: { object: { object: 'checkout.session', id: 'cs_forge' } } });
+	const sans = await request.post('/webhooks/stripe', { headers: { 'content-type': 'application/json' }, data: corps });
+	expect(sans.status()).toBe(400);
+	const fausse = await request.post('/webhooks/stripe', { headers: { 'content-type': 'application/json', 'stripe-signature': 't=1,v1=00' }, data: corps });
+	expect(fausse.status()).toBe(400);
+});
+
+test('double clic sur « Payer » : une seule commande', async ({ page }) => {
+	await clientConnecte(page);
+	await page.goto(COMMANDE);
+	const cle = await page.locator('input[name="cle"]').inputValue();
+	const envoyer = () => page.request.post(COMMANDE, { headers: { origin: 'http://127.0.0.1:4174', 'content-type': 'application/x-www-form-urlencoded' }, data: `cle=${cle}` });
+	const [a, b] = await Promise.all([envoyer(), envoyer()]);
+	const [ra, rb] = [await a.json(), await b.json()];
+	expect(ra.location).toMatch(/^http:\/\/127\.0\.0\.1:4175\/pay\/cs_/);
+	expect(rb.location).toBe(ra.location);
+	await page.goto('/compte');
+	await expect(page.getByRole('main').getByText('En attente de paiement')).toHaveCount(1);
 });
 
 test('prestation sur devis : pas de paiement en ligne', async ({ page }) => {

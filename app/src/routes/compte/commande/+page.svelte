@@ -33,8 +33,8 @@
 		<tfoot><tr><th scope="row">Total TTC (TVA non applicable, art. 293 B du CGI)</th><td>{data.devis.totalCentimes === null ? 'Sur devis' : formatEuros(data.devis.totalCentimes)}</td></tr></tfoot>
 	</table>
 	{#if data.devis.totalCentimes !== null}
-		<p>Le paiement se fait sur la page sécurisée de notre prestataire Mollie. Vos coordonnées bancaires ne nous sont jamais transmises.</p>
-		<form method="POST"><button type="submit">Payer {formatEuros(data.devis.totalCentimes)}</button></form>
+		<p>Le paiement se fait sur la page sécurisée de notre prestataire Stripe. Vos coordonnées bancaires ne nous sont jamais transmises.</p>
+		<form method="POST"><input type="hidden" name="cle" value={data.cle} /><button type="submit">Payer {formatEuros(data.devis.totalCentimes)}</button></form>
 	{:else}
 		<p>{ERREURS.sur_devis}</p>
 	{/if}

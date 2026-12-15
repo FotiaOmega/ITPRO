@@ -14,7 +14,7 @@ export const load: PageServerLoad = async ({ locals, url, params }) => {
 export const actions: Actions = {
 	payer: async ({ locals, url, params }) => {
 		const utilisateur = exigerConnexion(locals, url);
-		const r = await contexte().paiements.relancerPaiement(utilisateur.id, params.id);
+		const r = await contexte().paiements.relancerPaiement(utilisateur, params.id);
 		if (!r.ok) return r.erreur === 'introuvable' ? error(404, 'Commande introuvable') : fail(409, { erreur: r.erreur });
 		redirect(303, r.urlPaiement, { external: [contexte().origineCheckout] });
 	}

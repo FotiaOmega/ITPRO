@@ -17,14 +17,17 @@ function selection(url: URL) {
 
 export const load: PageServerLoad = ({ locals, url }) => {
 	exigerConnexion(locals, url);
-	return { devis: calculerDevisServeur(selection(url)) };
+	// Clé à usage unique du formulaire : un double envoi ne crée qu'une commande.
+	return { devis: calculerDevisServeur(selection(url)), cle: crypto.randomUUID() };
 };
 
 export const actions: Actions = {
-	default: async ({ locals, url }) => {
+	default: async ({ locals, url, request }) => {
 		const utilisateur = exigerConnexion(locals, url);
-		const r = await contexte().paiements.commander(utilisateur.id, selection(url));
+		const cle = (await request.formData()).get('cle');
+		const r = await contexte().paiements.commander(utilisateur, selection(url), typeof cle === 'string' ? cle : undefined);
 		if (!r.ok) return fail(400, { erreur: r.erreur });
+		if (!r.urlPaiement) redirect(303, `/compte/commandes/${r.commandeId}`);
 		redirect(303, r.urlPaiement, { external: [contexte().origineCheckout] });
 	}
 };

@@ -86,7 +86,7 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 ### D-019 — Point d'entrée `serveur.js` pour le webhook Mollie
 - Décision : l'application démarre par `node serveur.js` (et non `node build`). Ce mini-serveur marque uniquement `POST /webhooks/mollie` d'un type de contenu dédié avant de passer la main à SvelteKit.
 - Raison : SvelteKit refuse tout POST de formulaire sans Origin (protection CSRF), sans exemption par route ; désactiver la protection globalement serait dangereux. La route ne fait aucune confiance au contenu.
-- Statut : Validé (« fais au mieux », 2026-12-15).
+- Statut : Validé (« fais au mieux », 2026-12-15). **Contournement retiré par D-020** (2026-12-15) : les webhooks Stripe sont en JSON, non visés par le contrôle CSRF ; `serveur.js` reste le point d'entrée, sans traitement particulier.
 
 ## Décisions validées après l'audit
 
@@ -115,5 +115,6 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - CSP de l'application : `form-action` et redirection externe vers `https://checkout.stripe.com`.
 - Planificateur Stripe (`stripe tools plan`, 2026-12-15, guide accepté) : parcours « Stripe seul → navigateur → pas de biens numériques → Checkout hébergé » (`checkout_type: hosted`, `origin_context: web`) ; modèle « one-time-payment-with-checkout ». Écart assumé : pas de Product/Price créés d'avance, car nos prix sont calculés à chaque devis (`price_data` en ligne). Les factures passent par `invoice_creation` de Checkout plutôt que par les factures hébergées envoyées (branche « send invoices » non retenue : le client paie en réservant).
 - Exigences de production retenues du plan : clé d'idempotence stable par opération (paramètres identiques à chaque nouvel essai) ; enregistrer l'opération avant l'appel et chaque identifiant Stripe dès réception ; au webhook, relire l'objet chez Stripe par son identifiant (ne pas stocker le contenu de l'événement), vérifier référence et montant, marquer l'événement traité dans la même transaction, répondre en erreur si la commande n'est pas encore prête (Stripe réessaie) ; transition d'état par compare-and-set, sans trier par `event.created`. Tests : requête rejouée, rejeu après succès, webhook en double, webhook ancien après un récent, webhook arrivé avant l'enregistrement.
-- Statut : Validé sur le principe (Guillaume, 2026-12-15) ; plan Stripe accepté. Codage : P-04.
+- Réalisation (P-04, 2026-12-15) : SDK `stripe` 23.3.0 (API 2026-11-18.endive). Vérifié contre l'API réelle : paramètres acceptés, page servie par `https://checkout.stripe.com`, même session renvoyée pour une même clé d'idempotence, facture avec la mention 293 B. Constat : le SDK Node ne passe pas par un proxy HTTP d'environnement ; sans incidence chez l'hébergeur (accès direct à Stripe).
+- Statut : Validé (Guillaume, 2026-12-15) ; réalisé en P-04.
 

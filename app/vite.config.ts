@@ -25,8 +25,8 @@ export default defineConfig({
 					'img-src': ['self', 'data:'],
 					'font-src': ['self'],
 					'connect-src': ['self'],
-					// Après « Payer », le navigateur est redirigé vers la page de paiement hébergée de Mollie.
-					'form-action': ['self', (process.env.MOLLIE_CHECKOUT_ORIGIN ?? 'https://www.mollie.com') as 'self'],
+					// Après « Payer », le navigateur est redirigé vers la page de paiement hébergée de Stripe (Checkout).
+					'form-action': ['self', (process.env.STRIPE_CHECKOUT_ORIGIN ?? 'https://checkout.stripe.com') as 'self'],
 					'frame-ancestors': ['none'],
 					'base-uri': ['self'],
 					'object-src': ['none']

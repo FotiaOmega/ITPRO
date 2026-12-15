@@ -3,6 +3,7 @@
 ## 2026-12-15
 
 ### Ajouté
+- Paiement Stripe (D-020, P-04) : page de paiement hébergée Checkout, facture Stripe émise au paiement avec la mention « TVA non applicable, art. 293 B du CGI », webhooks signés et idempotents, remboursements et litiges suivis, protection contre le double envoi du formulaire. Remplace Mollie.
 - CLAUDE.md, audit et feuille de route (docs/).
 - Outillage qualité : lint (ESLint, html-validate), tests unitaires (Vitest), tests e2e et accessibilité (Playwright, axe), CI GitHub Actions avec recherche de secrets.
 - Vérification automatique avant publication (fichiers privés, CSP, liens, redirections).

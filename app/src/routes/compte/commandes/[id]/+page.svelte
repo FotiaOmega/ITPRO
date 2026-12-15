@@ -1,12 +1,17 @@
 <script lang="ts">
 	import { formatDate, formatEuros, LIBELLES_STATUT } from '#lib/format.ts';
-	let { data } = $props();
+	let { data, form } = $props();
+	const ERREURS: Record<string, string> = {
+		deja_payee: 'Cette commande est déjà réglée.',
+		en_cours: 'Un paiement est en cours de traitement par votre banque : inutile de payer à nouveau.'
+	};
 	const c = $derived(data.commande);
 </script>
 
 <svelte:head><title>Commande du {formatDate(c.creeLe)} | ITPRO68</title></svelte:head>
 
 <h1>Commande du {formatDate(c.creeLe)}</h1>
+{#if form?.erreur}<p class="erreur" role="alert">{ERREURS[form.erreur]}</p>{/if}
 <p class="statut" data-statut={c.statut}>État : <strong>{LIBELLES_STATUT[c.statut]}</strong></p>
 {#if c.statut === 'en_attente_paiement'}
 	<p role="status">Si vous venez de payer, la confirmation peut prendre quelques instants. <a href={`/compte/commandes/${c.id}`}>Actualiser</a></p>

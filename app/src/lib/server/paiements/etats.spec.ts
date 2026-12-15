@@ -3,7 +3,7 @@ import { etatCommande } from './etats.ts';
 
 const p = (statut: string, montant = 6500, rembourse = 0) => ({ statut, montantCentimes: montant, remboursCentimes: rembourse });
 
-describe('etatCommande (déduit des paiements Mollie, total 65 €)', () => {
+describe('etatCommande (déduit des tentatives de paiement, total 65 €)', () => {
 	it.each([
 		[[], 'en_attente_paiement'],
 		[[p('open')], 'en_attente_paiement'],
