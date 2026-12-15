@@ -84,7 +84,10 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
 - Objectif : fermer les petits écarts relevés.
 - Critères d'acceptation : HSTS vérifié ou ajouté ; `googleReviewUrl` réel ou lien masqué ; génération reproductible du ZIP/PDF (script) ou retrait du dépôt.
 - Tests attendus : test e2e des en-têtes sur l'aperçu Netlify ; test qu'aucun lien ne contient `A_CONFIGURER`.
-- Statut : À faire.
+- Statut : Fait (2026-12-15), sauf génération automatique du ZIP.
+- Réalisé : en-tête HSTS (1 an, sans `includeSubDomains` faute de connaître les sous-domaines) testé en e2e ; aucune page n'expose le lien d'avis Google non configuré (repli existant dans `app.js`, testé) ; test qui échoue si les tarifs du ZIP hors ligne divergent de `site/services.js`.
+- Constat : le ZIP est une copie retouchée à la main (formulaires masqués, mentions hors connexion) figée à la v12 ; il ne contient ni `tarifs.js` ni la politique de confidentialité, mais reste cohérent et fonctionnel. Un générateur automatique est reporté (tâche X-05).
+- Action manuelle de Guillaume : renseigner `googleReviewUrl` dans `site/services.js` avec le vrai lien d'avis Google Business.
 
 ### S-08 — Retirer la pré-sélection du pack Nettoyage (R13)
 - Objectif : aucun pack payant coché sans action du visiteur.
@@ -244,6 +247,12 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
 ### X-03 — Documents légaux
 - Objectif : CGV (prestations, paiement, rétractation pour vente hors établissement), politique de confidentialité finalisée, registre des traitements.
 - Tests attendus : liens présents sur chaque page.
+- Statut : À faire.
+
+### X-05 — Générer le ZIP hors ligne automatiquement
+- Objectif : reconstruire `itpro68-hors-ligne.zip` depuis `site/` par un script, avec les retouches hors connexion (formulaires remplacés par des liens, mention « copie hors connexion »).
+- Critères d'acceptation : `npm run zip` reproductible (même sortie à entrées identiques) ; contenu à jour (tarifs.js, confidentialité).
+- Tests attendus : test de reproductibilité ; e2e du simulateur ouvert en `file://` depuis le ZIP extrait.
 - Statut : À faire.
 
 ### X-04 — Exploitation

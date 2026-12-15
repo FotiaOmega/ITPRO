@@ -1,0 +1,17 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const zip = new URL("../../site/itpro68-hors-ligne.zip", import.meta.url).pathname;
+const extraire = chemin => execFileSync("unzip", ["-p", zip, chemin]);
+
+describe("ZIP hors ligne (site/itpro68-hors-ligne.zip)", () => {
+  it("contient la page d'accueil hors ligne et les simulateurs", () => {
+    const liste = execFileSync("unzip", ["-Z1", zip], { encoding: "utf8" }).split("\n");
+    for (const f of ["Ouvrir-ITPRO68.html", "ITPRO68/index.html", "ITPRO68/pro.html", "ITPRO68/services.js"]) expect(liste).toContain(f);
+  });
+  it("affiche les mêmes tarifs que le site (services.js identique)", () => {
+    // Si ce test échoue : régénérer le ZIP après toute modification de tarif (voir docs/ROADMAP.md, S-04).
+    expect(extraire("ITPRO68/services.js").equals(readFileSync(new URL("../../site/services.js", import.meta.url)))).toBe(true);
+  });
+});

@@ -16,9 +16,11 @@ for (const fichier of pages) {
     const reponse = await page.goto(`/${fichier}`, { waitUntil: "load" });
     expect(reponse.status()).toBe(200);
     expect(reponse.headers()["content-security-policy"]).toContain("default-src 'self'");
+    expect(reponse.headers()["strict-transport-security"]).toBe("max-age=31536000");
     await expect(page.locator("h1").first()).toBeVisible();
     await page.waitForTimeout(300);
     expect(erreurs).toEqual([]);
+    await expect(page.locator('a[href*="A_CONFIGURER"]')).toHaveCount(0);
   });
 }
 
