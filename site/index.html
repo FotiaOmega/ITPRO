@@ -507,6 +507,36 @@
     </div>
   </section>
 
+  <section id="club">
+    <div class="container">
+      <div class="section-header">
+        <h2>Club ITPRO68 : 19 € par mois, la tranquillité toute l’année</h2>
+        <p>Un abonnement pensé pour les seniors et les familles : quelqu’un est toujours là, et chaque intervention à domicile coûte moins cher.</p>
+      </div>
+      <div class="grid-2">
+        <div>
+          <h3>Compris chaque mois</h3>
+          <ul class="check-list">
+            <li>Assistance par téléphone et à distance, autant que nécessaire, pour les petits soucis du quotidien.</li>
+            <li>Déplacement toujours offert, même au-delà de 15 km.</li>
+            <li>Priorité sur les rendez-vous.</li>
+            <li>Une visite de contrôle offerte par an.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Sur place, tarif membre</h3>
+          <p>30 % de remise sur chaque intervention à domicile. Un dépannage habituellement facturé 65 € revient à 46 € pour un membre.</p>
+          <p class="fait">19 € par mois, sans engagement.</p>
+          <div class="hero-actions">
+            <a class="btn btn-emerald" href="#rappel">Être rappelé pour le Club</a>
+            <a class="btn btn-secondary" href="tel:+33651514160">Appeler Guillaume</a>
+          </div>
+          <p class="summary-note">Inscription par téléphone ou par le formulaire de rappel. Le prélèvement automatique arrive bientôt.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- POURQUOI CHOISIR ITPRO68 + EXEMPLE FICHE MEMO + DEROULEMENT -->
   <section id="deroulement">
     <div class="container">
@@ -712,6 +742,22 @@
                 <strong class="srv-price-tag price-tag">129 €</strong>
               </label>
 
+              <div class="sim-group-title">Apprendre à utiliser mes appareils</div>
+              <label class="srv-option">
+                <span class="service-description">
+                  <input class="srv-check" data-id="cours" data-name="Cours particulier à domicile (1 h)" data-price="40" data-remote="false" type="checkbox"/>
+                  <span><strong>Cours particulier à domicile (1 h)</strong><br/><small class="text-muted">À votre rythme : les bases, les démarches en ligne, le smartphone, les photos ou éviter les arnaques.</small></span>
+                </span>
+                <strong class="srv-price-tag price-tag">40 €</strong>
+              </label>
+              <label class="srv-option">
+                <span class="service-description">
+                  <input class="srv-check" data-id="cours_carnet" data-name="Carnet de 5 cours particuliers" data-price="170" data-remote="false" type="checkbox"/>
+                  <span><strong>Carnet de 5 cours particuliers</strong><br/><small class="text-muted">Cinq séances d'une heure, payées d'avance, pour progresser dans la durée (34 € la séance).</small></span>
+                </span>
+                <strong class="srv-price-tag price-tag">170 €</strong>
+              </label>
+
               <label class="srv-option">
                 <span class="service-description">
                   <input class="srv-check" data-id="demenagement" data-name="Pack Déménagement Numérique" data-price="89" data-remote="false" type="checkbox"/>
@@ -874,6 +920,11 @@
           <div class="summary-total">
             <span>Total estimé</span>
             <span aria-atomic="true" aria-live="polite" id="summary-grand-total">75 €</span>
+          </div>
+
+          <div class="summary-line" id="summary-member-line" hidden>
+            <span>Prix membre Club (−30 %, déplacement offert)</span>
+            <strong id="summary-member-val" class="text-emerald"></strong>
           </div>
 
           <p class="summary-note">
@@ -1215,10 +1266,10 @@
   </div>
   </div>
 
-  <script defer src="services.js?v=11"></script>
+  <script defer src="services.js?v=12"></script>
   <script defer src="app.js?v=9"></script>
   <script defer src="tarifs.js?v=2"></script>
-  <script defer src="simulateur.js?v=13"></script>
+  <script defer src="simulateur.js?v=14"></script>
   <script defer src="parcours.js?v=14"></script>
   <script defer src="fiches.js?v=13"></script>
 

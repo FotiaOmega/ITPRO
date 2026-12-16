@@ -3,6 +3,11 @@
 ## 2026-12-16
 
 ### Ajouté
+- Club ITPRO68 (D-025) : abonnement 19 €/mois sur l'accueil et prix membre (−30 %) dans le simulateur.
+- Cours particuliers (D-026) : cours à domicile 40 € et carnet de 5 cours 170 €, dans le simulateur.
+- Infogérance entreprise (D-026) : abonnement mensuel 59 € / 119 €, en section sur la page Entreprises.
+
+### Ajouté
 - Pack Déménagement Numérique (D-027) : 89 €, dans le simulateur.
 - Modèles de démarchage (mairies/clubs seniors et commerces) en interne (docs/).
 
