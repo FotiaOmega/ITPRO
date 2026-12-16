@@ -139,3 +139,10 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Vérifié (Playwright, 1440x900 et 390x844) : aucun débordement horizontal, aucune animation, aucune bordure à gauche, aucun halo ; 234 tests e2e dont axe WCAG 2.2 AA clair et sombre.
 - Reste à faire si Guillaume fournit la maquette : comparer à la maquette Figma (grille, espacements), et décider si les cartes d'offres (packs) doivent perdre leur boîte.
 - Statut : Validé (Guillaume, 2026-12-16).
+
+### D-025 — Club ITPRO68 : abonnement mensuel particuliers (affichage)
+- Demande : Guillaume, 2026-12-16. Objectif : revenu récurrent. Prix : 19 €/mois, remise membre −30 % sur les interventions à domicile, déplacement offert.
+- Fait (point 1, affichage uniquement) : `partage/catalogue.json` → `config.club` (`monthlyPrice`, `memberDiscount`), section « Club ITPRO68 » sur l'accueil, et ligne « Prix membre » informative dans le simulateur (total des prestations × 0,70, arrondi ; masquée si aucun pack, prestation sur devis ou commune manquante). N'affecte pas le calcul du devis (le total réel reste le tarif public). Inscription d'abord par téléphone ou formulaire de rappel ; activation manuelle.
+- Modèle assumé : l'abonnement est rentable surtout grâce aux petits utilisateurs (tranquillité), comme une salle de sport ; l'assistance à distance « illimitée » incluse déplace les petits dépannages vers le téléphone (peu coûteux) et garde le tarif membre pour les vraies interventions. Garde-fou à écrire dans les conditions : « usage raisonnable », et la remise porte surtout sur déplacement et dépannage à distance, pas une casse de 50 % sur l'intervention lourde.
+- Reste à faire (point 2, engage l'argent) : prélèvement mensuel automatique via Stripe **subscriptions** (mode différent du paiement unique déjà en place, D-020) ; espace membre pour gérer sa carte et résilier ; conditions (sans engagement, rétractation 14 jours). À décider et noter avant développement.
+- Statut : Affichage validé (Guillaume, 2026-12-16) ; facturation automatique à décider.

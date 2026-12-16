@@ -664,6 +664,15 @@
         travelEl.style.color = state.travel === 0 ? "var(--emerald)" : "var(--cyan)";
       }
       if (grandEl && grandEl.textContent !== state.totalLabel) grandEl.textContent = state.totalLabel;
+      var memberLine = document.getElementById("summary-member-line");
+      if (memberLine) {
+        var club = CFG.club;
+        var showMember = !isProPage && club && state.checked.length && !state.pending && !state.hasQuoteOnly && state.srvTotal > 0;
+        memberLine.hidden = !showMember;
+        if (showMember) {
+          document.getElementById("summary-member-val").textContent = Math.round(state.srvTotal * (1 - club.memberDiscount)) + " €";
+        }
+      }
       var names = state.checked.map(function (cb) { return cb.dataset.name; });
       document.getElementById("final-summary").textContent = [names.join(", "), state.zoneDesc, state.totalLabel]
         .filter(Boolean).join(" · ");

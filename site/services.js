@@ -15,7 +15,11 @@ window.ITPRO68_DATA = {
     "googleFallbackUrl": "https://www.google.com/search?q=ITPRO68+Bartenheim",
     "whatsappUrl": "https://wa.me/33651514160",
     "bookingCalendarUrl": "https://calendar.app.google/gSfFqUoC1kNNZ9mm9",
-    "referralBonusEur": 10
+    "referralBonusEur": 10,
+    "club": {
+      "monthlyPrice": 19,
+      "memberDiscount": 0.3
+    }
   },
   "particuliers": [
     {
