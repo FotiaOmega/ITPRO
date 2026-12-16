@@ -2,6 +2,9 @@
 
 ## 2026-12-16
 
+### Modifié
+- Adresse de contact affichée sur tout le site : contact@itpro68.com (au lieu de guillaume@kienlen.com), y compris données structurées, mentions légales, confidentialité et security.txt.
+
 ### Ajouté
 - Domaine itpro68.com (D-028) : site publié sur https://itpro68.com (www redirigé), toutes les adresses itpro68.fr remplacées, PDF des fiches régénérés.
 - Formulaires fiables (D-024) : accusé de réception e-mail au client, file d'attente des demandes dont l'envoi échoue (reprise toutes les 15 minutes, 7 jours au plus), limite de 10 demandes par heure et par adresse IP.
