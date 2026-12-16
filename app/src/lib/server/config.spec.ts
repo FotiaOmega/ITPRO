@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lireConfiguration } from './config';
 
-const base = { DATABASE_URL: 'postgres://u:p@localhost:5432/db', ORIGIN: 'https://espace.itpro68.fr', NODE_ENV: 'production', STRIPE_SECRET_KEY: 'rk_live_abc', STRIPE_WEBHOOK_SECRET: 'whsec_abc' };
+const base = { DATABASE_URL: 'postgres://u:p@localhost:5432/db', ORIGIN: 'https://espace.itpro68.com', NODE_ENV: 'production', STRIPE_SECRET_KEY: 'rk_live_abc', STRIPE_WEBHOOK_SECRET: 'whsec_abc' };
 
 describe('lireConfiguration', () => {
 	it('lit une configuration complète', () => {
@@ -11,7 +11,7 @@ describe('lireConfiguration', () => {
 		expect(() => lireConfiguration({ ...base, DATABASE_URL: undefined })).toThrow(/DATABASE_URL/);
 	});
 	it('exige HTTPS en production', () => {
-		expect(() => lireConfiguration({ ...base, ORIGIN: 'http://espace.itpro68.fr' })).toThrow(/HTTPS/);
+		expect(() => lireConfiguration({ ...base, ORIGIN: 'http://espace.itpro68.com' })).toThrow(/HTTPS/);
 	});
 	it('exige une clé Stripe live en production, et une clé secrète (jamais publiable)', () => {
 		expect(() => lireConfiguration({ ...base, STRIPE_SECRET_KEY: 'rk_test_abc' })).toThrow(/live/);

@@ -8,7 +8,7 @@ const demande = {
 	email: 'jean@exemple.fr',
 	lignes: [{ nom: 'Wi-Fi', prixCentimes: 5500 }, { nom: 'Déplacement — Mulhouse (68100)', prixCentimes: 2000 }],
 	expireLe: new Date('2026-12-15T12:00:00Z'),
-	urlRetour: 'https://espace.itpro68.fr/compte/commandes/22222222-2222-4222-8222-222222222222'
+	urlRetour: 'https://espace.itpro68.com/compte/commandes/22222222-2222-4222-8222-222222222222'
 };
 
 describe('parametresSession', () => {

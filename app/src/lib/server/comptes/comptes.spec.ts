@@ -14,11 +14,11 @@ beforeEach(async () => {
 	await pool.query('TRUNCATE utilisateurs CASCADE');
 	envoyes = [];
 	maintenant = new Date('2026-12-15T10:00:00Z');
-	comptes = creerServiceComptes({ pool, envoyer: async (c) => void envoyes.push(c), origine: 'https://espace.itpro68.fr', maintenant: () => maintenant });
+	comptes = creerServiceComptes({ pool, envoyer: async (c) => void envoyes.push(c), origine: 'https://espace.itpro68.com', maintenant: () => maintenant });
 });
 afterAll(() => pool?.end());
 
-const lienDans = (c: Courriel) => c.texte.match(/https:\/\/espace\.itpro68\.fr\/\S+/)![0];
+const lienDans = (c: Courriel) => c.texte.match(/https:\/\/espace\.itpro68\.com\/\S+/)![0];
 const jetonDe = (c: Courriel) => lienDans(c).split('/').pop()!;
 const MDP = 'cheval agrafe batterie';
 

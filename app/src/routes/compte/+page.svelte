@@ -16,7 +16,7 @@
 		{/each}
 	</ul>
 {:else}
-	<p>Aucune commande pour l’instant. <a href="https://itpro68.fr/#simulateur">Estimer une prestation</a></p>
+	<p>Aucune commande pour l’instant. <a href="https://itpro68.com/#simulateur">Estimer une prestation</a></p>
 {/if}
 
 <form method="POST" action="/deconnexion"><button type="submit" class="secondaire">Me déconnecter</button></form>

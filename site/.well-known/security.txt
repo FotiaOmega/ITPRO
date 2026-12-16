@@ -1,4 +1,4 @@
 Contact: mailto:guillaume@kienlen.com
 Expires: 2027-12-15T23:59:59.000Z
 Preferred-Languages: fr, en
-Canonical: https://itpro68.fr/.well-known/security.txt
+Canonical: https://itpro68.com/.well-known/security.txt

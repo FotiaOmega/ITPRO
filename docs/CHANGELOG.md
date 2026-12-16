@@ -3,6 +3,7 @@
 ## 2026-12-16
 
 ### Ajouté
+- Domaine itpro68.com (D-028) : site publié sur https://itpro68.com (www redirigé), toutes les adresses itpro68.fr remplacées, PDF des fiches régénérés.
 - Formulaires fiables (D-024) : accusé de réception e-mail au client, file d'attente des demandes dont l'envoi échoue (reprise toutes les 15 minutes, 7 jours au plus), limite de 10 demandes par heure et par adresse IP.
 - Club ITPRO68 (D-025) : abonnement 19 €/mois sur l'accueil et prix membre (−30 %) dans le simulateur.
 - Cours particuliers (D-026) : cours à domicile 40 € et carnet de 5 cours 170 €, dans le simulateur.

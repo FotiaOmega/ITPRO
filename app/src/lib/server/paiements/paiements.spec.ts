@@ -63,7 +63,7 @@ beforeEach(async () => {
 	sessions = new Map();
 	demandes = new Map();
 	pannesCreation = 0;
-	service = creerServicePaiements({ pool, fournisseur: faux, origine: 'https://espace.itpro68.fr' });
+	service = creerServicePaiements({ pool, fournisseur: faux, origine: 'https://espace.itpro68.com' });
 });
 afterAll(() => pool?.end());
 

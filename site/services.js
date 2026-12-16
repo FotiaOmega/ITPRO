@@ -10,7 +10,7 @@ window.ITPRO68_DATA = {
     "phoneHref": "+33651514160",
     "email": "guillaume@kienlen.com",
     "siret": "109 602 565 00011",
-    "domain": "https://itpro68.fr",
+    "domain": "https://itpro68.com",
     "googleReviewUrl": "https://share.google/7KRQOUzUWUwb8N7RQ",
     "googleFallbackUrl": "https://www.google.com/search?q=ITPRO68+Bartenheim",
     "whatsappUrl": "https://wa.me/33651514160",

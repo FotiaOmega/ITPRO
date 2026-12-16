@@ -13,7 +13,7 @@ Les prix viennent de `partage/catalogue.json` au moment de la rédaction : les r
 | Lieu que les clients peuvent visiter | **Non** : Guillaume se déplace. L'adresse du domicile reste masquée. |
 | Zone desservie | Voir section 3 |
 | Téléphone | 06 51 51 41 60 |
-| Site web | L'adresse du site qui fonctionne aujourd'hui (`https://site.guigui68870.workers.dev`, ou `https://itpro68.fr` quand le domaine pointera sur Cloudflare) |
+| Site web | `https://itpro68.com` |
 | Lien de réservation | `https://calendar.app.google/gSfFqUoC1kNNZ9mm9` |
 | Validation | Google demande souvent une courte vidéo : filmer le véhicule ou le matériel, un justificatif à son nom (avis de situation SIRET 109 602 565 00011) et un repère du lieu, en un seul plan. |
 
