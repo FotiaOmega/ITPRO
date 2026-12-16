@@ -43,9 +43,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # Image prise sur ghcr.io : Docker Hub limite les téléchargements anonymes (erreur 429).
       - name: Recherche de secrets (gitleaks)
         run: |
-          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.28.0 git /repo --redact --verbose
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --verbose
 
   application:
     runs-on: ubuntu-latest
@@ -55,7 +56,8 @@ jobs:
         working-directory: app
     services:
       postgres:
-        image: postgres:16
+        # Copie officielle de l'image Docker « postgres » sur ECR Public, sans limite Docker Hub.
+        image: public.ecr.aws/docker/library/postgres:16
         env:
           POSTGRES_USER: itpro
           POSTGRES_PASSWORD: itpro_ci
