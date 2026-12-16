@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 2026-12-16
+
+### Modifié
+- Direction artistique sobre sur tout le site (D-023) : suppression des surtitres, pastilles, halos, puces ornementales, flèches de boutons, bordures colorées, cartes de contenu et mots « simple » / « vrai ». Fiches pratiques : liste en simple tableau de liens, recto et verso sans boîtes.
+
 ## 2026-12-15
 
 ### Modifié

@@ -49,6 +49,9 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 - Aucun secret dans le dépôt. Variables d'environnement uniquement.
 - Aucune donnée personnelle dans les journaux.
 
+## Direction artistique (D-023)
+Aucun de ces signes sur le site : flèches décoratives, points ornementaux, surtitres au-dessus des titres, fond crème, mot isolé en italique, étincelles, tout en cartes, mot « simple », sections numérotées décoratives, rond vert de statut, halo flou, Instrument Serif, bordure colorée à gauche, trois blocs identiques par réflexe, pastilles, mot « vrai », chiffres inventés (utiliser `[À RENSEIGNER]`), phrases de deux mots, apparition au défilement, effet pixel. Exceptions fonctionnelles : flèches d'un enchaînement d'étapes dans une fiche, numéros d'étapes et de fiches renvoyés dans le texte, cases à cocher, onglets et filtres, offres à comparer, « Mode simplifié » (réglage d'accessibilité).
+
 ## Méthode de travail
 - Avant de coder une fonctionnalité : écrire le test qui la décrit (TDD) pour la logique métier.
 - Une tâche = une branche = une pull request. Un commit par étape cohérente.

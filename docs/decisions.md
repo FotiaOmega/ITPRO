@@ -131,3 +131,11 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Données personnelles : politique de confidentialité et mentions légales mises à jour (Cloudflare, Inc. pour l'hébergement ; Brevo pour l'envoi). À faire par Guillaume : vérifier l'adresse postale de l'hébergeur et accepter les accords de traitement des données de Cloudflare et de Brevo dans leurs tableaux de bord.
 - Limite constatée : depuis cette session cloud, l'envoi direct de fichiers à Cloudflare échoue (le proxy remplace le jeton d'envoi temporaire) ; d'où la liaison GitHub, plus simple de toute façon.
 - Statut : Hébergement validé (Guillaume, 2026-12-15). Brevo : proposé, en attente de création du compte.
+
+### D-023 — Direction artistique sobre : 20 signes « faits par une IA » interdits
+- Demande : Guillaume, 2026-12-16. Périmètre : tout le site, fiches pratiques en premier. Pas de lien Figma fourni : la direction artistique existante (palette, police système, composants) sert de référence.
+- Retiré : 116 surtitres au-dessus des titres (les informations chiffrées deviennent une ligne de texte sous le titre, `p.fait`), pastilles, halo en dégradé sous les en-têtes, lueur colorée des boutons, bordures colorées à gauche, icônes en pastille, tuiles et cartes de contenu (un simple filet les sépare ; la boîte reste pour les offres à choisir et le récapitulatif), grille de trois blocs identiques pour les textes (lignes titre / texte), puces « • » ornementales (séparateurs du pied de page, des étiquettes et des titres), flèches « → » dans les libellés de boutons, mots « simple » et « vrai » (textes, données structurées, quiz), numéros zéro-remplis devant les fiches, cercles numérotés des étapes.
+- Conservé : flèches entre les pictogrammes d'une fiche (enchaînement d'étapes), numéros de fiches et d'étapes (renvoyés dans les textes), « Mode simplifié » (réglage d'accessibilité), liste « ✓ », onglets, filtres et boutons d'option.
+- Vérifié (Playwright, 1440x900 et 390x844) : aucun débordement horizontal, aucune animation, aucune bordure à gauche, aucun halo ; 234 tests e2e dont axe WCAG 2.2 AA clair et sombre.
+- Reste à faire si Guillaume fournit la maquette : comparer à la maquette Figma (grille, espacements), et décider si les cartes d'offres (packs) doivent perdre leur boîte.
+- Statut : Validé (Guillaume, 2026-12-16).

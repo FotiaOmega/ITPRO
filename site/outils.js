@@ -4,7 +4,7 @@
   var isProPage = document.body.dataset.page === "pro";
   if (document.querySelector("#outils")) initTools();
   function initTools() {
-    /* 10. Outils prévention : Vrai Générateur de mot de passe + Quiz 5/200 (lazy-load quiz-bank.js) */
+    /* 10. Outils prévention : Générateur de mot de passe + Quiz 5/200 (lazy-load quiz-bank.js) */
     function cryptoRandInt(max) {
       if (max <= 1) return 0;
       if (window.crypto && window.crypto.getRandomValues) {
@@ -433,7 +433,7 @@
         var current = sessionQuestions[quizIndex];
         answeredCurrent = false;
 
-        if (catEl) catEl.textContent = current.c + " • Question " + (quizIndex + 1) + "/" + QUIZ_SIZE;
+        if (catEl) catEl.textContent = current.c + " – Question " + (quizIndex + 1) + "/" + QUIZ_SIZE;
         if (scoreEl) scoreEl.textContent = "Score : " + quizScore + "/" + QUIZ_SIZE;
         if (progFill) progFill.style.width = ((quizIndex + 1) / QUIZ_SIZE) * 100 + "%";
         if (summaryBox) summaryBox.hidden = true;
@@ -477,8 +477,8 @@
             if (nextBtn) {
               nextBtn.textContent =
                 quizIndex === QUIZ_SIZE - 1
-                  ? "Voir mon bilan final →"
-                  : "Question suivante (" + (quizIndex + 2) + "/" + QUIZ_SIZE + ") →";
+                  ? "Voir mon bilan final"
+                  : "Question suivante (" + (quizIndex + 2) + "/" + QUIZ_SIZE + ")";
               nextBtn.style.display = "inline-flex";
               resEl.focus();
             }
