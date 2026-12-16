@@ -180,5 +180,5 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Brevo : domaine itpro68.com authentifié (enregistrements `brevo-code`, DKIM `brevo1`/`brevo2._domainkey`, DMARC `p=none`, ajoutés par Brevo dans la zone).
 - Secrets du Worker « site » : `EMAIL_EXPEDITEUR` = `contact@itpro68.com` ; `EMAIL_DESTINATAIRE` = boîte Gmail de Guillaume (l'adresse guillaume@kienlen.com ne recevait pas les envois Brevo : expéditeur non validé). Envoi et accusé de réception vérifiés le 2026-12-16.
 - Zone itpro68.com : « Always Use HTTPS » activé ; injection automatique de Cloudflare Web Analytics désactivée (le script était bloqué par la CSP et provoquait une erreur sur chaque page) ; redirection 301 www → itpro68.com (D-028).
-- Reste : passer DMARC de `p=none` à `quarantine` après quelques semaines sans rejet ; afficher éventuellement contact@itpro68.com sur le site à la place de guillaume@kienlen.com (choix de Guillaume).
+- Reste : passer DMARC de `p=none` à `quarantine` après quelques semaines sans rejet. Fait : contact@itpro68.com affichée sur tout le site à la place de guillaume@kienlen.com.
 - Statut : Validé (Guillaume, 2026-12-16).
