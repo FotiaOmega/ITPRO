@@ -28,7 +28,7 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
 | R8 | Injections / XSS | Aucun `innerHTML`/`eval` ; CSP stricte avec hash valide sur les 22 pages ; liens `mailto`/`sms`/WhatsApp encodés. | Faible | Faible si conservé |
 | R9 | En-têtes | Pas de `Strict-Transport-Security` explicite dans `netlify.toml` (Netlify peut l'ajouter : à vérifier en production). | Faible | Faible |
 | R10 | Qualité / régressions | Aucune CI ni test : chaque commit part directement en production. | Moyenne | Élevée |
-| R11 | Contenu | `googleReviewUrl` contient `A_CONFIGURER_SUR_GOOGLE_BUSINESS` ; ZIP et PDF binaires versionnés et regénérés à la main (risque de désynchronisation). | Faible | Faible |
+| R11 | Contenu | ZIP et PDF binaires versionnés et regénérés à la main (risque de désynchronisation). | Faible | Faible |
 | R13 | Consommation | Le pack « Nettoyage & Accélération PC Lent » (75 €) est pré-coché dans `index.html` : il s'ajoute à tout devis particulier, même à une intervention à distance, si le visiteur ne le décoche pas. Un supplément payant ne peut pas résulter d'une case pré-cochée (art. L.121-17 du Code de la consommation). | Moyenne (juridique, confiance) | Élevée avec paiement en ligne |
 | R12 | Planning | Réservation via lien Google Agenda : aucun contrôle de conflit ni de temps de trajet entre deux interventions. | Moyenne (métier) | Moyenne |
 
@@ -87,7 +87,7 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
 - Statut : Fait (2026-12-15), sauf génération automatique du ZIP.
 - Réalisé : en-tête HSTS (1 an, sans `includeSubDomains` faute de connaître les sous-domaines) testé en e2e ; aucune page n'expose le lien d'avis Google non configuré (repli existant dans `app.js`, testé) ; test qui échoue si les tarifs du ZIP hors ligne divergent de `site/services.js`.
 - Constat : le ZIP est une copie retouchée à la main (formulaires masqués, mentions hors connexion) figée à la v12 ; il ne contient ni `tarifs.js` ni la politique de confidentialité, mais reste cohérent et fonctionnel. Un générateur automatique est reporté (tâche X-05).
-- Action manuelle de Guillaume : renseigner `googleReviewUrl` dans `site/services.js` avec le vrai lien d'avis Google Business.
+- Fait (16/12/2026) : `googleReviewUrl` renseigné dans `partage/catalogue.json` avec le lien de la fiche Google Business.
 
 ### S-08 — Retirer la pré-sélection du pack Nettoyage (R13)
 - Objectif : aucun pack payant coché sans action du visiteur.

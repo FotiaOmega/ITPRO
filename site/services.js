@@ -11,7 +11,7 @@ window.ITPRO68_DATA = {
     "email": "guillaume@kienlen.com",
     "siret": "109 602 565 00011",
     "domain": "https://itpro68.fr",
-    "googleReviewUrl": "https://g.page/r/A_CONFIGURER_SUR_GOOGLE_BUSINESS/review",
+    "googleReviewUrl": "https://share.google/7KRQOUzUWUwb8N7RQ",
     "googleFallbackUrl": "https://www.google.com/search?q=ITPRO68+Bartenheim",
     "whatsappUrl": "https://wa.me/33651514160",
     "bookingCalendarUrl": "https://calendar.app.google/gSfFqUoC1kNNZ9mm9",
