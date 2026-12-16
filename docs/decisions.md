@@ -167,3 +167,10 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 
 ### Note de fusion (2026-12-16)
 - Les PR 8 (Club) et 9 (cours/infogérance), parties de `main` avant la PR 10, entraient en conflit après fusion de la 10 (catalogue, services.js généré, simulateur, docs). Regroupées proprement sur une branche unique au-dessus de `main`, avec les PR 8 et 9 fermées sans fusion. Décisions D-025 et D-026 inchangées sur le fond.
+
+### D-028 — Domaine itpro68.com
+- Demande : Guillaume a acheté `itpro68.com` chez Cloudflare (2026-12-16) à la place de `itpro68.fr`, qui n'a jamais été relié au site (le plan du site, les adresses canoniques et les données structurées pointaient vers un domaine qui ne répondait pas).
+- Fait : toutes les références `itpro68.fr` remplacées par `itpro68.com` (site, PDF des fiches régénérés, catalogue, application : `espace.itpro68.com`, `repondre@itpro68.com`, tests, docs). Domaine personnalisé `itpro68.com` et `www.itpro68.com` déclaré dans `wrangler.jsonc` (créé au déploiement par Workers Builds).
+- `www.itpro68.com` : redirection 301 vers `https://itpro68.com` par une règle de redirection de la zone Cloudflare (hors dépôt, car les ressources statiques ne voient pas le nom d'hôte).
+- Reste : déclarer le domaine dans Google Search Console et sur la fiche Google ; adresse e-mail sur le domaine (Cloudflare Email Routing et validation du domaine dans Brevo) ; l'adresse `site.guigui68870.workers.dev` reste en service (pages canoniques vers itpro68.com).
+- Statut : Validé (achat par Guillaume, 2026-12-16).

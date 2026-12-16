@@ -12,7 +12,7 @@ export type Envoyer = (courriel: Courriel) => Promise<void>;
 export function creerEnvoi(env: Record<string, string | undefined> = process.env): Envoyer {
 	if (env.SMTP_URL) {
 		const transport = nodemailer.createTransport(env.SMTP_URL);
-		const expediteur = env.EMAIL_EXPEDITEUR ?? 'ITPRO68 <ne-pas-repondre@itpro68.fr>';
+		const expediteur = env.EMAIL_EXPEDITEUR ?? 'ITPRO68 <ne-pas-repondre@itpro68.com>';
 		return async ({ a, sujet, texte }) => void (await transport.sendMail({ from: expediteur, to: a, subject: sujet, text: texte }));
 	}
 	if (env.NODE_ENV === 'production') throw new Error('Variable d’environnement manquante : SMTP_URL');

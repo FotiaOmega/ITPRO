@@ -17,7 +17,7 @@
 {#if form?.erreur}<p class="erreur" role="alert">{ERREURS[form.erreur]}</p>{/if}
 {#if !data.devis.ok}
 	<p class="erreur" role="alert">{ERREURS[data.devis.erreur]}</p>
-	<p><a href="https://itpro68.fr/#simulateur">Retour au simulateur</a> ou appelez le <a href="tel:+33651514160">06 51 51 41 60</a>.</p>
+	<p><a href="https://itpro68.com/#simulateur">Retour au simulateur</a> ou appelez le <a href="tel:+33651514160">06 51 51 41 60</a>.</p>
 {:else}
 	<table>
 		<caption>Détail calculé par ITPRO68</caption>

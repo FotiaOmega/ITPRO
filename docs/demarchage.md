@@ -2,7 +2,7 @@
 
 Document interne, non publié. Deux pistes de clients : les ateliers financés par les mairies et clubs seniors, et les partenariats avec les commerces qui vendent du matériel sans l'installer.
 
-Adapter les crochets `[…]` avant d'envoyer. Coordonnées : Guillaume Kienlen, ITPRO68, 06 51 51 41 60, guillaume@kienlen.com, itpro68.fr.
+Adapter les crochets `[…]` avant d'envoyer. Coordonnées : Guillaume Kienlen, ITPRO68, 06 51 51 41 60, guillaume@kienlen.com, itpro68.com.
 
 ---
 
@@ -30,7 +30,7 @@ Adapter les crochets `[…]` avant d'envoyer. Coordonnées : Guillaume Kienlen, 
 >
 > Bien cordialement,
 > Guillaume Kienlen — ITPRO68
-> 06 51 51 41 60 — guillaume@kienlen.com — itpro68.fr
+> 06 51 51 41 60 — guillaume@kienlen.com — itpro68.com
 
 **Tarif :** au forfait par atelier (groupe), pas à l'heure. Voir « Financements et tarifs » ci-dessous.
 
@@ -77,7 +77,7 @@ Recherche du 2026-12-16 ; vérifier les dates et montants 2026 avant de s'appuye
 >
 > Bien cordialement,
 > Guillaume Kienlen — ITPRO68
-> 06 51 51 41 60 — guillaume@kienlen.com — itpro68.fr
+> 06 51 51 41 60 — guillaume@kienlen.com — itpro68.com
 
 **À prévoir :** des cartes de visite à déposer, et éventuellement un petit geste de remerciement pour le commerce par client envoyé (à votre convenance, mais rester clair et simple).
 

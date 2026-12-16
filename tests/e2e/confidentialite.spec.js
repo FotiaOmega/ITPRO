@@ -28,5 +28,5 @@ test("chaque page publique donne accès à la politique de confidentialité", ()
 });
 
 test("la page figure dans le sitemap", () => {
-  expect(readFileSync("site/sitemap.xml", "utf8")).toContain("https://itpro68.fr/confidentialite.html");
+  expect(readFileSync("site/sitemap.xml", "utf8")).toContain("https://itpro68.com/confidentialite.html");
 });
