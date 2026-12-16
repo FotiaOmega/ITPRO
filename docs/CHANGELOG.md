@@ -2,6 +2,9 @@
 
 ## 2026-12-16
 
+### Ajouté
+- Club ITPRO68 (D-025) : abonnement 19 €/mois présenté sur l'accueil, et prix membre (−30 %, déplacement offert) affiché dans le simulateur. Facturation automatique à venir.
+
 ### Modifié
 - Direction artistique sobre sur tout le site (D-023) : suppression des surtitres, pastilles, halos, puces ornementales, flèches de boutons, bordures colorées, cartes de contenu et mots « simple » / « vrai ». Fiches pratiques : liste en simple tableau de liens, recto et verso sans boîtes.
 
