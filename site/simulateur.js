@@ -563,7 +563,7 @@
       else if (devis.deplacement) {
         zoneDesc = activeCommune.nom + " (" + activeCommune.cp + ")";
         if (devis.tournee) zoneDesc += regular ? " — Tournée mensuelle" : " — Déplacement individuel";
-        else zoneDesc += " • ~" + activeCommune.km + " km";
+        else zoneDesc += ", environ " + activeCommune.km + " km";
       }
       return {
         checked: checked,
@@ -596,7 +596,7 @@
         option.disabled = option.hidden = !allowed.includes(type);
         if (type === "tour" && monthly) {
           option.textContent = "Tournée " + activeCommune.dept;
-          option.value = option.textContent + " • " + tourDate + " (à confirmer)";
+          option.value = option.textContent + " – " + tourDate + " (à confirmer)";
         }
       });
       if (slot.selectedIndex < 0 || slot.options[slot.selectedIndex].disabled) {
@@ -614,7 +614,7 @@
         document.getElementById("tour-notice-title").textContent =
           "Tournée dans le " + state.tour.area + " (" + dept + ")";
         document.getElementById("tour-notice-text").textContent =
-          "Date prévue, à confirmer avec Guillaume • " + tourDate + ".";
+          "Date prévue, à confirmer avec Guillaume : " + tourDate + ".";
         notice.querySelectorAll("label span").forEach(function (el, i) {
           el.textContent =
             i === 0
@@ -677,8 +677,8 @@
       if (step2Btn) {
         step2Btn.textContent =
           !state.needsTravel && state.checked.length > 0
-            ? "0 € déplacement — Passer au devis →"
-            : "Continuer vers ma commune →";
+            ? "0 € déplacement — Passer au devis"
+            : "Continuer vers ma commune";
       }
 
       var srvSummary =
@@ -746,7 +746,7 @@
       var cityShort = state.needsTravel ? activeCommune.nom + " (" + activeCommune.cp + ")" : "À distance";
       var displayClient = companyVal ? companyVal + (nameVal ? " — " + nameVal : "") : nameVal || "Client";
       var subjectText =
-        (isProPage ? "[ITPRO68 PRO] " : "[ITPRO68] ") + displayClient + " • " + cityShort + " • " + state.totalLabel;
+        (isProPage ? "[ITPRO68 PRO] " : "[ITPRO68] ") + displayClient + " – " + cityShort + " – " + state.totalLabel;
 
       var clientLines = [];
       if (companyVal) clientLines.push("Entreprise : " + companyVal);
@@ -1318,7 +1318,7 @@
       );
       cmds.push(
         "0.82 0.86 0.91 rg BT /F1 9 Tf 42 760 Td (" +
-          pdfEsc("Guillaume KIENLEN (EI) • Basé à Bartenheim (68870) • SIRET : " + CFG_SIRET) +
+          pdfEsc("Guillaume KIENLEN (EI) - Basé à Bartenheim (68870) - SIRET : " + CFG_SIRET) +
           ") Tj ET"
       );
 
@@ -1331,14 +1331,14 @@
       cmds.push("0.82 0.87 0.92 RG 0.8 w 42 642 511 78 re S");
       cmds.push("0.06 0.14 0.25 rg BT /F2 10 Tf 54 702 Td (" + pdfEsc("Informations de votre demande") + ") Tj ET");
       var clientLine = company ? company + " (" + name + ")" : name;
-      var fullClient = "Client : " + clientLine + "   •   Téléphone : " + phone;
+      var fullClient = "Client : " + clientLine + "   -   Téléphone : " + phone;
       cmds.push("0.2 0.25 0.33 rg BT /F1 9.5 Tf 54 684 Td (" + pdfEsc(fitLine(fullClient, 485)) + ") Tj ET");
       cmds.push("0.2 0.25 0.33 rg BT /F1 9.5 Tf 54 668 Td (" + pdfEsc("Zone : " + state.zoneDesc) + ") Tj ET");
       var parrainPdf = isProPage ? "" : ((document.getElementById("client-parrain") || {}).value || "").trim();
       var slotLine =
         "Créneau : " +
         slot +
-        (parrainPdf ? "   •   Parrainage (-" + CFG.referralBonusEur + " € à confirmer) : " + parrainPdf : "");
+        (parrainPdf ? "   -   Parrainage (-" + CFG.referralBonusEur + " € à confirmer) : " + parrainPdf : "");
       cmds.push("0.2 0.25 0.33 rg BT /F1 9.5 Tf 54 652 Td (" + pdfEsc(fitLine(slotLine, 485)) + ") Tj ET");
 
       var y = 602;
@@ -1413,11 +1413,11 @@
       cmds.push(
         "0.32 0.38 0.46 rg BT /F1 8 Tf 42 36 Td (" +
           pdfEsc(
-            "ITPRO68 — Guillaume KIENLEN • Bartenheim (68870) • " +
+            "ITPRO68 — Guillaume KIENLEN - Bartenheim (68870) - " +
               CFG_PHONE_DISP +
-              " • " +
+              " - " +
               CFG_EMAIL +
-              " • " +
+              " - " +
               CFG_DOMAIN
           ) +
           ") Tj ET"
@@ -1463,8 +1463,8 @@
       updateSummary();
       var sheet = document.getElementById("print-sheet");
       sheet.textContent = [
-        "ITPRO68   •   Pré-devis estimatif du " + new Date().toLocaleDateString("fr-FR"),
-        CFG.owner + "   •   " + CFG_PHONE_DISP + "   •   " + CFG_EMAIL,
+        "ITPRO68   -   Pré-devis estimatif du " + new Date().toLocaleDateString("fr-FR"),
+        CFG.owner + "   -   " + CFG_PHONE_DISP + "   -   " + CFG_EMAIL,
         "SIRET " + CFG_SIRET, "",
         document.getElementById("hidden-client").value,
         "Créneau souhaité : " + document.getElementById("hidden-creneau").value, "",
