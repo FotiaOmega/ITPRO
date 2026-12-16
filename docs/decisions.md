@@ -147,3 +147,23 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Limite constatée : si Brevo est en panne, l'alerte ne peut pas passer par Brevo ; la file se vide d'elle-même au retour du service, et la demande disparaît si la panne dépasse 7 jours. Surveillance manuelle possible dans le tableau de bord Cloudflare (Storage & Databases, KV).
 - Limite d'abus : 10 demandes par heure et par adresse IP (429 au-delà), compteurs approximatifs dans KV. Si KV est indisponible (quota d'écritures de la formule gratuite atteint, panne), la demande passe quand même : un formulaire bloqué coûterait plus qu'un abus ponctuel. Un anti-robot Cloudflare Turnstile reste possible mais demande de créer un widget (clé de site) et d'ouvrir la CSP à `challenges.cloudflare.com` : non fait.
 - Statut : Validé (Guillaume, 2026-12-16) ; Turnstile en attente de décision.
+### D-027 — Croissance : pack déménagement numérique et démarchage
+- Demande : Guillaume, 2026-12-16 (idées 1, 2, 3 des pistes de croissance).
+- Pack « Déménagement Numérique » (particuliers) : 89 € (ajustable), ajouté au catalogue et au simulateur. Prestation ponctuelle : rebrancher box, Wi-Fi, imprimante, télé et appareils après un déménagement. Saisonnier (printemps/été), à proposer aux agences immobilières.
+- Démarchage (hors site, document interne `docs/demarchage.md`) : modèles de courriel pour les mairies / CCAS / clubs seniors (ateliers collectifs financés, tarif au forfait par groupe) et pour les commerces qui vendent du matériel sans l'installer (partenariat, flux de clients). Pas de code ; outil commercial pour Guillaume.
+- Statut : Pack validé et affiché (Guillaume, 2026-12-16) ; prix 89 € à confirmer.
+
+### D-025 — Club ITPRO68 : abonnement mensuel particuliers (affichage)
+- Demande : Guillaume, 2026-12-16. Prix : 19 €/mois, remise membre −30 %, déplacement offert.
+- Fait (affichage) : `config.club` (`monthlyPrice`, `memberDiscount`), section « Club ITPRO68 » sur l'accueil, ligne « Prix membre » informative dans le simulateur (total des prestations × 0,70 ; masquée si aucun pack, sur devis ou commune manquante). N'affecte pas le devis réel.
+- Reste : prélèvement mensuel Stripe (subscriptions), espace membre, conditions (sans engagement, rétractation 14 jours).
+- Statut : Affichage validé (Guillaume, 2026-12-16) ; facturation automatique à décider.
+
+### D-026 — Cours particuliers et infogérance entreprise (affichage)
+- Cours (particuliers) : « Cours particulier à domicile (1 h) » 40 € et « Carnet de 5 cours » 170 €, au catalogue et au simulateur (groupe « Apprendre à utiliser mes appareils »). Prestation ponctuelle, déplacement inclus.
+- Infogérance (pro) : abonnement mensuel, Essentiel 59 €/mois et Sérénité 119 €/mois ; `config.infogerance` + section sur la page Entreprises. Récurrent : affiché en section, pas dans le simulateur ; activation manuelle après un bilan de parc.
+- Reste : prélèvement Stripe commun au Club (D-025).
+- Statut : Affichage validé (Guillaume, 2026-12-16).
+
+### Note de fusion (2026-12-16)
+- Les PR 8 (Club) et 9 (cours/infogérance), parties de `main` avant la PR 10, entraient en conflit après fusion de la 10 (catalogue, services.js généré, simulateur, docs). Regroupées proprement sur une branche unique au-dessus de `main`, avec les PR 8 et 9 fermées sans fusion. Décisions D-025 et D-026 inchangées sur le fond.
