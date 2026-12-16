@@ -1,12 +1,22 @@
-// Formulaires du site (D-022) : reçus par le Worker Cloudflare sur POST /envoyer, à la place de Netlify Forms,
+// Formulaires du site (D-022, D-024) : reçus par le Worker Cloudflare sur POST /envoyer, à la place de Netlify Forms,
 // et transmis à Guillaume par e-mail via l'API transactionnelle de Brevo.
+//  - Accusé de réception envoyé au client quand il a laissé une adresse e-mail valide.
+//  - Si Brevo échoue, la demande est gardée dans une file (KV « FILE », 7 jours au plus) et renvoyée toutes les
+//    15 minutes par le déclencheur planifié : aucune demande n'est perdue.
+//  - Limites : 10 demandes par heure et par adresse IP ; un seul accusé par adresse e-mail et par 6 heures.
 // Variables (secrets Cloudflare, jamais dans le dépôt) : BREVO_API_KEY, EMAIL_DESTINATAIRE, EMAIL_EXPEDITEUR.
 // Aucune donnée personnelle n'est journalisée.
+import catalogue from "../partage/catalogue.json" with { type: "json" };
 
 const TAILLE_MAX = 20_000;
 const LONGUEUR_CHAMP_MAX = 5_000;
 const RAPPEL = ["Prenom", "Telephone"];
 const DEMANDE = ["Client", "email", "Prestations_et_Tarif", "Creneau", "Parrainage", "Message", "Repondre_WhatsApp"];
+
+const CONSERVATION_FILE_S = 7 * 86400;
+const REPRISE_MAX = 20;
+const DEMANDES_PAR_HEURE = 10;
+const ACCUSE_PERIODE_S = 6 * 3600;
 
 // Objet fixé ici (jamais repris du visiteur) ; seuls les champs listés sont transmis.
 const FORMULAIRES = {
@@ -20,19 +30,76 @@ const EMAIL = /^[^\s@<>()",;:]{1,64}@[^\s@<>()",;:]{1,190}\.[A-Za-z]{2,24}$/;
 // Caractères de contrôle retirés (sauf saut de ligne) ; retours chariot normalisés.
 const nettoyer = valeur => [...valeur.replace(/\r\n?/g, "\n")]
   .filter(c => c === "\n" || (c >= " " && c !== "\u007F")).join("").trim().slice(0, LONGUEUR_CHAMP_MAX);
+const uneLigne = valeur => valeur.replace(/\s+/g, " ").trim();
 
 function reponse(statut, requete, message) {
+  const reussi = statut === 200 || statut === 202;
   const html = /text\/html/.test(requete.headers.get("Accept") || "");
-  if (html && statut === 200) return new Response(null, { status: 303, headers: { Location: "/merci.html" } });
-  return new Response(JSON.stringify(statut === 200 ? { ok: true } : { ok: false, message }), {
+  if (html && reussi) return new Response(null, { status: 303, headers: { Location: "/merci.html" } });
+  return new Response(JSON.stringify(reussi ? { ok: true } : { ok: false, message }), {
     status: statut,
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
   });
 }
 
+async function empreinte(texte) {
+  const octets = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texte));
+  return [...new Uint8Array(octets)].map(o => o.toString(16).padStart(2, "0")).join("");
+}
+
+/** Compteur approximatif dans KV (la cohérence différée de KV suffit pour une limite d'abus). Vrai si l'action est permise. */
+async function permettre(env, cle, maximum, dureeS) {
+  if (!env.FILE) return true;
+  const actuel = Number(await env.FILE.get(cle)) || 0;
+  if (actuel >= maximum) return false;
+  await env.FILE.put(cle, String(actuel + 1), { expirationTtl: Math.max(60, dureeS) });
+  return true;
+}
+
+async function envoyerBrevo(env, message) {
+  try {
+    return await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": env.BREVO_API_KEY, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(message)
+    });
+  } catch {
+    return null;
+  }
+}
+
+function accuseDeReception(env, champs, origine) {
+  const nom = uneLigne(champs.Client || "").slice(0, 70);
+  const c = catalogue.config;
+  const lignes = [
+    nom ? `Bonjour ${nom},` : "Bonjour,",
+    "Votre demande est bien arrivée. Guillaume Kienlen vous recontacte pour confirmer le prix et le rendez-vous.",
+    `Récapitulatif\n${champs.Prestations_et_Tarif}`,
+    champs.Creneau ? `Créneau souhaité : ${champs.Creneau}` : "",
+    `Pour une urgence, appelez le ${c.phoneDisplay}. Les tarifs indiqués sont à confirmer lors du rappel. TVA non applicable, art. 293 B du CGI.`,
+    `Ces informations servent uniquement à répondre à votre demande : ${origine}/confidentialite`,
+    "Ce message est automatique. Si vous y répondez, votre réponse arrive directement à Guillaume."
+  ].filter(Boolean);
+  return {
+    sender: { name: "ITPRO68", email: env.EMAIL_EXPEDITEUR },
+    to: [{ email: champs.email, ...(nom && { name: nom }) }],
+    replyTo: { email: env.EMAIL_DESTINATAIRE },
+    subject: "ITPRO68 : votre demande est bien arrivée",
+    textContent: lignes.join("\n\n")
+  };
+}
+
+/** Accusé : une tentative, sans conséquence si elle échoue (la demande de Guillaume est déjà partie ou en file). */
+async function envoyerAccuse(env, accuse) {
+  if (!accuse) return;
+  const r = await envoyerBrevo(env, accuse);
+  if (!r || !r.ok) console.error(JSON.stringify({ message: "accusé de réception non envoyé", statut: r ? r.status : "réseau" }));
+}
+
 export async function traiterFormulaire(request, env) {
   const origine = request.headers.get("Origin");
-  if (origine && origine !== new URL(request.url).origin) return reponse(403, request, "Origine refusée.");
+  const origineSite = new URL(request.url).origin;
+  if (origine && origine !== origineSite) return reponse(403, request, "Origine refusée.");
   if (!/^application\/x-www-form-urlencoded\b/.test(request.headers.get("Content-Type") || "")) return reponse(415, request, "Format non pris en charge.");
   if (Number(request.headers.get("Content-Length") || 0) > TAILLE_MAX) return reponse(413, request, "Demande trop longue.");
   const brut = await request.text();
@@ -48,27 +115,56 @@ export async function traiterFormulaire(request, env) {
   if (formulaire.obligatoires.some(nom => !champs[nom])) return reponse(400, request, "Champ obligatoire manquant.");
   if (!env.BREVO_API_KEY || !env.EMAIL_DESTINATAIRE || !env.EMAIL_EXPEDITEUR) return reponse(503, request, "Envoi indisponible.");
 
+  const ip = request.headers.get("CF-Connecting-IP") || "inconnue";
+  if (!(await permettre(env, `ip:${await empreinte(ip)}`, DEMANDES_PAR_HEURE, 3600))) return reponse(429, request, "Trop de demandes, réessayez plus tard.");
+
   const message = {
     sender: { name: "Site ITPRO68", email: env.EMAIL_EXPEDITEUR },
     to: [{ email: env.EMAIL_DESTINATAIRE }],
     subject: formulaire.objet,
     textContent: Object.entries(champs).filter(([, v]) => v).map(([nom, v]) => `${nom} : ${v}`).join("\n\n")
   };
-  if (champs.email && EMAIL.test(champs.email)) message.replyTo = { email: champs.email, name: (champs.Client || champs.Prenom || "").slice(0, 70) };
+  const emailValide = champs.email && EMAIL.test(champs.email);
+  if (emailValide) message.replyTo = { email: champs.email, name: uneLigne(champs.Client || champs.Prenom || "").slice(0, 70) };
 
-  let envoi;
-  try {
-    envoi = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: { "api-key": env.BREVO_API_KEY, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(message)
-    });
-  } catch {
-    envoi = null;
+  // Accusé préparé seulement pour un formulaire de demande avec adresse valide, une fois par adresse et par période.
+  const accuse = emailValide && champs.Prestations_et_Tarif && (await permettre(env, `ack:${await empreinte(champs.email.toLowerCase())}`, 1, ACCUSE_PERIODE_S))
+    ? accuseDeReception(env, champs, origineSite)
+    : null;
+
+  const envoi = await envoyerBrevo(env, message);
+  if (envoi && envoi.ok) {
+    await envoyerAccuse(env, accuse);
+    return reponse(200, request);
   }
-  if (!envoi || !envoi.ok) {
-    console.error(JSON.stringify({ message: "envoi Brevo refusé", statut: envoi ? envoi.status : "réseau", formulaire: donnees.get("form-name") }));
+  console.error(JSON.stringify({ message: "envoi Brevo refusé", statut: envoi ? envoi.status : "réseau", formulaire: donnees.get("form-name") }));
+  if (!env.FILE) return reponse(502, request, "Envoi non confirmé.");
+  try {
+    await env.FILE.put(`file:${Date.now()}:${crypto.randomUUID()}`, JSON.stringify({ message, accuse, tentatives: 0, cree: Date.now() }), { expirationTtl: CONSERVATION_FILE_S });
+  } catch {
     return reponse(502, request, "Envoi non confirmé.");
   }
-  return reponse(200, request);
+  return reponse(202, request);
+}
+
+/** Déclencheur planifié : renvoie les demandes restées en file (20 au plus par passage). */
+export async function relancerFile(env) {
+  if (!env.FILE || !env.BREVO_API_KEY || !env.EMAIL_DESTINATAIRE || !env.EMAIL_EXPEDITEUR) return;
+  const { keys } = await env.FILE.list({ prefix: "file:", limit: REPRISE_MAX });
+  for (const { name } of keys) {
+    const brut = await env.FILE.get(name);
+    if (!brut) continue;
+    const demande = JSON.parse(brut);
+    const envoi = await envoyerBrevo(env, demande.message);
+    if (envoi && envoi.ok) {
+      await env.FILE.delete(name);
+      await envoyerAccuse(env, demande.accuse);
+      continue;
+    }
+    demande.tentatives += 1;
+    // La conservation maximale court depuis la création, pas depuis la dernière tentative.
+    const restant = Math.max(60, CONSERVATION_FILE_S - Math.floor((Date.now() - demande.cree) / 1000));
+    await env.FILE.put(name, JSON.stringify(demande), { expirationTtl: restant });
+    if (demande.tentatives === 8) console.error(JSON.stringify({ message: "demande en attente depuis environ 2 h : vérifier Brevo (clé, expéditeur validé)" }));
+  }
 }

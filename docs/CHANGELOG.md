@@ -2,6 +2,9 @@
 
 ## 2026-12-16
 
+### Ajouté
+- Formulaires fiables (D-024) : accusé de réception e-mail au client, file d'attente des demandes dont l'envoi échoue (reprise toutes les 15 minutes, 7 jours au plus), limite de 10 demandes par heure et par adresse IP.
+
 ### Modifié
 - Direction artistique sobre sur tout le site (D-023) : suppression des surtitres, pastilles, halos, puces ornementales, flèches de boutons, bordures colorées, cartes de contenu et mots « simple » / « vrai ». Fiches pratiques : liste en simple tableau de liens, recto et verso sans boîtes.
 

@@ -1,0 +1,208 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { relancerFile, traiterFormulaire } from "../../worker/formulaires.js";
+import worker from "../../worker/index.js";
+
+// Accusé de réception au client, file d'attente en cas d'échec d'envoi et limites d'envoi (D-024).
+const ORIGINE = "https://site.exemple";
+const base = { BREVO_API_KEY: "xkeysib-test", EMAIL_DESTINATAIRE: "guillaume@exemple.fr", EMAIL_EXPEDITEUR: "site@exemple.fr" };
+
+/** KV en mémoire, avec l'API utilisée par le Worker. */
+function faireKV() {
+  const donnees = new Map();
+  return {
+    donnees,
+    async get(cle) { return donnees.get(cle)?.valeur ?? null; },
+    async put(cle, valeur, options = {}) { donnees.set(cle, { valeur, ttl: options.expirationTtl }); },
+    async delete(cle) { donnees.delete(cle); },
+    async list({ prefix = "", limit = 1000 } = {}) {
+      return { keys: [...donnees.keys()].filter(k => k.startsWith(prefix)).sort().slice(0, limit).map(name => ({ name })) };
+    }
+  };
+}
+const fichesEnAttente = kv => [...kv.donnees.keys()].filter(k => k.startsWith("file:"));
+
+function requete(champs, ip = "203.0.113.7") {
+  return new Request(`${ORIGINE}/envoyer`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: ORIGINE, "CF-Connecting-IP": ip },
+    body: new URLSearchParams(champs).toString()
+  });
+}
+const rappel = { "form-name": "rappel-itpro68", "bot-field": "", Prenom: "Jean", Telephone: "06 12 34 56 78" };
+const rdv = {
+  "form-name": "demande-rdv-itpro68", "bot-field": "", Client: "Jean Dupont", email: "jean@exemple.fr",
+  Prestations_et_Tarif: "Wi-Fi : 55 €\nDéplacement : 20 €", Creneau: "Samedi matin", Parrainage: "", Message: "Bonjour", Repondre_WhatsApp: "Non"
+};
+
+let envois;
+/** Brevo simulé : `reponses` donne le statut de chaque appel successif (le dernier se répète) ; « reseau » simule une panne. */
+function brevo(...reponses) {
+  envois = [];
+  vi.stubGlobal("fetch", vi.fn(async (url, init) => {
+    const corps = JSON.parse(init.body);
+    envois.push({ url, corps });
+    const r = reponses[Math.min(envois.length - 1, reponses.length - 1)] ?? 201;
+    if (r === "reseau") throw new Error("réseau");
+    return new Response("{}", { status: r });
+  }));
+}
+afterEach(() => vi.unstubAllGlobals());
+
+describe("accusé de réception au client", () => {
+  it("envoie au client un récapitulatif, avec Guillaume en adresse de réponse", async () => {
+    brevo(201);
+    const r = await traiterFormulaire(requete(rdv), { ...base, FILE: faireKV() });
+    expect(r.status).toBe(200);
+    expect(envois).toHaveLength(2);
+    const ack = envois[1].corps;
+    expect(ack.to).toEqual([{ email: "jean@exemple.fr", name: "Jean Dupont" }]);
+    expect(ack.sender.email).toBe(base.EMAIL_EXPEDITEUR);
+    expect(ack.replyTo).toEqual({ email: base.EMAIL_DESTINATAIRE });
+    expect(ack.subject).toBe("ITPRO68 : votre demande est bien arrivée");
+    expect(ack.textContent).toContain("Bonjour Jean Dupont");
+    expect(ack.textContent).toContain("Wi-Fi : 55 €\nDéplacement : 20 €");
+    expect(ack.textContent).toContain("Samedi matin");
+    expect(ack.textContent).toContain("06 51 51 41 60");
+    expect(ack.textContent).toContain("TVA non applicable, art. 293 B du CGI");
+    expect(ack.textContent).toContain(`${ORIGINE}/confidentialite`);
+  });
+
+  it("n’en envoie pas sans adresse e-mail valide (demande de rappel, adresse absente ou mal formée)", async () => {
+    brevo(201);
+    await traiterFormulaire(requete(rappel), { ...base, FILE: faireKV() });
+    await traiterFormulaire(requete({ ...rdv, email: "" }, "203.0.113.8"), { ...base, FILE: faireKV() });
+    await traiterFormulaire(requete({ ...rdv, email: "pas-une-adresse" }, "203.0.113.9"), { ...base, FILE: faireKV() });
+    expect(envois.map(e => e.corps.to[0].email)).toEqual([base.EMAIL_DESTINATAIRE, base.EMAIL_DESTINATAIRE, base.EMAIL_DESTINATAIRE]);
+  });
+
+  it("un échec de l’accusé n’empêche pas la transmission à Guillaume", async () => {
+    brevo(201, 500);
+    const kv = faireKV();
+    const r = await traiterFormulaire(requete(rdv), { ...base, FILE: kv });
+    expect(r.status).toBe(200);
+    expect(fichesEnAttente(kv)).toHaveLength(0);
+  });
+
+  it("ne reprend du visiteur ni l’objet ni des retours à la ligne dans le nom du destinataire", async () => {
+    brevo(201);
+    await traiterFormulaire(requete({ ...rdv, Client: "Jean\r\nBcc: victime@exemple.fr" }), { ...base, FILE: faireKV() });
+    const ack = envois[1].corps;
+    expect(ack.subject).toBe("ITPRO68 : votre demande est bien arrivée");
+    expect(ack.to[0].name).not.toMatch(/[\r\n]/);
+  });
+
+  it("n’envoie qu’un accusé par adresse et par période (pas de bombardement d’une boîte tierce)", async () => {
+    brevo(201);
+    const env = { ...base, FILE: faireKV() };
+    await traiterFormulaire(requete(rdv, "203.0.113.20"), env);
+    await traiterFormulaire(requete(rdv, "203.0.113.21"), env);
+    const versClient = envois.filter(e => e.corps.to[0].email === "jean@exemple.fr");
+    expect(versClient).toHaveLength(1);
+    expect(envois.filter(e => e.corps.to[0].email === base.EMAIL_DESTINATAIRE)).toHaveLength(2);
+  });
+});
+
+describe("file d’attente en cas d’échec d’envoi", () => {
+  it("garde la demande en attente et répond 202 quand Brevo refuse ou ne répond pas", async () => {
+    for (const panne of [500, 401, "reseau"]) {
+      brevo(panne);
+      const kv = faireKV();
+      const r = await traiterFormulaire(requete(rdv), { ...base, FILE: kv });
+      expect(r.status, String(panne)).toBe(202);
+      expect(await r.json()).toEqual({ ok: true });
+      expect(fichesEnAttente(kv), String(panne)).toHaveLength(1);
+    }
+  });
+
+  it("la demande en attente expire au bout de 7 jours (pas de conservation indéfinie)", async () => {
+    brevo(500);
+    const kv = faireKV();
+    await traiterFormulaire(requete(rdv), { ...base, FILE: kv });
+    expect(kv.donnees.get(fichesEnAttente(kv)[0]).ttl).toBe(7 * 86400);
+  });
+
+  it("sans file d’attente configurée, l’échec reste signalé au visiteur (502)", async () => {
+    brevo(500);
+    expect((await traiterFormulaire(requete(rdv), base)).status).toBe(502);
+  });
+
+  it("un secret manquant reste une erreur visible (503) : rien n’est mis en attente", async () => {
+    brevo(201);
+    const kv = faireKV();
+    expect((await traiterFormulaire(requete(rdv), { FILE: kv, EMAIL_DESTINATAIRE: "a@b.fr", EMAIL_EXPEDITEUR: "c@d.fr" })).status).toBe(503);
+    expect(fichesEnAttente(kv)).toHaveLength(0);
+  });
+
+  it("la reprise transmet la demande, envoie l’accusé et vide la file", async () => {
+    brevo(500);
+    const kv = faireKV();
+    const env = { ...base, FILE: kv };
+    await traiterFormulaire(requete(rdv), env);
+    brevo(201);
+    await relancerFile(env);
+    expect(fichesEnAttente(kv)).toHaveLength(0);
+    expect(envois.map(e => e.corps.to[0].email)).toEqual([base.EMAIL_DESTINATAIRE, "jean@exemple.fr"]);
+    expect(envois[0].corps.subject).toBe("[ITPRO68] Nouvelle demande de rendez-vous");
+  });
+
+  it("la reprise garde la demande tant que Brevo échoue, et compte les tentatives", async () => {
+    brevo(500);
+    const kv = faireKV();
+    const env = { ...base, FILE: kv };
+    await traiterFormulaire(requete(rdv), env);
+    await relancerFile(env);
+    await relancerFile(env);
+    const [cle] = fichesEnAttente(kv);
+    expect(JSON.parse(await kv.get(cle)).tentatives).toBe(2);
+  });
+
+  it("la reprise ne traite pas plus de 20 demandes par passage", async () => {
+    brevo(500);
+    const kv = faireKV();
+    const env = { ...base, FILE: kv };
+    for (let i = 0; i < 25; i++) await kv.put(`file:${String(i).padStart(3, "0")}`, JSON.stringify({ message: { to: [{ email: "g@e.fr" }], subject: "s", textContent: "t", sender: { email: "s@e.fr" } }, ack: null, tentatives: 0, cree: Date.now() }));
+    await relancerFile(env);
+    expect(envois).toHaveLength(20);
+  });
+
+  it("la reprise ne fait rien sans secrets ou sans file", async () => {
+    brevo(201);
+    await relancerFile({ ...base });
+    await relancerFile({ FILE: faireKV() });
+    expect(envois).toHaveLength(0);
+  });
+
+  it("le Worker lance la reprise à chaque déclenchement planifié", async () => {
+    brevo(500);
+    const kv = faireKV();
+    const env = { ...base, FILE: kv };
+    await traiterFormulaire(requete(rdv), env);
+    brevo(201);
+    const attente = [];
+    await worker.scheduled({}, env, { waitUntil: p => attente.push(p) });
+    await Promise.all(attente);
+    expect(fichesEnAttente(kv)).toHaveLength(0);
+  });
+});
+
+describe("limite d’envois par adresse IP", () => {
+  it("refuse (429) au-delà de 10 demandes par heure depuis la même adresse, sans rien envoyer", async () => {
+    brevo(201);
+    const env = { ...base, FILE: faireKV() };
+    for (let i = 0; i < 10; i++) expect((await traiterFormulaire(requete(rappel, "198.51.100.1"), env)).status).toBe(200);
+    const avant = envois.length;
+    expect((await traiterFormulaire(requete(rappel, "198.51.100.1"), env)).status).toBe(429);
+    expect(envois).toHaveLength(avant);
+    expect((await traiterFormulaire(requete(rappel, "198.51.100.2"), env)).status).toBe(200);
+  });
+
+  it("les demandes invalides et le champ piège ne consomment pas la limite", async () => {
+    brevo(201);
+    const env = { ...base, FILE: faireKV() };
+    for (let i = 0; i < 15; i++) {
+      await traiterFormulaire(requete({ ...rappel, Telephone: "" }, "198.51.100.3"), env);
+      await traiterFormulaire(requete({ ...rappel, "bot-field": "x" }, "198.51.100.3"), env);
+    }
+    expect((await traiterFormulaire(requete(rappel, "198.51.100.3"), env)).status).toBe(200);
+  });
+});
