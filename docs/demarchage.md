@@ -32,9 +32,28 @@ Adapter les crochets `[…]` avant d'envoyer. Coordonnées : Guillaume Kienlen, 
 > Guillaume Kienlen — ITPRO68
 > 06 51 51 41 60 — guillaume@kienlen.com — itpro68.fr
 
-**Tarif :** à fixer au forfait par atelier (groupe), pas à l'heure. À caler selon la commune.
+**Tarif :** au forfait par atelier (groupe), pas à l'heure. Voir « Financements et tarifs » ci-dessous.
 
 **Relance :** si pas de réponse sous 10 jours, un appel bref à l'accueil de la mairie (« j'ai envoyé une proposition d'atelier, à qui puis-je en parler ? »).
+
+### Financements et tarifs (Haut-Rhin)
+
+Recherche du 2026-12-16 ; vérifier les dates et montants 2026 avant de s'appuyer dessus. Ce sont des repères, pas une grille officielle.
+
+**D'où vient l'argent (la commune n'a pas toujours le budget elle-même) :**
+
+- **Conférence (ou Commission) des financeurs d'Alsace**, portée par la Collectivité européenne d'Alsace (CEA, couvre le Haut-Rhin). Appel à projets annuel pour les 60 ans et plus ; le « numérique » est un thème éligible. Des cycles d'ateliers y ont déjà été financés (ex. cycles de 10 séances de 1 h 30). Dépôt sur la plateforme de subventions de la CEA, date limite souvent **mi-janvier** (13 janvier pour 2025), validation au printemps. C'est un financement de projet : candidater, souvent avec une structure (CCAS, club, association). Infos : alsace.eu et haut-rhin.fr.
+- **CARSAT Alsace-Moselle** (caisse de retraite régionale) : finance des ateliers numériques seniors par convention avec un porteur de projet, pour les retraités à domicile (GIR 5/6), surtout isolés ou fragiles. Partenaire pour la Moselle : association Label Vie ; le partenaire pour le Haut-Rhin reste à demander directement à la CARSAT.
+- **CCAS de la commune** : 3e voie, sur son budget d'animation.
+
+**Prix de marché constatés (forfait par séance, pas par personne) :**
+
+- ≈ 100 € HT par atelier de 1 h 30 (mission publiée).
+- Grilles d'intervenants : 80 € (1 h), 120 € (2 h), 180 € (demi-journée), 300 € (journée).
+- Parfois par participant : ≈ 50 € / personne pour 2 h.
+- Journée de formateur indépendant : 400 à 530 €.
+
+**Proposition de tarif ITPRO68 :** viser **120 à 150 € la séance de 1 h 30**, et négocier un **cycle de 4 à 6 séances en bloc** (préféré des financeurs, remplit l'agenda). Cohérent avec le tarif horaire individuel de 40 €.
 
 ---
 
