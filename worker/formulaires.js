@@ -3,7 +3,8 @@
 //  - Accusé de réception envoyé au client quand il a laissé une adresse e-mail valide.
 //  - Si Brevo échoue, la demande est gardée dans une file (KV « FILE », 7 jours au plus) et renvoyée toutes les
 //    15 minutes par le déclencheur planifié : aucune demande n'est perdue.
-//  - Limites : 10 demandes par heure et par adresse IP ; un seul accusé par adresse e-mail et par 6 heures.
+//  - Limites : 10 demandes par heure et par adresse IP ; un seul accusé par boîte e-mail et par 6 heures, 30 accusés
+//    par heure au total. L'accusé ne recopie aucun texte du visiteur : il ne peut pas servir à relayer un message.
 // Variables (secrets Cloudflare, jamais dans le dépôt) : BREVO_API_KEY, EMAIL_DESTINATAIRE, EMAIL_EXPEDITEUR.
 // Aucune donnée personnelle n'est journalisée.
 import catalogue from "../partage/catalogue.json" with { type: "json" };
@@ -17,6 +18,7 @@ const CONSERVATION_FILE_S = 7 * 86400;
 const REPRISE_MAX = 20;
 const DEMANDES_PAR_HEURE = 10;
 const ACCUSE_PERIODE_S = 6 * 3600;
+const ACCUSES_PAR_HEURE = 30;
 
 // Objet fixé ici (jamais repris du visiteur) ; seuls les champs listés sont transmis.
 const FORMULAIRES = {
@@ -47,13 +49,26 @@ async function empreinte(texte) {
   return [...new Uint8Array(octets)].map(o => o.toString(16).padStart(2, "0")).join("");
 }
 
-/** Compteur approximatif dans KV (la cohérence différée de KV suffit pour une limite d'abus). Vrai si l'action est permise. */
-async function permettre(env, cle, maximum, dureeS) {
-  if (!env.FILE) return true;
-  const actuel = Number(await env.FILE.get(cle)) || 0;
-  if (actuel >= maximum) return false;
-  await env.FILE.put(cle, String(actuel + 1), { expirationTtl: Math.max(60, dureeS) });
-  return true;
+/**
+ * Compteur approximatif dans KV (la cohérence différée de KV suffit pour une limite d'abus).
+ * Renvoie vrai si l'action est permise, faux sinon, et `siPanne` si KV est indisponible (quota atteint, panne).
+ */
+async function permettre(env, cle, maximum, dureeS, siPanne) {
+  if (!env.FILE) return siPanne;
+  try {
+    const actuel = Number(await env.FILE.get(cle)) || 0;
+    if (actuel >= maximum) return false;
+    await env.FILE.put(cle, String(actuel + 1), { expirationTtl: Math.max(60, dureeS) });
+    return true;
+  } catch {
+    return siPanne;
+  }
+}
+
+/** Même boîte, même clé : casse ignorée et sous-adresse « +… » retirée. */
+function boite(email) {
+  const [local, domaine] = email.toLowerCase().split("@");
+  return `${local.split("+")[0]}@${domaine}`;
 }
 
 async function envoyerBrevo(env, message) {
@@ -68,21 +83,20 @@ async function envoyerBrevo(env, message) {
   }
 }
 
-function accuseDeReception(env, champs, origine) {
-  const nom = uneLigne(champs.Client || "").slice(0, 70);
+/** Texte fixe : aucun champ saisi par le visiteur n'y figure (ni nom, ni récapitulatif, ni message). */
+function accuseDeReception(env, email, origine) {
   const c = catalogue.config;
   const lignes = [
-    nom ? `Bonjour ${nom},` : "Bonjour,",
-    "Votre demande est bien arrivée. Guillaume Kienlen vous recontacte pour confirmer le prix et le rendez-vous.",
-    `Récapitulatif\n${champs.Prestations_et_Tarif}`,
-    champs.Creneau ? `Créneau souhaité : ${champs.Creneau}` : "",
-    `Pour une urgence, appelez le ${c.phoneDisplay}. Les tarifs indiqués sont à confirmer lors du rappel. TVA non applicable, art. 293 B du CGI.`,
-    `Ces informations servent uniquement à répondre à votre demande : ${origine}/confidentialite`,
+    "Bonjour,",
+    "Votre demande est bien arrivée sur le site ITPRO68. Guillaume Kienlen vous recontacte pour confirmer le prix et le rendez-vous.",
+    `Pour une urgence, appelez le ${c.phoneDisplay}. Les tarifs sont confirmés lors du rappel. TVA non applicable, art. 293 B du CGI.`,
+    "Si vous n'avez fait aucune demande, ignorez ce message : aucune suite ne lui sera donnée.",
+    `Vos informations servent uniquement à répondre à votre demande : ${origine}/confidentialite`,
     "Ce message est automatique. Si vous y répondez, votre réponse arrive directement à Guillaume."
-  ].filter(Boolean);
+  ];
   return {
     sender: { name: "ITPRO68", email: env.EMAIL_EXPEDITEUR },
-    to: [{ email: champs.email, ...(nom && { name: nom }) }],
+    to: [{ email }],
     replyTo: { email: env.EMAIL_DESTINATAIRE },
     subject: "ITPRO68 : votre demande est bien arrivée",
     textContent: lignes.join("\n\n")
@@ -116,7 +130,8 @@ export async function traiterFormulaire(request, env) {
   if (!env.BREVO_API_KEY || !env.EMAIL_DESTINATAIRE || !env.EMAIL_EXPEDITEUR) return reponse(503, request, "Envoi indisponible.");
 
   const ip = request.headers.get("CF-Connecting-IP") || "inconnue";
-  if (!(await permettre(env, `ip:${await empreinte(ip)}`, DEMANDES_PAR_HEURE, 3600))) return reponse(429, request, "Trop de demandes, réessayez plus tard.");
+  // KV indisponible : la demande passe (mieux vaut un formulaire ouvert qu'un formulaire bloqué).
+  if (!(await permettre(env, `ip:${await empreinte(ip)}`, DEMANDES_PAR_HEURE, 3600, true))) return reponse(429, request, "Trop de demandes, réessayez plus tard.");
 
   const message = {
     sender: { name: "Site ITPRO68", email: env.EMAIL_EXPEDITEUR },
@@ -127,9 +142,12 @@ export async function traiterFormulaire(request, env) {
   const emailValide = champs.email && EMAIL.test(champs.email);
   if (emailValide) message.replyTo = { email: champs.email, name: uneLigne(champs.Client || champs.Prenom || "").slice(0, 70) };
 
-  // Accusé préparé seulement pour un formulaire de demande avec adresse valide, une fois par adresse et par période.
-  const accuse = emailValide && champs.Prestations_et_Tarif && (await permettre(env, `ack:${await empreinte(champs.email.toLowerCase())}`, 1, ACCUSE_PERIODE_S))
-    ? accuseDeReception(env, champs, origineSite)
+  // Accusé seulement pour une demande de devis ou de rendez-vous avec adresse valide : une fois par boîte et par
+  // période, dans la limite du plafond horaire. KV indisponible : pas d'accusé (sans compteur, pas de garde-fou).
+  const accuse = emailValide && champs.Prestations_et_Tarif
+    && (await permettre(env, `ack:${await empreinte(boite(champs.email))}`, 1, ACCUSE_PERIODE_S, false))
+    && (await permettre(env, "ack:total", ACCUSES_PAR_HEURE, 3600, false))
+    ? accuseDeReception(env, champs.email, origineSite)
     : null;
 
   const envoi = await envoyerBrevo(env, message);

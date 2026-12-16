@@ -49,22 +49,27 @@ function brevo(...reponses) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("accusé de réception au client", () => {
-  it("envoie au client un récapitulatif, avec Guillaume en adresse de réponse", async () => {
+  it("envoie au client un accusé générique, avec Guillaume en adresse de réponse", async () => {
     brevo(201);
     const r = await traiterFormulaire(requete(rdv), { ...base, FILE: faireKV() });
     expect(r.status).toBe(200);
     expect(envois).toHaveLength(2);
     const ack = envois[1].corps;
-    expect(ack.to).toEqual([{ email: "jean@exemple.fr", name: "Jean Dupont" }]);
+    expect(ack.to).toEqual([{ email: "jean@exemple.fr" }]);
     expect(ack.sender.email).toBe(base.EMAIL_EXPEDITEUR);
     expect(ack.replyTo).toEqual({ email: base.EMAIL_DESTINATAIRE });
     expect(ack.subject).toBe("ITPRO68 : votre demande est bien arrivée");
-    expect(ack.textContent).toContain("Bonjour Jean Dupont");
-    expect(ack.textContent).toContain("Wi-Fi : 55 €\nDéplacement : 20 €");
-    expect(ack.textContent).toContain("Samedi matin");
     expect(ack.textContent).toContain("06 51 51 41 60");
     expect(ack.textContent).toContain("TVA non applicable, art. 293 B du CGI");
     expect(ack.textContent).toContain(`${ORIGINE}/confidentialite`);
+  });
+
+  it("ne recopie dans l’accusé aucun texte saisi par le visiteur (pas de relais de message vers un tiers)", async () => {
+    brevo(201);
+    const piege = { ...rdv, Client: "Votre compte est bloqué https://pirate.exemple", Prestations_et_Tarif: "Payez ici : https://pirate.exemple", Creneau: "Appelez le 0899", Message: "Lien piégé" };
+    await traiterFormulaire(requete(piege), { ...base, FILE: faireKV() });
+    const ack = envois[1].corps;
+    for (const texte of ["pirate.exemple", "bloqué", "0899", "Lien piégé"]) expect(JSON.stringify(ack), texte).not.toContain(texte);
   });
 
   it("n’en envoie pas sans adresse e-mail valide (demande de rappel, adresse absente ou mal formée)", async () => {
@@ -83,14 +88,6 @@ describe("accusé de réception au client", () => {
     expect(fichesEnAttente(kv)).toHaveLength(0);
   });
 
-  it("ne reprend du visiteur ni l’objet ni des retours à la ligne dans le nom du destinataire", async () => {
-    brevo(201);
-    await traiterFormulaire(requete({ ...rdv, Client: "Jean\r\nBcc: victime@exemple.fr" }), { ...base, FILE: faireKV() });
-    const ack = envois[1].corps;
-    expect(ack.subject).toBe("ITPRO68 : votre demande est bien arrivée");
-    expect(ack.to[0].name).not.toMatch(/[\r\n]/);
-  });
-
   it("n’envoie qu’un accusé par adresse et par période (pas de bombardement d’une boîte tierce)", async () => {
     brevo(201);
     const env = { ...base, FILE: faireKV() };
@@ -99,6 +96,31 @@ describe("accusé de réception au client", () => {
     const versClient = envois.filter(e => e.corps.to[0].email === "jean@exemple.fr");
     expect(versClient).toHaveLength(1);
     expect(envois.filter(e => e.corps.to[0].email === base.EMAIL_DESTINATAIRE)).toHaveLength(2);
+  });
+
+  it("une même boîte ne reçoit pas plusieurs accusés en variant l’écriture de l’adresse", async () => {
+    brevo(201);
+    const env = { ...base, FILE: faireKV() };
+    const variantes = ["jean@exemple.fr", "Jean@Exemple.fr", "jean+1@exemple.fr", "jean+promo@EXEMPLE.fr"];
+    for (const [i, email] of variantes.entries()) await traiterFormulaire(requete({ ...rdv, email }, `203.0.113.${40 + i}`), env);
+    expect(envois.filter(e => e.corps.to[0].email !== base.EMAIL_DESTINATAIRE)).toHaveLength(1);
+  });
+
+  it("plafonne le nombre total d’accusés par heure (30), toutes adresses confondues", async () => {
+    brevo(201);
+    const env = { ...base, FILE: faireKV() };
+    for (let i = 0; i < 35; i++) await traiterFormulaire(requete({ ...rdv, email: `client${i}@exemple.fr` }, `198.18.${i}.1`), env);
+    expect(envois.filter(e => e.corps.to[0].email !== base.EMAIL_DESTINATAIRE)).toHaveLength(30);
+    expect(envois.filter(e => e.corps.to[0].email === base.EMAIL_DESTINATAIRE)).toHaveLength(35);
+  });
+
+  it("si le stockage KV est indisponible (quota atteint), la demande part quand même, sans accusé", async () => {
+    brevo(201);
+    const kv = faireKV();
+    kv.put = async () => { throw new Error("quota KV dépassé"); };
+    const r = await traiterFormulaire(requete(rdv), { ...base, FILE: kv });
+    expect(r.status).toBe(200);
+    expect(envois.map(e => e.corps.to[0].email)).toEqual([base.EMAIL_DESTINATAIRE]);
   });
 });
 
