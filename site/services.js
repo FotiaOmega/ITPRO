@@ -145,6 +145,18 @@ window.ITPRO68_DATA = {
       ]
     },
     {
+      "id": "demenagement",
+      "name": "Pack Déménagement Numérique",
+      "price": 89,
+      "remote": false,
+      "quote": false,
+      "cat": "familles",
+      "essential": false,
+      "conflictsWith": [
+        "diagnostic"
+      ]
+    },
+    {
       "id": "ssd",
       "name": "Option : Remplacement par disque rapide SSD (hors pièce)",
       "price": 90,
@@ -175,7 +187,8 @@ window.ITPRO68_DATA = {
         "grand_nettoyage",
         "famille",
         "ssd",
-        "serenite_annuel"
+        "serenite_annuel",
+        "demenagement"
       ]
     }
   ],

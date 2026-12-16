@@ -2,6 +2,10 @@
 
 ## 2026-12-16
 
+### Ajouté
+- Pack Déménagement Numérique (D-027) : 89 €, dans le simulateur.
+- Modèles de démarchage (mairies/clubs seniors et commerces) en interne (docs/).
+
 ### Modifié
 - Direction artistique sobre sur tout le site (D-023) : suppression des surtitres, pastilles, halos, puces ornementales, flèches de boutons, bordures colorées, cartes de contenu et mots « simple » / « vrai ». Fiches pratiques : liste en simple tableau de liens, recto et verso sans boîtes.
 

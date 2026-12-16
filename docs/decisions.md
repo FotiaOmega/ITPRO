@@ -139,3 +139,9 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Vérifié (Playwright, 1440x900 et 390x844) : aucun débordement horizontal, aucune animation, aucune bordure à gauche, aucun halo ; 234 tests e2e dont axe WCAG 2.2 AA clair et sombre.
 - Reste à faire si Guillaume fournit la maquette : comparer à la maquette Figma (grille, espacements), et décider si les cartes d'offres (packs) doivent perdre leur boîte.
 - Statut : Validé (Guillaume, 2026-12-16).
+
+### D-027 — Croissance : pack déménagement numérique et démarchage
+- Demande : Guillaume, 2026-12-16 (idées 1, 2, 3 des pistes de croissance).
+- Pack « Déménagement Numérique » (particuliers) : 89 € (ajustable), ajouté au catalogue et au simulateur. Prestation ponctuelle : rebrancher box, Wi-Fi, imprimante, télé et appareils après un déménagement. Saisonnier (printemps/été), à proposer aux agences immobilières.
+- Démarchage (hors site, document interne `docs/demarchage.md`) : modèles de courriel pour les mairies / CCAS / clubs seniors (ateliers collectifs financés, tarif au forfait par groupe) et pour les commerces qui vendent du matériel sans l'installer (partenariat, flux de clients). Pas de code ; outil commercial pour Guillaume.
+- Statut : Pack validé et affiché (Guillaume, 2026-12-16) ; prix 89 € à confirmer.
