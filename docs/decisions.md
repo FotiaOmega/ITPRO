@@ -139,3 +139,10 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Vérifié (Playwright, 1440x900 et 390x844) : aucun débordement horizontal, aucune animation, aucune bordure à gauche, aucun halo ; 234 tests e2e dont axe WCAG 2.2 AA clair et sombre.
 - Reste à faire si Guillaume fournit la maquette : comparer à la maquette Figma (grille, espacements), et décider si les cartes d'offres (packs) doivent perdre leur boîte.
 - Statut : Validé (Guillaume, 2026-12-16).
+
+### D-026 — Cours particuliers et infogérance entreprise (affichage)
+- Demande : Guillaume, 2026-12-16. Prix validés.
+- Cours particuliers (particuliers) : « Cours particulier à domicile (1 h) » à 40 € et « Carnet de 5 cours » à 170 € (payé d'avance, 34 €/séance), ajoutés au catalogue et au simulateur (groupe « Apprendre à utiliser mes appareils »). Prestation ponctuelle classique : entre dans le calcul du devis, déplacement inclus. Marge élevée (pas de matériel), moteur de fidélité et de bouche-à-oreille.
+- Infogérance entreprise (pro) : abonnement mensuel, deux niveaux — Essentiel 59 €/mois (surveillance sauvegardes et mises à jour, antivirus, support prioritaire à distance) et Sérénité 119 €/mois (tout l'Essentiel, une visite trimestrielle sur site, tarif membre). `config.infogerance` + section dédiée sur la page Entreprises. Comme le Club (D-025), c'est du récurrent : affiché en section, pas en ligne du simulateur ; mise en place après un premier bilan de parc, activation manuelle.
+- Reste à faire : prélèvement mensuel automatique via Stripe subscriptions (commun au Club et à l'infogérance, voir D-025), conditions (sans engagement, rétractation). À décider avant développement.
+- Statut : Affichage validé (Guillaume, 2026-12-16) ; facturation automatique à décider.

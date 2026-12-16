@@ -2,6 +2,10 @@
 
 ## 2026-12-16
 
+### Ajouté
+- Cours particuliers (D-026) : cours à domicile 40 € et carnet de 5 cours 170 €, dans le simulateur.
+- Infogérance entreprise (D-026) : abonnement mensuel 59 € / 119 €, en section sur la page Entreprises.
+
 ### Modifié
 - Direction artistique sobre sur tout le site (D-023) : suppression des surtitres, pastilles, halos, puces ornementales, flèches de boutons, bordures colorées, cartes de contenu et mots « simple » / « vrai ». Fiches pratiques : liste en simple tableau de liens, recto et verso sans boîtes.
 

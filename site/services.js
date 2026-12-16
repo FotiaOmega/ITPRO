@@ -15,7 +15,11 @@ window.ITPRO68_DATA = {
     "googleFallbackUrl": "https://www.google.com/search?q=ITPRO68+Bartenheim",
     "whatsappUrl": "https://wa.me/33651514160",
     "bookingCalendarUrl": "https://calendar.app.google/gSfFqUoC1kNNZ9mm9",
-    "referralBonusEur": 10
+    "referralBonusEur": 10,
+    "infogerance": {
+      "essentielMensuel": 59,
+      "serenitMensuel": 119
+    }
   },
   "particuliers": [
     {
@@ -145,6 +149,30 @@ window.ITPRO68_DATA = {
       ]
     },
     {
+      "id": "cours",
+      "name": "Cours particulier à domicile (1 h)",
+      "price": 40,
+      "remote": false,
+      "quote": false,
+      "cat": "familles",
+      "essential": false,
+      "conflictsWith": [
+        "diagnostic"
+      ]
+    },
+    {
+      "id": "cours_carnet",
+      "name": "Carnet de 5 cours particuliers",
+      "price": 170,
+      "remote": false,
+      "quote": false,
+      "cat": "familles",
+      "essential": false,
+      "conflictsWith": [
+        "diagnostic"
+      ]
+    },
+    {
       "id": "ssd",
       "name": "Option : Remplacement par disque rapide SSD (hors pièce)",
       "price": 90,
@@ -175,7 +203,9 @@ window.ITPRO68_DATA = {
         "grand_nettoyage",
         "famille",
         "ssd",
-        "serenite_annuel"
+        "serenite_annuel",
+        "cours",
+        "cours_carnet"
       ]
     }
   ],
