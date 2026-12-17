@@ -188,6 +188,33 @@ describe("file d’attente en cas d’échec d’envoi", () => {
     expect(envois).toHaveLength(20);
   });
 
+  it("une entrée illisible dans la file ne bloque pas les demandes suivantes, et elle est retirée", async () => {
+    brevo(500);
+    const kv = faireKV();
+    const env = { ...base, FILE: kv };
+    await kv.put("file:0000000000000:abime", "{pas du json");
+    await traiterFormulaire(requete(rdv), env);
+    brevo(201);
+    await expect(relancerFile(env)).resolves.toBeUndefined();
+    expect(envois.map(e => e.corps.to[0].email)).toEqual([base.EMAIL_DESTINATAIRE, "jean@exemple.fr"]);
+    expect(fichesEnAttente(kv)).toHaveLength(0);
+  });
+
+  it("une panne passagère du stockage sur une demande n'empêche pas la reprise des autres", async () => {
+    brevo(500);
+    const kv = faireKV();
+    const env = { ...base, FILE: kv };
+    await traiterFormulaire(requete(rdv), env);
+    await traiterFormulaire(requete({ ...rdv, Client: "Marie Martin" }, "203.0.113.20"), env);
+    const [premiere] = fichesEnAttente(kv);
+    const lire = kv.get.bind(kv);
+    kv.get = async cle => { if (cle === premiere) throw new Error("KV indisponible"); return lire(cle); };
+    brevo(201);
+    await expect(relancerFile(env)).resolves.toBeUndefined();
+    expect(envois.filter(e => e.corps.to[0].email === base.EMAIL_DESTINATAIRE)).toHaveLength(1);
+    expect(fichesEnAttente(kv)).toEqual([premiere]);
+  });
+
   it("la reprise ne fait rien sans secrets ou sans file", async () => {
     brevo(201);
     await relancerFile({ ...base });
