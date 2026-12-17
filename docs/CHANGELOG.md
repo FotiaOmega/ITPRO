@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 2026-12-17
+
+### Ajouté
+- Réseaux sociaux (interne) : `docs/reseaux-sociaux.md` (Facebook, Instagram, LinkedIn, fiche Google : textes, rythme, dix premières publications, dix scripts de vidéos tirés des fiches) et images aux bonnes dimensions dans `docs/reseaux/`.
+- Boîte contact@itpro68.com (interne) : `docs/boite-mail.md`, envoi depuis Gmail par le relais Brevo, signature, libellés et filtres.
+
 ## 2026-12-16
 
 ### Modifié
