@@ -9,7 +9,7 @@
 - Journaux du Worker (D-032) : Workers Logs activé pour les seuls messages JSON du code (erreurs Brevo, anti-robot, demande bloquée), gardés 7 jours ; journaux automatiques des appels et traces coupés (adresse IP).
 - CI : le paquet de publication Cloudflare (`npm run build:cloudflare`) est vérifié sur chaque pull request, avant la fusion qui déclenche la mise en ligne.
 - CLAUDE.md et commentaires : paiement Stripe uniquement (Mollie retiré, D-020), plus de référence à une publication Netlify ; attributs `data-netlify` / `netlify-honeypot` retirés des formulaires.
-- Réseaux sociaux (interne) : ordre de création et tableau de suivi des comptes, section TikTok (compte Entreprise, nom, bio de 80 caractères, lien, musique), autres présences gratuites (Bing Places, PagesJaunes, YouTube Shorts, WhatsApp Business, Apple Business Connect), marche à suivre pour relier les comptes au site (`sameAs`, pied de page).
+- Réseaux sociaux (interne) : ordre de création et tableau de suivi des comptes, section TikTok (compte Entreprise, nom, bio de 80 caractères, lien, musique), autres présences gratuites (Bing Places, PagesJaunes, YouTube Shorts avec bannière `couverture-youtube.png`, WhatsApp Business, Apple Business Connect), marche à suivre pour relier les comptes au site (`sameAs`, pied de page).
 - Page « Aide démarches » et liens vers elle sur tout le site : présentée comme une aide à l'accès aux sites officiels (Ameli, impôts, retraite, ANTS : compte, connexion, FranceConnect, documents), en précisant que les déclarations et démarches ne sont pas faites à la place du client.
 
 ### Ajouté

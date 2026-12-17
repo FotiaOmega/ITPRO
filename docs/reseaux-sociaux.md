@@ -36,6 +36,7 @@ Remplir la colonne « Adresse obtenue » au fur et à mesure (par exemple `https
 | `couverture-facebook.png` | 1640 × 624 | Photo de couverture Facebook (texte centré, lisible sur ordinateur et sur téléphone) |
 | `couverture-linkedin.png` | 2256 × 382 | Bannière de la page LinkedIn (texte à droite : le logo recouvre le coin gauche) |
 | `couverture-google.png` | 2048 × 1152 | Photo de couverture de la fiche Google |
+| `couverture-youtube.png` | 2560 × 1440 | Bannière de la chaîne YouTube (texte dans la bande centrale visible sur téléphone) |
 | `publication-arnaque.png`, `publication-photos.png`, `publication-lenteur.png` | 1080 × 1350 | Trois premières publications (format portrait, Facebook et Instagram) |
 | `video-couverture-arnaque.png` | 1080 × 1920 | Image de couverture de la première vidéo |
 
@@ -170,7 +171,7 @@ Les mêmes vidéos verticales que sur Instagram et TikTok, publiées en **Shorts
 
 > Astuces informatiques à suivre chez vous, pas à pas, par Guillaume Kienlen, dépanneur informatique à Bartenheim (68). Fiches gratuites à imprimer et tarifs sur itpro68.com.
 
-3. Ajouter le lien `https://itpro68.com` dans la section des liens de la chaîne. Photo : `profil.png` ; bannière : `couverture-linkedin.png` à défaut d'une bannière dédiée (texte à vérifier dans l'aperçu YouTube).
+3. Ajouter le lien `https://itpro68.com` dans la section des liens de la chaîne. Photo : `profil.png` ; bannière : `couverture-youtube.png` (2560 × 1440 ; tout le texte tient dans la bande centrale que YouTube affiche sur téléphone, à contrôler dans l'aperçu au moment de l'envoi).
 4. Pour chaque vidéo : titre = l'accroche du script, description = les étapes de la fiche et le lien vers la fiche concernée.
 
 ### WhatsApp Business
