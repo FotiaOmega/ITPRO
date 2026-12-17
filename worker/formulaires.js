@@ -5,7 +5,10 @@
 //    15 minutes par le déclencheur planifié : aucune demande n'est perdue.
 //  - Limites : 10 demandes par heure et par adresse IP ; un seul accusé par boîte e-mail et par 6 heures, 30 accusés
 //    par heure au total. L'accusé ne recopie aucun texte du visiteur : il ne peut pas servir à relayer un message.
-// Variables (secrets Cloudflare, jamais dans le dépôt) : BREVO_API_KEY, EMAIL_DESTINATAIRE, EMAIL_EXPEDITEUR.
+//  - Anti-robot (D-030) : quand le secret TURNSTILE_SECRET existe, chaque demande doit porter un jeton Cloudflare
+//    Turnstile valide, émis pour ce formulaire (action) et ce site (nom d'hôte). Sinon : 403, le site invite à appeler.
+// Variables (secrets Cloudflare, jamais dans le dépôt) : BREVO_API_KEY, EMAIL_DESTINATAIRE, EMAIL_EXPEDITEUR,
+// TURNSTILE_SECRET (facultatif).
 // Aucune donnée personnelle n'est journalisée.
 import catalogue from "../partage/catalogue.json" with { type: "json" };
 
@@ -13,6 +16,9 @@ const TAILLE_MAX = 20_000;
 const LONGUEUR_CHAMP_MAX = 5_000;
 const RAPPEL = ["Prenom", "Telephone"];
 const DEMANDE = ["Client", "email", "Prestations_et_Tarif", "Creneau", "Parrainage", "Message", "Repondre_WhatsApp"];
+
+const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const JETON_MAX = 2048;
 
 const CONSERVATION_FILE_S = 7 * 86400;
 const REPRISE_MAX = 20;
@@ -83,6 +89,33 @@ async function envoyerBrevo(env, message) {
   }
 }
 
+/**
+ * Contrôle du jeton Turnstile auprès de Cloudflare. Le jeton ne sert qu'une fois et expire après 5 minutes.
+ * En cas de panne de siteverify, la demande est refusée (recommandation Cloudflare) : le site propose d'appeler.
+ */
+async function verifierAntiRobot(env, jeton, action, hote, ip) {
+  if (!jeton || jeton.length > JETON_MAX) return false;
+  const corps = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: jeton });
+  if (ip) corps.set("remoteip", ip);
+  try {
+    const r = await fetch(SITEVERIFY, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: corps,
+      signal: AbortSignal.timeout(10_000)
+    });
+    if (!r.ok) throw new Error(`siteverify ${r.status}`);
+    const resultat = await r.json();
+    if (resultat.success === true && resultat.action === action && resultat.hostname === hote) return true;
+    // Codes d'erreur Cloudflare seulement : ni jeton, ni IP, ni contenu de la demande.
+    console.error(JSON.stringify({ message: "jeton anti-robot refusé", codes: resultat["error-codes"] || [], formulaire: action }));
+    return false;
+  } catch {
+    console.error(JSON.stringify({ message: "siteverify injoignable", formulaire: action }));
+    return false;
+  }
+}
+
 /** Texte fixe : aucun champ saisi par le visiteur n'y figure (ni nom, ni récapitulatif, ni message). */
 function accuseDeReception(env, email, origine) {
   const c = catalogue.config;
@@ -129,9 +162,13 @@ export async function traiterFormulaire(request, env) {
   if (formulaire.obligatoires.some(nom => !champs[nom])) return reponse(400, request, "Champ obligatoire manquant.");
   if (!env.BREVO_API_KEY || !env.EMAIL_DESTINATAIRE || !env.EMAIL_EXPEDITEUR) return reponse(503, request, "Envoi indisponible.");
 
-  const ip = request.headers.get("CF-Connecting-IP") || "inconnue";
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (env.TURNSTILE_SECRET
+    && !(await verifierAntiRobot(env, donnees.get("cf-turnstile-response"), donnees.get("form-name"), new URL(request.url).hostname, ip))) {
+    return reponse(403, request, "Vérification anti-robot échouée.");
+  }
   // KV indisponible : la demande passe (mieux vaut un formulaire ouvert qu'un formulaire bloqué).
-  if (!(await permettre(env, `ip:${await empreinte(ip)}`, DEMANDES_PAR_HEURE, 3600, true))) return reponse(429, request, "Trop de demandes, réessayez plus tard.");
+  if (!(await permettre(env, `ip:${await empreinte(ip || "inconnue")}`, DEMANDES_PAR_HEURE, 3600, true))) return reponse(429, request, "Trop de demandes, réessayez plus tard.");
 
   const message = {
     sender: { name: "Site ITPRO68", email: env.EMAIL_EXPEDITEUR },

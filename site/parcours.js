@@ -35,6 +35,9 @@
     result.textContent = "Envoi en cours…";
     try {
       if (!navigator.onLine || location.protocol === "file:") throw new Error();
+      const antiRobot = window.ITPRO68_ANTIROBOT;
+      const jeton = antiRobot ? await antiRobot.jeton(callback) : "";
+      if (jeton) body.set("cf-turnstile-response", jeton);
       const response = await fetch("/envoyer", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -51,6 +54,7 @@
         document.querySelector('[data-config="phoneDisplay"]').textContent + ".";
     } finally {
       clearTimeout(timer);
+      if (window.ITPRO68_ANTIROBOT) window.ITPRO68_ANTIROBOT.reinitialiser(callback);
       button.disabled = firstName.readOnly = phone.readOnly = false;
       result.focus();
     }
