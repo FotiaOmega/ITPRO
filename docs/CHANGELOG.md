@@ -2,6 +2,9 @@
 
 ## 2026-12-17
 
+### Modifié
+- Page « Aide démarches » et liens vers elle sur tout le site : présentée comme une aide à l'accès aux sites officiels (Ameli, impôts, retraite, ANTS : compte, connexion, FranceConnect, documents), en précisant que les déclarations et démarches ne sont pas faites à la place du client.
+
 ### Ajouté
 - Réseaux sociaux (interne) : `docs/reseaux-sociaux.md` (Facebook, Instagram, LinkedIn, fiche Google : textes, rythme, dix premières publications, dix scripts de vidéos tirés des fiches) et images aux bonnes dimensions dans `docs/reseaux/`.
 - Boîte contact@itpro68.com (interne) : `docs/boite-mail.md`, envoi depuis Gmail par le relais Brevo, signature, libellés et filtres.
