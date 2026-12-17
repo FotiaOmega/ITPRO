@@ -3,6 +3,8 @@
 ## 2026-12-17
 
 ### Ajouté
+- Réseaux sociaux (interne) : `docs/reseaux-sociaux.md` (Facebook, Instagram, LinkedIn, fiche Google : textes, rythme, dix premières publications, dix scripts de vidéos tirés des fiches) et images aux bonnes dimensions dans `docs/reseaux/`.
+- Boîte contact@itpro68.com (interne) : `docs/boite-mail.md`, envoi depuis Gmail par le relais Brevo, signature, libellés et filtres.
 - Anti-robot Cloudflare Turnstile sur les formulaires de rappel, de rendez-vous et de devis Pro (D-030) : défi affiché seulement si nécessaire, jeton vérifié par le Worker.
 - Accusé de réception : la réponse du client va à contact@itpro68.com, la boîte personnelle de Guillaume n'est plus visible.
 - Alerte « demande bloquée » (D-031) : e-mail à Guillaume, envoyé par Cloudflare sans passer par Brevo, quand une demande attend depuis plus d'une heure.
