@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Vérifie le dossier publié avant chaque mise en ligne (commande de build Netlify et `npm run build`).
-// Sans dépendance : Netlify l'exécute tel quel. Échoue (code 1) au premier problème bloquant.
+// Vérifie le dossier publié avant chaque mise en ligne (`npm run build` et `npm run build:cloudflare`).
+// Sans dépendance : exécutable tel quel par Workers Builds. Échoue (code 1) au premier problème bloquant.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, extname, join, posix, relative, resolve } from "node:path";

@@ -15,6 +15,14 @@
     // Seule l'adresse des formulaires passe par le Worker ; tout le reste est servi en statique.
     "run_worker_first": ["/envoyer"]
   },
+  // Journaux Workers Logs (D-032) : seuls les messages écrits par le code sont gardés (JSON, sans donnée personnelle,
+  // 7 jours chez Cloudflare) pour retrouver une panne Brevo ou une demande bloquée. Les journaux automatiques de chaque
+  // appel (détails de la requête) et les traces restent coupés : ils pourraient contenir l'adresse IP du visiteur.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false, "head_sampling_rate": 1 },
+    "traces": { "enabled": false }
+  },
   "kv_namespaces": [{ "binding": "FILE", "id": "86ad0631e87645df85997acf2ed0cc32" }],
   "triggers": { "crons": ["*/15 * * * *"] },
   // ALERTE : e-mail à Guillaume quand une demande reste en file plus d'une heure (D-031). Envoi par Cloudflare, sans

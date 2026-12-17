@@ -249,7 +249,7 @@
       <div class="card" id="rappel" tabindex="-1">
         <h2>Demander un rappel</h2>
         <p class="wizard-note">Laissez votre prénom et votre numéro. Je vous rappelle pour comprendre votre besoin et discuter du tarif.</p>
-        <form name="rappel-itpro68" id="callback-form" method="POST" action="/envoyer" data-netlify="true" netlify-honeypot="bot-field">
+        <form name="rappel-itpro68" id="callback-form" method="POST" action="/envoyer">
           <input type="hidden" name="form-name" value="rappel-itpro68"/>
           <p hidden><label>Ne pas remplir <input type="text" name="bot-field" tabindex="-1" autocomplete="off"/></label></p>
           <div class="grid-2">
@@ -603,7 +603,7 @@
     </div>
   </section>
 
-  <!-- SIMULATEUR DE TARIFS EN 3 ETAPES + NETLIFY FORMS -->
+  <!-- SIMULATEUR DE TARIFS EN 3 ETAPES + FORMULAIRE (envoyé au Worker sur /envoyer) -->
   <section class="section-alt" id="simulateur" tabindex="-1">
     <div class="container">
       <div class="section-header">
@@ -626,7 +626,7 @@
 
       <div class="sim-grid">
         <div class="card">
-          <form data-netlify="true" id="booking-form" method="POST" name="demande-rdv-itpro68" netlify-honeypot="bot-field" novalidate>
+          <form id="booking-form" method="POST" name="demande-rdv-itpro68" novalidate>
             <input name="form-name" type="hidden" value="demande-rdv-itpro68"/>
             <input data-remove-prefix="" id="hidden-subject" name="subject" type="hidden" value="[ITPRO68] Nouvelle demande de rendez-vous"/>
             <p class="hidden-honeypot">

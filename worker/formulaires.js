@@ -231,27 +231,48 @@ async function alerterDemandeBloquee(env, demande) {
   }
 }
 
-/** Déclencheur planifié : renvoie les demandes restées en file (20 au plus par passage). */
+/**
+ * Déclencheur planifié : renvoie les demandes restées en file (20 au plus par passage). Chaque demande est traitée à
+ * part : une entrée illisible est retirée, une panne passagère de KV laisse la demande pour le passage suivant, et
+ * aucune des deux n'empêche la reprise des autres.
+ */
 export async function relancerFile(env) {
   if (!env.FILE || !env.BREVO_API_KEY || !env.EMAIL_DESTINATAIRE || !env.EMAIL_EXPEDITEUR) return;
   const { keys } = await env.FILE.list({ prefix: "file:", limit: REPRISE_MAX });
   for (const { name } of keys) {
-    const brut = await env.FILE.get(name);
-    if (!brut) continue;
-    const demande = JSON.parse(brut);
-    const envoi = await envoyerBrevo(env, demande.message);
-    if (envoi && envoi.ok) {
-      await env.FILE.delete(name);
-      await envoyerAccuse(env, demande.accuse);
-      continue;
+    try {
+      await relancerDemande(env, name);
+    } catch {
+      console.error(JSON.stringify({ message: "reprise d'une demande en file impossible, nouvel essai au prochain passage" }));
     }
-    demande.tentatives += 1;
-    if (!demande.alerte && Date.now() - demande.cree >= ALERTE_APRES_MS && (await alerterDemandeBloquee(env, demande))) {
-      demande.alerte = true;
-    }
-    // La conservation maximale court depuis la création, pas depuis la dernière tentative.
-    const restant = Math.max(60, CONSERVATION_FILE_S - Math.floor((Date.now() - demande.cree) / 1000));
-    await env.FILE.put(name, JSON.stringify(demande), { expirationTtl: restant });
-    if (demande.tentatives === 8) console.error(JSON.stringify({ message: "demande en attente depuis environ 2 h : vérifier Brevo (clé, expéditeur validé)" }));
   }
+}
+
+async function relancerDemande(env, name) {
+  const brut = await env.FILE.get(name);
+  if (!brut) return;
+  let demande;
+  try {
+    demande = JSON.parse(brut);
+    if (!demande || !demande.message) throw new Error("entrée incomplète");
+  } catch {
+    // Illisible, donc jamais transmissible : la garder ne ferait qu'occuper une place à chaque passage.
+    console.error(JSON.stringify({ message: "entrée illisible retirée de la file" }));
+    await env.FILE.delete(name);
+    return;
+  }
+  const envoi = await envoyerBrevo(env, demande.message);
+  if (envoi && envoi.ok) {
+    await env.FILE.delete(name);
+    await envoyerAccuse(env, demande.accuse);
+    return;
+  }
+  demande.tentatives = (demande.tentatives || 0) + 1;
+  if (!demande.alerte && Date.now() - demande.cree >= ALERTE_APRES_MS && (await alerterDemandeBloquee(env, demande))) {
+    demande.alerte = true;
+  }
+  // La conservation maximale court depuis la création, pas depuis la dernière tentative.
+  const restant = Math.max(60, CONSERVATION_FILE_S - Math.floor((Date.now() - demande.cree) / 1000));
+  await env.FILE.put(name, JSON.stringify(demande), { expirationTtl: restant });
+  if (demande.tentatives === 8) console.error(JSON.stringify({ message: "demande en attente depuis environ 2 h : vérifier Brevo (clé, expéditeur validé)" }));
 }

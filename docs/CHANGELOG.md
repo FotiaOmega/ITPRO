@@ -2,10 +2,18 @@
 
 ## 2026-12-17
 
+### Corrigé
+- Formulaires (Worker) : une entrée illisible dans la file d'attente, ou une panne passagère de KV sur une demande, ne bloque plus la reprise des autres demandes ; l'entrée illisible est retirée (D-032, 2 tests).
+
 ### Modifié
+- Journaux du Worker (D-032) : Workers Logs activé pour les seuls messages JSON du code (erreurs Brevo, anti-robot, demande bloquée), gardés 7 jours ; journaux automatiques des appels et traces coupés (adresse IP).
+- CI : le paquet de publication Cloudflare (`npm run build:cloudflare`) est vérifié sur chaque pull request, avant la fusion qui déclenche la mise en ligne.
+- CLAUDE.md et commentaires : paiement Stripe uniquement (Mollie retiré, D-020), plus de référence à une publication Netlify ; attributs `data-netlify` / `netlify-honeypot` retirés des formulaires.
+- Réseaux sociaux (interne) : ordre de création et tableau de suivi des comptes, section TikTok (compte Entreprise, nom, bio de 80 caractères, lien, musique), autres présences gratuites (Bing Places, PagesJaunes, YouTube Shorts avec bannière `couverture-youtube.png`, WhatsApp Business, Apple Business Connect), marche à suivre pour relier les comptes au site (`sameAs`, pied de page).
 - Page « Aide démarches » et liens vers elle sur tout le site : présentée comme une aide à l'accès aux sites officiels (Ameli, impôts, retraite, ANTS : compte, connexion, FranceConnect, documents), en précisant que les déclarations et démarches ne sont pas faites à la place du client.
 
 ### Ajouté
+- Dependabot (`.github/dependabot.yml`) : mises à jour mensuelles regroupées pour le site, l'application et les actions GitHub.
 - Réseaux sociaux (interne) : `docs/reseaux-sociaux.md` (Facebook, Instagram, LinkedIn, fiche Google : textes, rythme, dix premières publications, dix scripts de vidéos tirés des fiches) et images aux bonnes dimensions dans `docs/reseaux/`.
 - Boîte contact@itpro68.com (interne) : `docs/boite-mail.md`, envoi depuis Gmail par le relais Brevo, signature, libellés et filtres.
 - Anti-robot Cloudflare Turnstile sur les formulaires de rappel, de rendez-vous et de devis Pro (D-030) : défi affiché seulement si nécessaire, jeton vérifié par le Worker.

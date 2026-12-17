@@ -11,6 +11,23 @@ Document interne (non publié). Tout est prêt à copier. Les images sont dans `
 - **Ton** : vouvoiement, phrases courtes, aucun jargon. Pas de promesse chiffrée inventée (« 500 clients satisfaits ») ; pas d'émojis en série.
 - **Avis** : les avis se demandent sur Google (voir `docs/fiche-google.md`, section 9). Sur Facebook, ne jamais offrir de remise ou de cadeau contre un avis ou un partage.
 
+## 0 bis. Ordre de création et suivi
+
+Créer les comptes dans cet ordre (du plus utile au moins utile pour une clientèle locale), une fois les règles ci-dessus relues. La fiche Google existe déjà.
+
+| Ordre | Compte | Section | Adresse obtenue | Créé le | Double authentification |
+|---|---|---|---|---|---|
+| 1 | Page Facebook | 2 | | | |
+| 2 | Instagram (compte professionnel) | 3 | | | |
+| 3 | TikTok (compte Entreprise) | 3 bis | | | |
+| 4 | LinkedIn (profil puis page) | 4 | | | |
+| 5 | Bing Places (import de la fiche Google) | 5 bis | | | |
+| 6 | PagesJaunes | 5 bis | | | |
+| 7 | Chaîne YouTube | 5 bis | | | |
+| 8 | Apple Business Connect | 5 bis | | | |
+
+Remplir la colonne « Adresse obtenue » au fur et à mesure (par exemple `https://www.tiktok.com/@itpro68`) : c'est cette liste qui servira à relier les comptes au site (section 8).
+
 ## 1. Images fournies
 
 | Fichier | Taille | Usage |
@@ -19,6 +36,7 @@ Document interne (non publié). Tout est prêt à copier. Les images sont dans `
 | `couverture-facebook.png` | 1640 × 624 | Photo de couverture Facebook (texte centré, lisible sur ordinateur et sur téléphone) |
 | `couverture-linkedin.png` | 2256 × 382 | Bannière de la page LinkedIn (texte à droite : le logo recouvre le coin gauche) |
 | `couverture-google.png` | 2048 × 1152 | Photo de couverture de la fiche Google |
+| `couverture-youtube.png` | 2560 × 1440 | Bannière de la chaîne YouTube (texte dans la bande centrale visible sur téléphone) |
 | `publication-arnaque.png`, `publication-photos.png`, `publication-lenteur.png` | 1080 × 1350 | Trois premières publications (format portrait, Facebook et Instagram) |
 | `video-couverture-arnaque.png` | 1080 × 1920 | Image de couverture de la première vidéo |
 
@@ -69,6 +87,24 @@ Pour les vidéos courtes (Reels) et les astuces en images. Public plus jeune, et
 6. Relier le compte Instagram à la page Facebook (Espace Comptes Meta) : une publication peut alors partir sur les deux à la fois.
 7. Créer trois « à la une » (stories épinglées) au fil des publications : **Arnaques**, **Astuces**, **Tarifs**.
 
+## 3 bis. TikTok
+
+Pour les vidéos courtes, auprès d'un public plus jeune : les enfants et petits-enfants qui cherchent de l'aide pour leurs parents, et les personnes qui cherchent une astuce en vidéo. Les mêmes vidéos verticales que pour Instagram (section 7).
+
+1. Installer l'application TikTok sur le téléphone et créer le compte avec `contact@itpro68.com` (pas avec un compte Google ou Facebook personnel), nom d'utilisateur `itpro68` (24 caractères au plus : lettres, chiffres, points et tirets bas).
+2. Passer en **compte Entreprise** : Profil → menu (trois traits) → Paramètres et confidentialité → Compte → **Passer à un compte Entreprise** (les libellés peuvent changer selon la version de l'application). Catégorie : la plus proche de « Services informatiques » ou « Services professionnels ».
+3. Nom affiché (30 caractères au plus) : `ITPRO68 Dépannage informatique` (30 caractères, comme sur Instagram).
+4. Bio (80 caractères au plus) :
+
+> Dépannage informatique à domicile autour de Bartenheim (68). Prix sur le site.
+
+5. Site web : `https://itpro68.com`. Le champ « Site web » n'apparaît qu'avec un compte Entreprise (ou à partir de 1 000 abonnés pour un compte personnel) et se remplit depuis l'application du téléphone, pas depuis l'ordinateur. Si TikTok demande une preuve que l'entreprise existe, fournir l'avis de situation au répertoire Sirene (téléchargeable gratuitement sur le site de l'Insee avec le SIRET).
+6. Photo de profil : `profil.png`. Activer la double authentification (Paramètres → Sécurité).
+7. **Musique** : un compte Entreprise n'a accès qu'aux musiques libres d'usage commercial proposées par TikTok. Ne pas ajouter de chanson connue : les vidéos d'ITPRO68 se passent de musique (voix et sous-titres).
+8. **Commentaires** : y répondre comme sur Facebook, sans jamais demander ni afficher d'information personnelle d'un client ; proposer d'appeler pour un cas précis.
+
+Publier sur TikTok le **fichier vidéo d'origine**, et non une vidéo retéléchargée depuis Instagram ou TikTok (le logo de l'autre réseau s'incruste dans l'image). Légende : une phrase qui reprend l'accroche, puis « Fiche gratuite à imprimer sur itpro68.com » ; trois à cinq mots-clés au plus (`#informatique #astuce #arnaque #Alsace #Mulhouse`), sans série d'émojis.
+
 ## 4. LinkedIn
 
 Pour les artisans, commerçants et petites entreprises (offres Pro). LinkedIn exige un profil personnel pour créer une page d'entreprise : les deux se complètent.
@@ -112,9 +148,49 @@ Tout le paramétrage est dans `docs/fiche-google.md`. En plus :
 - **Vidéos** : la fiche accepte les vidéos (30 secondes au plus). Y ajouter les vidéos courtes de la section 7, celles qui durent moins de 30 secondes.
 - **Questions et réponses** : poser soi-même les trois questions les plus fréquentes et y répondre (« Vous déplacez-vous le samedi ? », « Intervenez-vous à distance ? », « Le prix est-il connu à l'avance ? »).
 
+## 5 bis. Autres présences gratuites
+
+Moins de travail que les réseaux : on les remplit une fois, puis on les met à jour seulement si les horaires, les prix affichés ou le téléphone changent. Mêmes informations partout que sur la fiche Google (nom, téléphone, site, horaires, zone desservie, sans adresse de domicile affichée si le service le permet).
+
+### Bing Places (Bing et Microsoft)
+
+Service gratuit de Microsoft. Choisir **Importer depuis Google Business Profile** : les informations de la fiche Google sont reprises et, si la fiche Google est vérifiée, la fiche Bing l'est aussi sans courrier ni appel. Vérifier ensuite que l'adresse de domicile n'est pas affichée.
+
+### PagesJaunes
+
+Encore très consulté pour trouver un professionnel près de chez soi, notamment par les seniors. Chercher d'abord « ITPRO68 » ou le SIRET sur PagesJaunes : une fiche existe parfois déjà, créée à partir du répertoire des entreprises. Sur la fiche, le lien « C'est votre entreprise ? » mène à la création d'un compte Solocal (gratuit), qui permet de compléter la fiche : activité, téléphone, site, horaires, description (reprendre le texte « À propos » de Facebook), photos.
+
+Solocal propose ensuite des options payantes (référencement prioritaire, site, publicité) : la fiche de base suffit, ne rien signer au téléphone.
+
+### Chaîne YouTube (Shorts)
+
+Les mêmes vidéos verticales que sur Instagram et TikTok, publiées en **Shorts**. YouTube sert aussi de moteur de recherche : une vidéo « faire une capture d'écran » peut être trouvée pendant des années.
+
+1. Créer la chaîne avec le compte Google qui gère la fiche Google, au nom de `ITPRO68`, identifiant `@itpro68`.
+2. Description de la chaîne :
+
+> Astuces informatiques à suivre chez vous, pas à pas, par Guillaume Kienlen, dépanneur informatique à Bartenheim (68). Fiches gratuites à imprimer et tarifs sur itpro68.com.
+
+3. Ajouter le lien `https://itpro68.com` dans la section des liens de la chaîne. Photo : `profil.png` ; bannière : `couverture-youtube.png` (2560 × 1440 ; tout le texte tient dans la bande centrale que YouTube affiche sur téléphone, à contrôler dans l'aperçu au moment de l'envoi).
+4. Pour chaque vidéo : titre = l'accroche du script, description = les étapes de la fiche et le lien vers la fiche concernée.
+
+### WhatsApp Business
+
+Le site propose déjà un bouton WhatsApp. L'application **WhatsApp Business** (gratuite) ajoute un profil professionnel (horaires, site, description) et un message d'absence automatique en dehors des créneaux, utile puisque les interventions ont lieu en fin de journée et le samedi.
+
+Avant d'installer : un numéro ne peut avoir qu'un seul compte WhatsApp. Si le 06 51 51 41 60 sert aussi à WhatsApp personnel, passer à WhatsApp Business transforme ce compte ; les discussions sont conservées, mais le compte devient professionnel. À décider avant de le faire.
+
+Message d'absence proposé :
+
+> Bonjour, merci pour votre message. Je suis en intervention ou en dehors de mes horaires (lundi à vendredi 17:30 – 20:30, samedi 08:30 – 19:00). Je vous réponds dès que possible. Pour une urgence, appelez le 06 51 51 41 60. Guillaume, ITPRO68.
+
+### Apple Plans (Apple Business Connect)
+
+Outil gratuit d'Apple pour gérer la fiche d'un établissement dans Plans, Siri et les autres applications Apple : utile pour les clients sur iPhone. Inscription avec un identifiant Apple sur le site Apple Business Connect, depuis un ordinateur ; Apple vérifie l'entreprise avant de laisser modifier la fiche. Apple vise surtout les lieux qui reçoivent du public : si l'inscription exige une adresse ouverte au public, ne pas indiquer le domicile et laisser cette étape de côté.
+
 ## 6. Rythme et dix premières publications
 
-Rythme tenable : **deux publications par semaine** sur Facebook et Instagram (une astuce, une vidéo), **une par semaine** sur Google, **une par semaine** sur LinkedIn. Mieux vaut régulier que beaucoup.
+Rythme tenable : **deux publications par semaine** sur Facebook et Instagram (une astuce, une vidéo), **une par semaine** sur Google, **une par semaine** sur LinkedIn. La vidéo de la semaine part aussi sur TikTok et en Short sur YouTube, sans travail de plus que l'envoi. Mieux vaut régulier que beaucoup.
 
 | Semaine | Réseaux | Image ou vidéo | Texte |
 |---|---|---|---|
@@ -138,7 +214,7 @@ Rythme tenable : **deux publications par semaine** sur Facebook et Instagram (un
 - **Sous-titres obligatoires** : la plupart des gens regardent sans le son. Instagram et Facebook proposent des sous-titres automatiques ; les relire et corriger avant de publier.
 - **Image** : l'écran de son propre ordinateur filmé de face, ou les mains sur le clavier, ou Guillaume face caméra. Lumière du jour, téléphone posé sur un support, son pris près de la bouche (les écouteurs du téléphone suffisent).
 - **Fin de chaque vidéo** (3 secondes, toujours la même) : « Toutes les étapes sont sur la fiche gratuite, sur itpro68.com. ITPRO68, Guillaume, à Bartenheim. »
-- Publier sur Instagram (Reels) et Facebook, puis sur la fiche Google si la vidéo dure moins de 30 secondes. Image de couverture sur le modèle de `video-couverture-arnaque.png`.
+- Publier sur Instagram (Reels), Facebook, TikTok et YouTube (Shorts), puis sur la fiche Google si la vidéo dure moins de 30 secondes. Envoyer à chaque réseau le fichier vidéo d'origine (pas une vidéo retéléchargée d'un autre réseau, qui porte son logo). Image de couverture sur le modèle de `video-couverture-arnaque.png`.
 
 ### Scripts
 
@@ -216,7 +292,13 @@ Chaque script reprend les étapes de la fiche indiquée, mot pour mot ou presque
 
 ## 8. Relier les réseaux au site
 
-Une fois les comptes créés, envoyer leurs adresses : elles seront ajoutées au pied de page du site et aux données structurées (`sameAs`), ce qui aide Google à relier la fiche, le site et les réseaux. Mettre aussi l'adresse du site dans chaque profil (déjà prévu ci-dessus).
+Une fois les comptes créés, envoyer leurs adresses (colonne « Adresse obtenue » de la section 0 bis) : elles seront ajoutées au pied de page du site et aux données structurées, ce qui aide Google à relier la fiche, le site et les réseaux. Mettre aussi l'adresse du site dans chaque profil (déjà prévu ci-dessus).
+
+Côté site, la modification se fait en une fois :
+
+- `site/index.html`, données structurées, bloc `LocalBusiness` (`"@id":"https://itpro68.com/#business"`) : ajouter `"sameAs":[…]` avec l'adresse complète de chaque compte (`https://…`), sans paramètre de suivi. Les autres pages renvoient à ce bloc par son `@id` : inutile de le recopier.
+- Pied de page des pages : liens texte vers les comptes (« Facebook », « Instagram »…), sans logo de réseau chargé depuis leurs serveurs (la CSP du site les bloquerait, et ce serait un traceur).
+- Ne relier que des comptes réellement tenus : un lien vers un compte vide ou abandonné fait plus de tort que pas de lien.
 
 ## 9. Ce qu'il ne faut pas faire
 

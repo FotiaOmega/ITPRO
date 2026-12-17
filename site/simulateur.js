@@ -1103,7 +1103,7 @@
       goToStep(1, true, true);
     });
 
-    /* Envoi limité aux champs déclarés dans Netlify Forms. */
+    /* Envoi limité aux champs acceptés par le Worker (worker/formulaires.js). */
     var feedbackBox = document.getElementById("form-feedback");
     var submitBtn = document.getElementById("submit-rdv-btn");
     function feedback(text, success, field) {

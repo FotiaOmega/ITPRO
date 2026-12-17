@@ -2,7 +2,7 @@
 // Génère les fichiers du site à partir de partage/ (source unique des tarifs, communes et calculs).
 //   node scripts/generer-partage.mjs            écrit site/services.js, site/communes.js, site/tarifs.js
 //   node scripts/generer-partage.mjs --verifier  échoue si ces fichiers ne sont pas à jour
-// Sans dépendance : exécuté par la commande de build Netlify.
+// Sans dépendance : exécuté par `npm run build` (vérification) et à la main (`npm run generer`).
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
