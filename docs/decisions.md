@@ -182,3 +182,17 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Zone itpro68.com : « Always Use HTTPS » activé ; injection automatique de Cloudflare Web Analytics désactivée (le script était bloqué par la CSP et provoquait une erreur sur chaque page) ; redirection 301 www → itpro68.com (D-028).
 - Reste : passer DMARC de `p=none` à `quarantine` après quelques semaines sans rejet. Fait : contact@itpro68.com affichée sur tout le site à la place de guillaume@kienlen.com.
 - Statut : Validé (Guillaume, 2026-12-16).
+
+### D-030 — Anti-robot Cloudflare Turnstile sur les formulaires
+- Pourquoi : le champ piège et la limite par adresse IP n'arrêtent pas un robot qui remplit les formulaires comme un navigateur ; un faux devis coûte un rappel inutile et use le quota Brevo.
+- Fait : widget Turnstile « ITPRO68 formulaires » (mode géré, domaines itpro68.com, www.itpro68.com, site.guigui68870.workers.dev). Clé de site publique dans `partage/catalogue.json` (`turnstileSiteKey`). `site/anti-robot.js` charge le script de Cloudflare au premier usage d'un formulaire (rien n'est chargé pour un simple visiteur), affiche le défi seulement si Cloudflare le demande, et réinitialise le jeton après chaque envoi.
+- Worker : quand le secret `TURNSTILE_SECRET` existe, chaque demande doit porter un jeton validé par siteverify (succès, action = nom du formulaire, nom d'hôte = celui du site). Jeton absent, refusé ou siteverify injoignable : 403, le site affiche « Envoi non confirmé… appelez Guillaume ». Le champ piège reste traité avant.
+- Mise en service en deux temps : fusion et publication d'abord (le site envoie le jeton, le Worker ne l'exige pas encore), puis ajout du secret `TURNSTILE_SECRET` dans Cloudflare, pour ne refuser aucune page restée ouverte.
+- CSP : `script-src` et `frame-src` autorisent `https://challenges.cloudflare.com`. Confidentialité : Turnstile mentionné chez Cloudflare (données techniques du navigateur et adresse IP, sans cookie publicitaire).
+- Risque accepté : un visiteur dont le navigateur bloque Turnstile ne peut plus envoyer le formulaire en ligne ; le message d'erreur l'invite à appeler.
+- Statut : À valider (Guillaume, demande « Commencer les trois », 2026-12-16).
+
+### D-031 — Alerte « demande bloquée »
+- Pourquoi : quand Brevo refuse les envois (clé révoquée, expéditeur non validé, quota), les demandes attendent en file sans que Guillaume le sache ; le message dans les journaux Cloudflare (D-024) n'est lu par personne.
+- Fait : au passage du déclencheur planifié, une demande encore en file après 1 h déclenche un e-mail à Guillaume avec son contenu, une seule fois. L'envoi passe par la liaison Cloudflare `ALERTE` (send_email), indépendante de Brevo, vers l'adresse vérifiée d'Email Routing (`EMAIL_DESTINATAIRE`) depuis `EMAIL_EXPEDITEUR` (contact@itpro68.com). Si l'alerte échoue, elle est retentée au passage suivant. La demande continue d'être renvoyée par Brevo comme avant.
+- Statut : À valider (Guillaume, 2026-12-16).

@@ -1174,6 +1174,9 @@
       submitBtn.disabled = true;
       submitBtn.textContent = "Envoi en cours…";
       try {
+        var antiRobot = window.ITPRO68_ANTIROBOT;
+        var jeton = antiRobot ? await antiRobot.jeton(bookingForm) : "";
+        if (jeton) params.set("cf-turnstile-response", jeton);
         var res = await fetch("/envoyer", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -1209,6 +1212,7 @@
         );
       } finally {
         clearTimeout(timer);
+        if (window.ITPRO68_ANTIROBOT) window.ITPRO68_ANTIROBOT.reinitialiser(bookingForm);
         submitBtn.disabled = false;
         submitBtn.textContent = label;
       }

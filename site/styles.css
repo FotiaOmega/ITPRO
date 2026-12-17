@@ -222,6 +222,7 @@ textarea { width: 100%; padding: 0.75rem 0.9rem; border-radius: var(--radius-sm)
 .alert-success { background: var(--emerald-soft); border: 1px solid var(--emerald); color: var(--text-main); display: block; }
 .alert-error { background: var(--rose-soft); border: 1px solid var(--rose); color: var(--text-main); display: block; }
 .hidden-honeypot { position: absolute; display: none; }
+.anti-robot:not(:empty) { margin-block: 0.75rem; }
 
 /* Outils Prévention */
 .pwd-box { background: var(--bg-input); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 0.9rem; font-family: var(--font-mono); font-size: 1.06rem; font-weight: 700; color: var(--cyan); word-break: break-all; letter-spacing: 0.03em; min-height: 3.2rem; display: flex; align-items: center; margin: 0; }
