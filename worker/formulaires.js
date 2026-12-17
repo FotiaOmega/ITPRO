@@ -2,7 +2,8 @@
 // et transmis à Guillaume par e-mail via l'API transactionnelle de Brevo.
 //  - Accusé de réception envoyé au client quand il a laissé une adresse e-mail valide.
 //  - Si Brevo échoue, la demande est gardée dans une file (KV « FILE », 7 jours au plus) et renvoyée toutes les
-//    15 minutes par le déclencheur planifié : aucune demande n'est perdue.
+//    15 minutes par le déclencheur planifié : aucune demande n'est perdue. Si elle attend depuis plus d'une heure,
+//    Guillaume reçoit une alerte avec son contenu par un autre canal que Brevo (liaison Cloudflare « ALERTE », D-031).
 //  - Limites : 10 demandes par heure et par adresse IP ; un seul accusé par boîte e-mail et par 6 heures, 30 accusés
 //    par heure au total. L'accusé ne recopie aucun texte du visiteur : il ne peut pas servir à relayer un message.
 //  - Anti-robot (D-030) : quand le secret TURNSTILE_SECRET existe, chaque demande doit porter un jeton Cloudflare
@@ -21,6 +22,7 @@ const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const JETON_MAX = 2048;
 
 const CONSERVATION_FILE_S = 7 * 86400;
+const ALERTE_APRES_MS = 3600_000;
 const REPRISE_MAX = 20;
 const DEMANDES_PAR_HEURE = 10;
 const ACCUSE_PERIODE_S = 6 * 3600;
@@ -202,6 +204,32 @@ export async function traiterFormulaire(request, env) {
   return reponse(202, request);
 }
 
+/**
+ * Alerte envoyée par Cloudflare (liaison send_email, vers l'adresse vérifiée de Guillaume) : elle ne dépend pas de
+ * Brevo, en panne ou mal configuré quand une demande reste en file. Renvoie vrai si l'alerte est partie.
+ */
+async function alerterDemandeBloquee(env, demande) {
+  if (!env.ALERTE) return false;
+  const depuis = new Date(demande.cree).toLocaleString("fr-FR", { timeZone: "Europe/Paris" });
+  try {
+    await env.ALERTE.send({
+      from: { email: env.EMAIL_EXPEDITEUR, name: "Site ITPRO68" },
+      to: env.EMAIL_DESTINATAIRE,
+      subject: `[ITPRO68] Demande bloquée : ${demande.message.subject}`,
+      text: [
+        `Cette demande, reçue le ${depuis}, n'a pas pu vous être transmise par Brevo (clé, expéditeur ou quota à vérifier).`,
+        "Elle reste en file et sera renvoyée automatiquement toutes les 15 minutes, pendant 7 jours au plus.",
+        "Contenu de la demande :",
+        demande.message.textContent
+      ].join("\n\n")
+    });
+    return true;
+  } catch {
+    console.error(JSON.stringify({ message: "alerte demande bloquée non envoyée" }));
+    return false;
+  }
+}
+
 /** Déclencheur planifié : renvoie les demandes restées en file (20 au plus par passage). */
 export async function relancerFile(env) {
   if (!env.FILE || !env.BREVO_API_KEY || !env.EMAIL_DESTINATAIRE || !env.EMAIL_EXPEDITEUR) return;
@@ -217,6 +245,9 @@ export async function relancerFile(env) {
       continue;
     }
     demande.tentatives += 1;
+    if (!demande.alerte && Date.now() - demande.cree >= ALERTE_APRES_MS && (await alerterDemandeBloquee(env, demande))) {
+      demande.alerte = true;
+    }
     // La conservation maximale court depuis la création, pas depuis la dernière tentative.
     const restant = Math.max(60, CONSERVATION_FILE_S - Math.floor((Date.now() - demande.cree) / 1000));
     await env.FILE.put(name, JSON.stringify(demande), { expirationTtl: restant });
