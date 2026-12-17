@@ -1,6 +1,8 @@
 # Mises à jour des dépendances proposées par GitHub (pull requests vérifiées par la CI « Qualité »).
-# Une fois par mois, regroupées par dossier pour limiter le nombre de pull requests ; les alertes de sécurité
-# (Dependabot security updates, à activer dans Settings > Code security) arrivent, elles, sans attendre.
+# Une fois par mois, au plus deux pull requests par dossier : une pour les petites mises à jour (minor, patch),
+# une pour les versions majeures. Les alertes de sécurité (Dependabot security updates, à activer dans
+# Settings > Code security) arrivent, elles, sans attendre.
+# Pour que les branches disparaissent après fusion : Settings > General > « Automatically delete head branches ».
 version: 2
 updates:
   - package-ecosystem: npm
@@ -8,22 +10,36 @@ updates:
     schedule:
       interval: monthly
       timezone: Europe/Paris
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
     groups:
       outillage-site:
         patterns: ["*"]
         update-types: [minor, patch]
+      outillage-site-majeures:
+        patterns: ["*"]
+        update-types: [major]
 
   - package-ecosystem: npm
     directory: /app
     schedule:
       interval: monthly
       timezone: Europe/Paris
-    open-pull-requests-limit: 3
+    open-pull-requests-limit: 2
+    ignore:
+      # Les types de Node suivent la version de Node utilisée (22, voir engines et .node-version).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 n'est pas encore accepté par @sveltejs/kit (npm ci échoue, conflit de dépendances, 17/12/2026) :
+      # à reprendre quand SvelteKit le prend en charge.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       application:
         patterns: ["*"]
         update-types: [minor, patch]
+      application-majeures:
+        patterns: ["*"]
+        update-types: [major]
 
   - package-ecosystem: github-actions
     directory: /

@@ -13,7 +13,7 @@
 - Page « Aide démarches » et liens vers elle sur tout le site : présentée comme une aide à l'accès aux sites officiels (Ameli, impôts, retraite, ANTS : compte, connexion, FranceConnect, documents), en précisant que les déclarations et démarches ne sont pas faites à la place du client.
 
 ### Ajouté
-- Dependabot (`.github/dependabot.yml`) : mises à jour mensuelles regroupées pour le site, l'application et les actions GitHub.
+- Dependabot (`.github/dependabot.yml`) : mises à jour mensuelles, au plus deux pull requests par dossier (petites mises à jour d'un côté, versions majeures de l'autre) ; `@types/node` reste sur la version de Node (22) et TypeScript 7 est écarté tant que SvelteKit ne l'accepte pas.
 - Réseaux sociaux (interne) : `docs/reseaux-sociaux.md` (Facebook, Instagram, LinkedIn, fiche Google : textes, rythme, dix premières publications, dix scripts de vidéos tirés des fiches) et images aux bonnes dimensions dans `docs/reseaux/`.
 - Boîte contact@itpro68.com (interne) : `docs/boite-mail.md`, envoi depuis Gmail par le relais Brevo, signature, libellés et filtres.
 - Anti-robot Cloudflare Turnstile sur les formulaires de rappel, de rendez-vous et de devis Pro (D-030) : défi affiché seulement si nécessaire, jeton vérifié par le Worker.
