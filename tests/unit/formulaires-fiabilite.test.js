@@ -49,7 +49,7 @@ function brevo(...reponses) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("accusé de réception au client", () => {
-  it("envoie au client un accusé générique, avec Guillaume en adresse de réponse", async () => {
+  it("envoie au client un accusé générique ; sa réponse va à l'adresse publique, jamais à la boîte personnelle", async () => {
     brevo(201);
     const r = await traiterFormulaire(requete(rdv), { ...base, FILE: faireKV() });
     expect(r.status).toBe(200);
@@ -57,7 +57,8 @@ describe("accusé de réception au client", () => {
     const ack = envois[1].corps;
     expect(ack.to).toEqual([{ email: "jean@exemple.fr" }]);
     expect(ack.sender.email).toBe(base.EMAIL_EXPEDITEUR);
-    expect(ack.replyTo).toEqual({ email: base.EMAIL_DESTINATAIRE });
+    expect(ack.replyTo).toEqual({ email: "contact@itpro68.com", name: "Guillaume Kienlen - ITPRO68" });
+    expect(JSON.stringify(ack)).not.toContain(base.EMAIL_DESTINATAIRE);
     expect(ack.subject).toBe("ITPRO68 : votre demande est bien arrivée");
     expect(ack.textContent).toContain("06 51 51 41 60");
     expect(ack.textContent).toContain("TVA non applicable, art. 293 B du CGI");

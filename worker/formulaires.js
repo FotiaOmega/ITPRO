@@ -127,12 +127,13 @@ function accuseDeReception(env, email, origine) {
     `Pour une urgence, appelez le ${c.phoneDisplay}. Les tarifs sont confirmés lors du rappel. TVA non applicable, art. 293 B du CGI.`,
     "Si vous n'avez fait aucune demande, ignorez ce message : aucune suite ne lui sera donnée.",
     `Vos informations servent uniquement à répondre à votre demande : ${origine}/confidentialite`,
-    "Ce message est automatique. Si vous y répondez, votre réponse arrive directement à Guillaume."
+    `Ce message est automatique. Si vous y répondez, votre réponse arrive directement à Guillaume (${c.email}).`
   ];
   return {
     sender: { name: "ITPRO68", email: env.EMAIL_EXPEDITEUR },
     to: [{ email }],
-    replyTo: { email: env.EMAIL_DESTINATAIRE },
+    // Adresse publique (transférée à Guillaume) : la boîte personnelle n'est jamais montrée au client.
+    replyTo: { email: c.email, name: `${c.owner} - ${c.brand}` },
     subject: "ITPRO68 : votre demande est bien arrivée",
     textContent: lignes.join("\n\n")
   };

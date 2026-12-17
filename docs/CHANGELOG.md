@@ -4,6 +4,7 @@
 
 ### Ajouté
 - Anti-robot Cloudflare Turnstile sur les formulaires de rappel, de rendez-vous et de devis Pro (D-030) : défi affiché seulement si nécessaire, jeton vérifié par le Worker.
+- Accusé de réception : la réponse du client va à contact@itpro68.com, la boîte personnelle de Guillaume n'est plus visible.
 - Alerte « demande bloquée » (D-031) : e-mail à Guillaume, envoyé par Cloudflare sans passer par Brevo, quand une demande attend depuis plus d'une heure.
 
 ## 2026-12-16
