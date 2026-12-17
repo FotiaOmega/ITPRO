@@ -1,0 +1,35 @@
+# Mises à jour des dépendances proposées par GitHub (pull requests vérifiées par la CI « Qualité »).
+# Une fois par mois, regroupées par dossier pour limiter le nombre de pull requests ; les alertes de sécurité
+# (Dependabot security updates, à activer dans Settings > Code security) arrivent, elles, sans attendre.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: Europe/Paris
+    open-pull-requests-limit: 3
+    groups:
+      outillage-site:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: monthly
+      timezone: Europe/Paris
+    open-pull-requests-limit: 3
+    groups:
+      application:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: Europe/Paris
+    groups:
+      actions:
+        patterns: ["*"]

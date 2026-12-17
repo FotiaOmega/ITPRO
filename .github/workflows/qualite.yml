@@ -31,6 +31,9 @@ jobs:
         run: npm test
       - name: Vérification de publication
         run: npm run build
+      # Même commande que Workers Builds après la fusion : une erreur ici bloquerait la mise en ligne.
+      - name: Paquet de publication Cloudflare
+        run: npm run build:cloudflare
       - name: Navigateur Playwright
         run: npx playwright install --with-deps chromium
       - name: Tests end-to-end
@@ -81,5 +84,6 @@ jobs:
         run: npm test
       - name: Navigateur Playwright
         run: npx playwright install --with-deps chromium
+      # Le serveur des tests est lancé après `npm run build` (playwright.config.ts) : le build de production est vérifié ici.
       - name: Tests end-to-end
         run: npm run test:e2e
