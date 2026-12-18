@@ -12,6 +12,8 @@ window.ITPRO68_DATA = {
     "siret": "109 602 565 00011",
     "domain": "https://itpro68.com",
     "googleReviewUrl": "https://share.google/7KRQOUzUWUwb8N7RQ",
+    "assurance": "",
+    "reviews": [],
     "googleFallbackUrl": "https://www.google.com/search?q=ITPRO68+Bartenheim",
     "whatsappUrl": "https://wa.me/33651514160",
     "turnstileSiteKey": "0x4AAAAAAGz0EwMvmjAuRnhQ",
@@ -19,7 +21,8 @@ window.ITPRO68_DATA = {
     "referralBonusEur": 10,
     "club": {
       "monthlyPrice": 19,
-      "memberDiscount": 0.3
+      "memberDiscount": 0.3,
+      "freeTravelKm": 30
     },
     "infogerance": {
       "essentielMensuel": 59,

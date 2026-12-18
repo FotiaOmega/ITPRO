@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## 2026-12-18
+
+### Modifié
+- Club ITPRO68 (D-033) : déplacement offert jusqu'à 30 km autour de Bartenheim pour les membres, tarif normal au-delà et en tournée ; la phrase « même au-delà de 15 km » est supprimée. Le prix membre du simulateur ajoute désormais le déplacement éventuel. Accueil (section Club, simulateur, zones, FAQ) aligné.
+
+### Ajouté
+- Page Garantie (`garantie.html`, D-034) : ce qui est promis, comment on constate que c'est résolu, ce qui n'est pas couvert, ce qui reste dû ; liens depuis les 8 encarts « Garantie ITPRO68 » et le pied de page de toutes les pages.
+- Section témoignages, masquée tant qu'aucun avis réel n'est saisi (`config.reviews`), et mention d'assurance, masquée tant que `config.assurance` est vide.
+- `docs/avis-clients.md` : messages types (SMS et e-mail) de demande d'avis après une intervention.
+
 ## 2026-12-17
 
 ### Corrigé

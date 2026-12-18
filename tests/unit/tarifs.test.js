@@ -65,6 +65,39 @@ describe("calculerDevis", () => {
   });
 });
 
+describe("prix membre du Club (déplacement offert jusqu'à 30 km)", () => {
+  const club = DATA.config.club;
+  const membre = (ids, commune, regulier = true) => T.prixMembre(devis(ids, commune, regulier), commune, DATA.travel, club, regulier);
+  it("la distance offerte aux membres est de 30 km, la remise de 30 %", () => {
+    expect(club.freeTravelKm).toBe(30);
+    expect(club.memberDiscount).toBe(0.3);
+  });
+  it.each([[0, 0], [15, 0], [16, 0], [30, 0], [31, 15], [50, 15], [51, 20]])("68 à %i km : déplacement membre %i €", (km, frais) => {
+    expect(T.fraisDeplacementMembre(DATA.travel, commune68(km), true, club)).toBe(frais);
+  });
+  it.each([["90", true, 15], ["90", false, 35], ["67", true, 20], ["67", false, 45]])("tournée %s : tarif normal (régulière=%s) → %i €", (dept, reg, frais) => {
+    expect(T.fraisDeplacementMembre(DATA.travel, { dept, km: 999 }, reg, club)).toBe(frais);
+  });
+  it("à 20 km : remise sur les prestations, déplacement offert (le non-membre paie 10 €)", () => {
+    const m = membre(["wifi", "nettoyage"], commune68(20));
+    expect(m).toEqual({ prestations: 98, deplacement: 0, total: 98 });
+    expect(devis(["wifi", "nettoyage"], commune68(20)).total).toBe(150);
+  });
+  it("à 40 km : le déplacement reste au tarif normal", () => {
+    expect(membre(["wifi"], commune68(40))).toEqual({ prestations: 46, deplacement: 15, total: 61 });
+  });
+  it("dans une tournée du 90 : remise sur les prestations, frais de tournée normaux", () => {
+    expect(membre(["wifi"], { dept: "90", km: 60 })).toEqual({ prestations: 46, deplacement: 15, total: 61 });
+  });
+  it("à distance : pas de déplacement", () => {
+    expect(membre(["distance"], null)).toEqual({ prestations: 25, deplacement: 0, total: 25 });
+  });
+  it("aucun prix membre sans prestation, sur devis, ou commune manquante", () => {
+    expect(membre([], null)).toBeNull();
+    expect(membre(["wifi"], null)).toBeNull();
+  });
+});
+
 describe("appliquerExclusions", () => {
   it("le pack ajouté retire ceux avec lesquels il est incompatible", () => {
     expect(T.appliquerExclusions(catalogue, "diagnostic", ["wifi", "nettoyage", "diagnostic"])).toEqual({ conserves: ["diagnostic"], retires: ["wifi", "nettoyage"] });
