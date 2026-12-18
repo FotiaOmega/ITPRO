@@ -21,6 +21,9 @@ export type Devis = {
 };
 export function distanceKm(trajets: Trajets, lat: number, lon: number): number;
 export function fraisDeplacement(trajets: Trajets, commune: { dept: string; km: number }, regulier: boolean): number;
+export type Club = { monthlyPrice: number; memberDiscount: number; freeTravelKm: number };
+export function fraisDeplacementMembre(trajets: Trajets, commune: { dept: string; km: number }, regulier: boolean, club: Club): number;
+export function prixMembre(devis: Devis, commune: { dept: string; km: number } | null, trajets: Trajets, club: Club, regulier: boolean): { prestations: number; deplacement: number; total: number } | null;
 export function calculerDevis(catalogue: Pack[], trajets: Trajets, ids: string[], commune: { dept: string; km: number } | null, regulier: boolean): Devis;
 export function libelleTotal(devis: Devis): string;
 export function appliquerExclusions(catalogue: Pack[], ajoute: string, selection: string[]): { conserves: string[]; retires: string[] };

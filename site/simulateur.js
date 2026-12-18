@@ -575,6 +575,7 @@
         pending: devis.enAttente,
         travel: devis.trajet,
         zoneDesc: zoneDesc,
+        member: CFG.club ? TARIFS.prixMembre(devis, activeCommune, DATA.travel, CFG.club, regular) : null,
         totalLabel: TARIFS.libelleTotal(devis)
       };
     }
@@ -666,11 +667,10 @@
       if (grandEl && grandEl.textContent !== state.totalLabel) grandEl.textContent = state.totalLabel;
       var memberLine = document.getElementById("summary-member-line");
       if (memberLine) {
-        var club = CFG.club;
-        var showMember = !isProPage && club && state.checked.length && !state.pending && !state.hasQuoteOnly && state.srvTotal > 0;
+        var showMember = !isProPage && state.member && state.checked.length;
         memberLine.hidden = !showMember;
         if (showMember) {
-          document.getElementById("summary-member-val").textContent = Math.round(state.srvTotal * (1 - club.memberDiscount)) + " €";
+          document.getElementById("summary-member-val").textContent = state.member.total + " €";
         }
       }
       var names = state.checked.map(function (cb) { return cb.dataset.name; });

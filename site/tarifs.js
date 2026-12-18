@@ -23,6 +23,27 @@
     }).fee;
   }
 
+  /**
+   * Frais de déplacement pour un membre du Club : offert jusqu'à `club.freeTravelKm` km autour de l'origine,
+   * tarif normal au-delà. Les tournées (90, 67) restent au tarif normal : elles sont toujours plus loin.
+   */
+  function fraisDeplacementMembre(trajets, commune, regulier, club) {
+    if (!trajets.tours[commune.dept] && commune.km <= club.freeTravelKm) return 0;
+    return fraisDeplacement(trajets, commune, regulier);
+  }
+
+  /**
+   * Prix membre d'un devis : remise sur les prestations + déplacement membre. Affichage seulement (le devis réel
+   * reste celui de `calculerDevis`). `null` s'il n'y a rien à chiffrer (aucun pack, pack sur devis, commune manquante).
+   */
+  function prixMembre(devis, commune, trajets, club, regulier) {
+    if (!devis.packs.length || devis.surDevis || devis.enAttente || devis.totalPrestations <= 0) return null;
+    var prestations = Math.round(devis.totalPrestations * (1 - club.memberDiscount));
+    var deplacement =
+      devis.deplacement && commune ? fraisDeplacementMembre(trajets, commune, regulier !== false, club) : 0;
+    return { prestations: prestations, deplacement: deplacement, total: prestations + deplacement };
+  }
+
   function indexer(catalogue) {
     var index = {};
     catalogue.forEach(function (s) {
@@ -150,5 +171,5 @@
     return { nom: ligne[0], cp: ligne[1], dept: ligne[2], lon: source[3], lat: source[4] };
   }
 
-  window.ITPRO68_TARIFS = { distanceKm, fraisDeplacement, calculerDevis, libelleTotal, appliquerExclusions, prochaineTournee, aujourdhuiParis, normaliserNom, resoudreCommune };
+  window.ITPRO68_TARIFS = { distanceKm, fraisDeplacement, fraisDeplacementMembre, prixMembre, calculerDevis, libelleTotal, appliquerExclusions, prochaineTournee, aujourdhuiParis, normaliserNom, resoudreCommune };
 })();
