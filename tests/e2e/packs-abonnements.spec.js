@@ -23,6 +23,24 @@ test("le simulateur affiche le prix membre à −30 %, déplacement offert", asy
   await expect(page.locator("#summary-member-val")).toHaveText("46 €"); // 65 × 0,70
 });
 
+test("le Club offre le déplacement jusqu'à 30 km, partout pareil sur l'accueil", async ({ page }) => {
+  await page.goto("/");
+  const club = page.locator("#club");
+  await expect(club).toContainText("jusqu’à 30 km");
+  await expect(page.locator("body")).not.toContainText("même au-delà de 15 km");
+  await expect(page.locator("#zones")).toContainText("Membres du Club : déplacement offert jusqu’à 30 km");
+  await expect(page.locator("#summary-member-line")).toContainText("jusqu’à 30 km");
+});
+
+test("en tournée (Belfort, bien au-delà de 30 km), le prix membre garde le déplacement au tarif normal", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('.srv-check[data-id="wifi"]').check();
+  await page.locator("#to-step-2").click();
+  await page.locator('.quick-city[data-nom="Belfort"]').click();
+  await expect(page.locator("#summary-grand-total")).toHaveText("80 €"); // 65 + 15 de tournée
+  await expect(page.locator("#summary-member-val")).toHaveText("61 €"); // 46 + 15 de tournée, non offerte
+});
+
 test("cours particulier (1 h) à 40 € + trajet, et prix membre 28 €", async ({ page }) => {
   await page.goto("/");
   await page.locator('.srv-check[data-id="cours"]').check();

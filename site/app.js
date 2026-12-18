@@ -159,6 +159,36 @@
       a.textContent = finalGoogleUrl === fallbackUrl ? "Trouver ITPRO68 sur Google" : "Laisser un avis sur Google";
     });
 
+    // Mention d'assurance (page garantie) : visible seulement quand elle est renseignée dans le catalogue.
+    var assurance = typeof cfg.assurance === "string" ? cfg.assurance.trim() : "";
+    document.querySelectorAll("[data-assurance]").forEach(function (el) {
+      el.hidden = !assurance;
+    });
+
+    // Témoignages : la section reste masquée tant qu'aucun avis réel n'est saisi dans le catalogue (config.reviews).
+    var avisSection = document.getElementById("avis");
+    var avisListe = document.getElementById("avis-liste");
+    var avis = Array.isArray(cfg.reviews)
+      ? cfg.reviews.filter(function (r) {
+          return r && typeof r.texte === "string" && r.texte.trim() && typeof r.prenom === "string" && r.prenom.trim();
+        })
+      : [];
+    if (avisSection && avisListe && avis.length) {
+      avis.forEach(function (r) {
+        var carte = document.createElement("figure");
+        carte.className = "card";
+        var citation = document.createElement("blockquote");
+        citation.textContent = r.texte.trim();
+        var auteur = document.createElement("figcaption");
+        auteur.className = "caption";
+        auteur.textContent = [r.prenom.trim(), typeof r.commune === "string" ? r.commune.trim() : ""].filter(Boolean).join(", ");
+        carte.appendChild(citation);
+        carte.appendChild(auteur);
+        avisListe.appendChild(carte);
+      });
+      avisSection.hidden = false;
+    }
+
     var calUrl = (cfg.bookingCalendarUrl || "").trim();
     document.querySelectorAll(".booking-calendar-link").forEach(function (el) {
       if (calUrl && /^https?:\/\//i.test(calUrl)) {

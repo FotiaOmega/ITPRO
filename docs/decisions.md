@@ -201,3 +201,17 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Pourquoi : le Worker écrit déjà ses erreurs en JSON (refus Brevo, anti-robot, demande bloquée), mais sans Workers Logs activé dans `wrangler.jsonc` ces messages ne sont conservés nulle part après coup. Par ailleurs, une seule entrée illisible dans la file KV faisait échouer tout le passage de reprise : les demandes suivantes restaient bloquées jusqu'à son expiration (7 jours).
 - Fait : `observability` activé dans `wrangler.jsonc` avec uniquement les journaux écrits par le code (`invocation_logs: false`, traces coupées). Les journaux automatiques de chaque appel contiennent les détails de la requête et pourraient garder l'adresse IP du visiteur : ils restent désactivés, conformément à la règle « aucune donnée personnelle dans les journaux ». Conservation chez Cloudflare : 7 jours. Reprise de file : chaque demande est traitée à part ; une entrée illisible est retirée (elle ne pourrait jamais partir) ; une panne passagère de KV sur une demande la laisse pour le passage suivant sans bloquer les autres. Deux tests unitaires.
 - Statut : À valider (Guillaume, 2026-12-17).
+
+### D-033 — Club : déplacement offert jusqu'à 30 km pour les membres (remplace « même au-delà de 15 km »)
+- Constat : le Club promettait un « déplacement toujours offert, même au-delà de 15 km », alors que la grille facture 10 € de 16 à 30 km, 15 € de 31 à 50 km, 20 € au-delà, et les tournées du 90 (15 €) et du 67 (20 €). Le « prix membre » du simulateur ignorait en plus tout déplacement.
+- Décision (Guillaume, 2026-12-18, option 1) : pour les membres, déplacement offert jusqu'à 30 km autour de Bartenheim (68), tarif normal au-delà et dans les tournées 90 et 67. Les autres clients gardent 15 km offerts. La remise de 30 % ne porte que sur les prestations.
+- Fait : `config.club.freeTravelKm = 30` (source unique, `partage/catalogue.json`) ; fonctions `fraisDeplacementMembre` et `prixMembre` dans `partage/tarifs.js` (testées) ; le simulateur affiche le prix membre = prestations −30 % + déplacement membre ; textes de l'accueil (section Club, ligne du simulateur, grille des zones, FAQ et sa copie dans les données structurées) alignés. La phrase « même au-delà de 15 km » est supprimée. Il n'existe pas de page Club séparée : le Club est une section de l'accueil.
+- Coût pour ITPRO68 : au plus 10 € de déplacement offert par visite de membre entre 16 et 30 km. Distance estimée par la route (vol d'oiseau × 1,18), comme pour les non-membres.
+- Statut : Validé (Guillaume, 2026-12-18).
+
+### D-034 — Page Garantie, témoignages masqués, mention d'assurance
+- Page `garantie.html` : reprend la promesse déjà affichée (main-d'œuvre non facturée si le problème convenu n'est pas résolu) et ajoute ses limites. Les limites (ce qui n'est pas couvert, ce qui reste dû : pièces achetées avec accord et déplacements hors zone offerte) sont une proposition à faire valider par Guillaume et, idéalement, par un professionnel du droit de la consommation avant fusion.
+- Témoignages : section `#avis` masquée tant que `config.reviews` (catalogue) est vide ; elle n'affiche que des avis réellement saisis (prénom, commune, texte), jamais de note ni de données structurées `aggregateRating` inventées.
+- Assurance responsabilité civile professionnelle : `config.assurance` vide ; la mention de la page Garantie reste masquée tant qu'elle n'est pas renseignée. Aucun assureur ni numéro n'est inventé.
+- Statut : À valider (Guillaume, 2026-12-18).
+
