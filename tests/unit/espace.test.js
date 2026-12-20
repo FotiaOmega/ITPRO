@@ -125,3 +125,19 @@ it("ne change pas de dossier si la même adresse est utilisée deux fois", async
   const session = biscuit(await c.verifier());
   expect((await (await appel("session", null, session)).json()).visits[0].label).toBe("Wi-Fi");
 });
+
+it("vérifie la liaison signée sans publier de dossier ni envoyer de code", async () => {
+  expect((await espace(await sign({ grant, ping: true }), env)).status).toBe(200);
+  expect(db.prepare("SELECT count(*) AS n FROM dossiers").get().n).toBe(0);
+  expect(messages).toHaveLength(0);
+});
+
+it("une nouvelle demande immédiate conserve le premier code", async () => {
+  await publier();
+  const c = await connexion();
+  const doublon = await appel("code", { email: adresse, token: "ok" }, c.challenge);
+  expect(doublon.status).toBe(202);
+  expect(doublon.headers.get("set-cookie")).toBeNull();
+  expect(messages).toHaveLength(1);
+  expect((await c.verifier()).status).toBe(200);
+});

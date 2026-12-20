@@ -104,6 +104,7 @@ export class EspaceClient {
     } catch { return reponse(403); }
     const { at, grant, version, email, visits, revoke } = data;
     if (!Number.isSafeInteger(at) || Math.abs(Date.now() - at) > MINUTE || !/^[a-f0-9-]{36}$/.test(grant)) return reponse(403);
+    if (data.ping === true) return reponse(200, { ok: true });
     return this.ctx.storage.transactionSync(() => {
       if (revoke === true) {
         this.sql.exec("DELETE FROM defis WHERE dossier=?", grant);
@@ -134,7 +135,9 @@ export class EspaceClient {
     const preuve = await empreinte(secret + ":" + code);
     if (!this.autoriser("ip:" + ip, 15 * MINUTE, 12)) return reponse(429);
     const dossier = this.ligne("SELECT id FROM dossiers WHERE email=? AND fin>?", id, Date.now());
-    if (this.autoriser("minute:" + id, MINUTE, 1) && this.autoriser("envoi:" + id, 15 * MINUTE, 4) && dossier) {
+    // En cas de double clic, le cookie déjà reçu reste valable. Même réponse pour toute adresse.
+    if (!this.autoriser("minute:" + id, MINUTE, 1) || !this.autoriser("envoi:" + id, 15 * MINUTE, 4)) return reponse(202);
+    if (dossier) {
       this.sql.exec("INSERT INTO defis VALUES (?,?,?,5,?)", defi, dossier.id, preuve, Date.now() + 10 * MINUTE);
       this.ctx.waitUntil(envoyerBrevo(this.env, {
         sender: { name: "ITPRO68", email: this.env.EMAIL_EXPEDITEUR }, to: [{ email }],
