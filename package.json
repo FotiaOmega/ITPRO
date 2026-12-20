@@ -14,7 +14,7 @@
     "check": "npm run lint && npm run test && npm run build && npm run test:e2e",
     "generer": "node scripts/generer-partage.mjs",
     "pdf:fiches": "node scripts/generer-pdf-fiches.mjs",
-    "build:cloudflare": "node scripts/generer-cloudflare.mjs"
+    "build:cloudflare": "node scripts/generer-cloudflare.mjs && npm ci --prefix app --ignore-scripts --include=dev --no-audit --no-fund && npm run build:espace --prefix app"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

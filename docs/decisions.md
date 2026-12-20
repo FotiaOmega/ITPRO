@@ -215,3 +215,9 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Assurance responsabilité civile professionnelle : `config.assurance` vide ; la mention de la page Garantie reste masquée tant qu'elle n'est pas renseignée. Aucun assureur ni numéro n'est inventé.
 - Statut : À valider (Guillaume, 2026-12-18).
 
+
+### D-035 — Accès client à espace.itpro68.com
+- Le Worker sert l’entrée Svelte de `app/espace` sur ce sous-domaine et conserve le site public à sa racine habituelle. Le service Node/PostgreSQL et Stripe restent indépendants.
+- Dans ITPRO68 Manager, le propriétaire active chaque fiche après vérification de son adresse. Seuls les libellés, dates, horaires, statuts, modalités, montants et indicateurs de règlement des 100 dernières interventions sont partagés. Aucune note, adresse postale ou signature ne quitte Manager. La copie expire après 90 jours sans synchronisation.
+- Les mises à jour sont signées côté serveur par Manager. La clé privée reste dans le coffre de Sites. Pour changer de clé, remplacer la clé publique du Worker et le secret de Manager de façon coordonnée, puis vérifier une synchronisation. Les anciennes publications sont rejetées.
+- Cloudflare conserve les copies et sessions dans un Durable Object SQLite de juridiction UE. Code à usage unique envoyé par Brevo après contrôle Turnstile, utilisable pendant 10 minutes dans le navigateur d’origine, cinq essais au plus. Cookie de session sécurisé, 30 minutes. Une désactivation révoque les sessions. Aucun accès activé par défaut.

@@ -79,7 +79,7 @@ function boite(email) {
   return `${local.split("+")[0]}@${domaine}`;
 }
 
-async function envoyerBrevo(env, message) {
+export async function envoyerBrevo(env, message) {
   try {
     return await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
@@ -95,7 +95,7 @@ async function envoyerBrevo(env, message) {
  * Contrôle du jeton Turnstile auprès de Cloudflare. Le jeton ne sert qu'une fois et expire après 5 minutes.
  * En cas de panne de siteverify, la demande est refusée (recommandation Cloudflare) : le site propose d'appeler.
  */
-async function verifierAntiRobot(env, jeton, action, hote, ip) {
+export async function verifierAntiRobot(env, jeton, action, hote, ip) {
   if (!jeton || jeton.length > JETON_MAX) return false;
   const corps = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: jeton });
   if (ip) corps.set("remoteip", ip);

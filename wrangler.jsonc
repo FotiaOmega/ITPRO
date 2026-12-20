@@ -12,9 +12,10 @@
     "directory": "./dist-cloudflare",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // Seule l'adresse des formulaires passe par le Worker ; tout le reste est servi en statique.
-    "run_worker_first": ["/envoyer"]
+    "run_worker_first": true
   },
+  "durable_objects": { "bindings": [{ "name": "ESPACE", "class_name": "EspaceClient" }] },
+  "migrations": [{ "tag": "espace-v1", "new_sqlite_classes": ["EspaceClient"] }],
   // Journaux Workers Logs (D-032) : seuls les messages écrits par le code sont gardés (JSON, sans donnée personnelle,
   // 7 jours chez Cloudflare) pour retrouver une panne Brevo ou une demande bloquée. Les journaux automatiques de chaque
   // appel (détails de la requête) et les traces restent coupés : ils pourraient contenir l'adresse IP du visiteur.
@@ -31,6 +32,7 @@
   // Domaine acheté chez Cloudflare (D-028) : les enregistrements DNS et le certificat sont créés au déploiement.
   // www.itpro68.com est redirigé vers itpro68.com par une règle de redirection de la zone (voir D-028).
   "routes": [
+    { "pattern": "espace.itpro68.com", "custom_domain": true },
     { "pattern": "itpro68.com", "custom_domain": true },
     { "pattern": "www.itpro68.com", "custom_domain": true }
   ]
