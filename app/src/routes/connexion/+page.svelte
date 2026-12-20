@@ -8,6 +8,7 @@
 <svelte:head><title>Connexion | ITPRO68</title></svelte:head>
 
 <h1>Me connecter à mon espace client</h1>
+<p><a href="https://espace.itpro68.com/connexion">Consulter mes interventions avec un code par e-mail</a></p>
 <form method="POST">
 	{#if erreur}<p class="erreur" role="alert">{erreur}</p>{/if}
 	<Champ nom="email" libelle="Adresse e-mail" type="email" autocomplete="email" valeur={form?.email ?? ''} />
