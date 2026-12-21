@@ -36,11 +36,22 @@ describe('inscription', () => {
 		expect(await comptes.inscrire('a@b.fr', 'court')).toEqual({ ok: false, erreur: 'mot_de_passe_trop_court' });
 		expect(await comptes.inscrire('abcdefghij@b.fr', 'abcdefghij@b.fr')).toEqual({ ok: false, erreur: 'mot_de_passe_faible' });
 	});
+	it('inscriptions répétées sur une adresse connue : un seul avertissement par minute, cinq e-mails par heure, même réponse', async () => {
+		await comptes.inscrire('jean@exemple.fr', MDP);
+		expect(await comptes.inscrire('jean@exemple.fr', MDP)).toEqual({ ok: true });
+		expect(envoyes).toHaveLength(1);
+		for (let i = 0; i < 6; i++) {
+			maintenant = new Date(maintenant.getTime() + 61_000);
+			expect(await comptes.inscrire(' Jean@Exemple.fr', MDP)).toEqual({ ok: true });
+		}
+		expect(envoyes).toHaveLength(5);
+	});
 	it('refuse une adresse invalide', async () => {
 		expect(await comptes.inscrire('pas-une-adresse', MDP)).toEqual({ ok: false, erreur: 'email_invalide' });
 	});
 	it('adresse déjà inscrite : même réponse (pas de révélation), e-mail d’avertissement au titulaire', async () => {
 		await comptes.inscrire('jean@exemple.fr', MDP);
+		maintenant = new Date(maintenant.getTime() + 61_000);
 		expect(await comptes.inscrire('JEAN@exemple.fr', 'autre mot de passe long')).toEqual({ ok: true });
 		expect(envoyes[1].a).toBe('jean@exemple.fr');
 		expect(envoyes[1].texte).toContain('déjà un compte');
@@ -129,6 +140,22 @@ describe('mot de passe oublié', () => {
 		expect(await comptes.reinitialiser(jeton, 'encore un autre mot de passe')).toEqual({ ok: false, erreur: 'lien_invalide' });
 		expect(await comptes.lireSession(s.jeton)).toBeNull();
 		expect((await comptes.connecter('jean@exemple.fr', 'nouveau mot de passe long')).ok).toBe(true);
+	});
+	it('demandes répétées : un lien par minute et cinq par heure pour une même adresse, sans réponse différente', async () => {
+		await comptes.inscrire('jean@exemple.fr', MDP);
+		envoyes = [];
+		expect(await comptes.demanderReinitialisation('jean@exemple.fr')).toBeUndefined();
+		expect(await comptes.demanderReinitialisation(' JEAN@exemple.fr ')).toBeUndefined();
+		expect(envoyes).toHaveLength(1);
+		for (let i = 0; i < 6; i++) {
+			maintenant = new Date(maintenant.getTime() + 61_000);
+			expect(await comptes.demanderReinitialisation('jean@exemple.fr')).toBeUndefined();
+		}
+		expect(envoyes).toHaveLength(5);
+		expect((await pool.query("select count(*)::int n from jetons_email where usage = 'reinitialisation'")).rows[0].n).toBe(5);
+		maintenant = new Date(maintenant.getTime() + 3_600_000);
+		await comptes.demanderReinitialisation('jean@exemple.fr');
+		expect(envoyes).toHaveLength(6);
 	});
 	it('adresse inconnue : aucune erreur visible, aucun e-mail', async () => {
 		await comptes.demanderReinitialisation('inconnu@exemple.fr');
