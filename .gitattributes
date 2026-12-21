@@ -1,0 +1,19 @@
+# Fins de ligne LF partout, y compris sous Windows : les fichiers générés (site/services.js, site/communes.js,
+# site/tarifs.js) sont comparés octet pour octet par `npm test` et `npm run build`.
+* text=auto eol=lf
+
+# Binaires : jamais convertis ni comparés ligne à ligne.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
