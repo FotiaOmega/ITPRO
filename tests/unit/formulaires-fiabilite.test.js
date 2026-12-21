@@ -115,6 +115,43 @@ describe("accusé de réception au client", () => {
     expect(envois.filter(e => e.corps.to[0].email === base.EMAIL_DESTINATAIRE)).toHaveLength(35);
   });
 
+  it("fenêtre fixe : un accusé de plus ne repousse pas la remise à zéro du plafond horaire", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-12-21T08:00:00Z"));
+      brevo(201);
+      const kv = faireKV();
+      const env = { ...base, FILE: kv };
+      const accuses = () => envois.filter(e => e.corps.to[0].email !== base.EMAIL_DESTINATAIRE).length;
+      let n = 0;
+      const demander = () => traiterFormulaire(requete({ ...rdv, email: `fenetre${++n}@exemple.fr` }, `198.19.${n}.1`), env);
+
+      await demander();
+      const debut = JSON.parse(kv.donnees.get("ack:total").valeur);
+      expect(debut).toEqual({ n: 1, fin: Date.now() + 3600_000 });
+      // Une demande toutes les 2 minutes : l'échéance reste celle de la première, la durée de vie restante diminue.
+      for (let i = 0; i < 29; i++) { vi.advanceTimersByTime(120_000); await demander(); }
+      expect(JSON.parse(kv.donnees.get("ack:total").valeur)).toEqual({ n: 30, fin: debut.fin });
+      expect(kv.donnees.get("ack:total").ttl).toBe(120);
+      await demander();
+      expect(accuses()).toBe(30);
+      // Passé l'heure comptée depuis la première demande, le compteur repart de zéro même sans silence.
+      vi.setSystemTime(debut.fin + 1000);
+      await demander();
+      expect(accuses()).toBe(31);
+      expect(JSON.parse(kv.donnees.get("ack:total").valeur).n).toBe(1);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("un compteur à l’ancien format (simple nombre) ouvre une nouvelle fenêtre", async () => {
+    brevo(201);
+    const kv = faireKV();
+    await kv.put("ack:total", "30");
+    await traiterFormulaire(requete(rdv), { ...base, FILE: kv });
+    expect(envois.filter(e => e.corps.to[0].email === "jean@exemple.fr")).toHaveLength(1);
+    expect(JSON.parse(kv.donnees.get("ack:total").valeur).n).toBe(1);
+  });
+
   it("si le stockage KV est indisponible (quota atteint), la demande part quand même, sans accusé", async () => {
     brevo(201);
     const kv = faireKV();
