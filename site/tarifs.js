@@ -33,8 +33,10 @@
   }
 
   /**
-   * Prix membre d'un devis : remise sur les prestations + déplacement membre. Affichage seulement (le devis réel
-   * reste celui de `calculerDevis`). `null` s'il n'y a rien à chiffrer (aucun pack, pack sur devis, commune manquante).
+   * Estime le prix membre en appliquant la remise sur les prestations et le tarif de déplacement membre.
+   * Les prix du simulateur sont indicatifs et non contractuels. Le serveur doit recalculer et valider
+   * les montants avant d'établir un devis.
+   * Renvoie `null` s'il n'y a rien à chiffrer (aucun pack, pack sur devis, commune manquante).
    */
   function prixMembre(devis, commune, trajets, club, regulier) {
     if (!devis.packs.length || devis.surDevis || devis.enAttente || devis.totalPrestations <= 0) return null;
