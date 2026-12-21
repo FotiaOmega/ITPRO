@@ -24,8 +24,8 @@ async function publier(avec = {}) {
   const payload = { grant, version: 1, email: await empreinte(adresse), visits: [{ date: "2026-12-30", time: "15:00", state: "plan", remote: true, label: "Wi-Fi", amount: 3500, paid: false }], ...avec };
   return espace(await sign(payload), env);
 }
-async function connexion() {
-  const def = await appel("code", { email: adresse, token: "ok" });
+async function connexion(email = adresse) {
+  const def = await appel("code", { email, token: "ok" });
   expect(def.status).toBe(202);
   const challenge = biscuit(def);
   const code = messages.at(-1).textContent.match(/\b\d{8}\b/)[0];
@@ -104,6 +104,40 @@ it("refuse les publications non signées, les rejeux, et coupe une session dès 
   expect((await espace(await sign({ grant, revoke: true }), env)).ok).toBe(true);
   expect((await appel("session", null, cookie)).status).toBe(401);
   expect((await publier({ version: 3 })).ok).toBe(false);
+});
+
+it("révoque toutes les sessions et le code en attente de A sans interrompre B, même après une relance", async () => {
+  const autre = "b@example.org";
+  await publier();
+  await publier({ grant: crypto.randomUUID(), email: await empreinte(autre), visits: [{ label: "Dossier B" }] });
+  const sessionA = biscuit(await (await connexion()).verifier());
+  const sessionB = biscuit(await (await connexion(autre)).verifier());
+  vi.setSystemTime(Date.now() + 61_000);
+  const sessionA2 = biscuit(await (await connexion()).verifier());
+  vi.setSystemTime(Date.now() + 61_000);
+  const attente = await connexion();
+  const lire = session => appel("session", null, session);
+  const titres = async session => (await (await lire(session)).json()).visits.map(v => v.label);
+  expect(await titres(sessionA)).toEqual(["Wi-Fi"]);
+  expect(await titres(sessionA2)).toEqual(["Wi-Fi"]);
+  expect(await titres(sessionB)).toEqual(["Dossier B"]);
+  const enVol = await sign({ grant, version: 2, email: await empreinte(adresse), visits: [] });
+  const revoquer = async () => espace(await sign({ grant, revoke: true }), env);
+  const confirmation = await revoquer();
+  expect(confirmation.status).toBe(200);
+  expect((await lire(sessionA)).status).toBe(401);
+  expect((await lire(sessionA2)).status).toBe(401);
+  expect((await attente.verifier()).status).toBe(401);
+  expect((await espace(enVol, env)).status).toBe(409);
+  expect(await confirmation.json()).toEqual({ revoked: grant });
+  expect(await (await revoquer()).json()).toEqual({ revoked: grant });
+  // Dépasser le délai anti-double-clic pour tester la révocation elle-même.
+  vi.setSystemTime(Date.now() + 61_000);
+  const n = messages.length;
+  expect((await appel("code", { email: adresse, token: "ok" })).status).toBe(202);
+  expect(messages).toHaveLength(n);
+  expect(db.prepare("SELECT count(*) AS n FROM defis WHERE dossier=?").get(grant).n).toBe(0);
+  expect(await titres(sessionB)).toEqual(["Dossier B"]);
 });
 
 it("arrête la session après trente minutes et la publication après 90 jours", async () => {

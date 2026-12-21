@@ -111,7 +111,7 @@ export class EspaceClient {
         this.sql.exec("DELETE FROM sessions WHERE dossier=?", grant);
         // Une publication déjà en vol ne peut pas rétablir cet accès.
         this.sql.exec("INSERT OR REPLACE INTO dossiers(id,fin) VALUES (?,?)", grant, Date.now() + 3 * MINUTE);
-        return reponse(200);
+        return reponse(200, { revoked: grant });
       }
       if (!Number.isSafeInteger(version) || version < 1 || !/^[a-f0-9]{64}$/.test(email) ||
           !Array.isArray(visits) || visits.length > 100) return reponse(422);
