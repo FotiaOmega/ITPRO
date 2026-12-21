@@ -29,9 +29,12 @@ function brevo(statut = 201) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("formulaires (worker/formulaires.js)", () => {
-  it("transmet une demande de rappel par e-mail à Guillaume via Brevo", async () => {
+  it.each([
+    ["rappel-itpro68", "[ITPRO68] Demande de rappel"],
+    ["rappel-pro-itpro68", "[ITPRO68 Pro] Demande de rappel"]
+  ])("transmet %s à Guillaume sans mention de tarif ni d’estimation", async (formulaire, objet) => {
     brevo();
-    const r = await traiterFormulaire(requete(rappel), env);
+    const r = await traiterFormulaire(requete({ ...rappel, "form-name": formulaire }), env);
     expect(r.status).toBe(200);
     expect(envois).toHaveLength(1);
     const { url, init, corps } = envois[0];
@@ -39,9 +42,10 @@ describe("formulaires (worker/formulaires.js)", () => {
     expect(init.headers["api-key"]).toBe(env.BREVO_API_KEY);
     expect(corps.to).toEqual([{ email: env.EMAIL_DESTINATAIRE }]);
     expect(corps.sender.email).toBe(env.EMAIL_EXPEDITEUR);
-    expect(corps.subject).toBe("[ITPRO68] Demande de rappel");
+    expect(corps.subject).toBe(objet);
     expect(corps.textContent).toContain("Prenom : Jean");
     expect(corps.textContent).toContain("Telephone : 06 12 34 56 78");
+    expect(corps.textContent).not.toMatch(/tarif|simulateur|estimation/i);
   });
 
   it("transmet une demande de rendez-vous, avec réponse possible au client", async () => {
@@ -53,6 +57,26 @@ describe("formulaires (worker/formulaires.js)", () => {
     expect(corps.replyTo).toEqual({ email: "jean@exemple.fr", name: "Jean Dupont" });
     expect(corps.textContent).toContain("Prestations_et_Tarif : Wi-Fi : 55 €\nDéplacement : 20 €");
   });
+
+  it.each(["demande-rdv-itpro68", "demande-pro-itpro68"])(
+    "précise à Guillaume et au client les limites de l’estimation du simulateur pour %s",
+    async formulaire => {
+      brevo();
+      const FILE = { get: vi.fn().mockResolvedValue(null), put: vi.fn() };
+      const r = await traiterFormulaire(requete({ ...rdv, "form-name": formulaire }), { ...env, FILE });
+      expect(r.status).toBe(200);
+      expect(envois).toHaveLength(2);
+      const [demande, accuse] = envois.map(envoi => envoi.corps);
+      expect(demande.to).toEqual([{ email: env.EMAIL_DESTINATAIRE }]);
+      expect(accuse.to).toEqual([{ email: rdv.email }]);
+      for (const message of [demande, accuse]) {
+        expect(message.textContent).toContain("simulateur est une estimation indicative non contractuelle");
+        expect(message.textContent).toContain("soumis à validation et peut être recalculé côté serveur");
+      }
+      expect(demande.textContent).toContain(rdv.Prestations_et_Tarif);
+      expect(accuse.textContent).not.toContain(rdv.Prestations_et_Tarif);
+    }
+  );
 
   it("fixe l’objet côté serveur : un objet ou des retours à la ligne envoyés par le visiteur sont ignorés", async () => {
     brevo();

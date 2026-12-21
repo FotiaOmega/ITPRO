@@ -17,6 +17,7 @@ const TAILLE_MAX = 20_000;
 const LONGUEUR_CHAMP_MAX = 5_000;
 const RAPPEL = ["Prenom", "Telephone"];
 const DEMANDE = ["Client", "email", "Prestations_et_Tarif", "Creneau", "Parrainage", "Message", "Repondre_WhatsApp"];
+const MENTION_ESTIMATION = "Le montant affiché par le simulateur est une estimation indicative non contractuelle. Il reste soumis à validation et peut être recalculé côté serveur avant l’établissement du devis.";
 
 const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const JETON_MAX = 2048;
@@ -124,7 +125,8 @@ function accuseDeReception(env, email, origine) {
   const lignes = [
     "Bonjour,",
     "Votre demande est bien arrivée sur le site ITPRO68. Guillaume Kienlen vous recontacte pour confirmer le prix et le rendez-vous.",
-    `Pour une urgence, appelez le ${c.phoneDisplay}. Les tarifs sont confirmés lors du rappel. TVA non applicable, art. 293 B du CGI.`,
+    MENTION_ESTIMATION,
+    `Pour une urgence, appelez le ${c.phoneDisplay}. TVA non applicable, art. 293 B du CGI.`,
     "Si vous n'avez fait aucune demande, ignorez ce message : aucune suite ne lui sera donnée.",
     `Vos informations servent uniquement à répondre à votre demande : ${origine}/confidentialite`,
     `Ce message est automatique. Si vous y répondez, votre réponse arrive directement à Guillaume (${c.email}).`
@@ -179,6 +181,7 @@ export async function traiterFormulaire(request, env) {
     subject: formulaire.objet,
     textContent: Object.entries(champs).filter(([, v]) => v).map(([nom, v]) => `${nom} : ${v}`).join("\n\n")
   };
+  if (champs.Prestations_et_Tarif) message.textContent = `${MENTION_ESTIMATION}\n\n${message.textContent}`;
   const emailValide = champs.email && EMAIL.test(champs.email);
   if (emailValide) message.replyTo = { email: champs.email, name: uneLigne(champs.Client || champs.Prenom || "").slice(0, 70) };
 

@@ -47,6 +47,32 @@ for (const [url, ids, ville, choix, coches, total] of cas) {
   });
 }
 
+async function verifierMentionEstimation(recapitulatif) {
+  await expect(recapitulatif).toBeVisible();
+  await expect(recapitulatif).toContainText("Estimation indicative et non contractuelle", { useInnerText: true });
+  await expect(recapitulatif).toContainText("à valider et peut être recalculé côté serveur", { useInnerText: true });
+}
+
+for (const [url, pack, total] of [
+  ["/", "wifi", "75 €"],
+  ["/pro.html", "demi_journee", "305 €"]
+]) {
+  test(`${url} : l'estimation non contractuelle reste visible jusqu'au récapitulatif final`, async ({ page }) => {
+    const simulation = await simuler(page, url, [pack], "Mulhouse");
+    expect(simulation.total).toBe(total);
+    await verifierMentionEstimation(page.locator(".summary-card .summary-note"));
+
+    await page.locator("#to-step-3").click();
+    const recapitulatif = page.locator("#final-summary");
+    await verifierMentionEstimation(recapitulatif);
+    await expect(recapitulatif).toContainText(total, { useInnerText: true });
+    const lien = await page.locator("#direct-email-link").getAttribute("href");
+    const message = new URL(lien).searchParams.get("body");
+    expect(message).toContain("Estimation indicative et non contractuelle");
+    expect(message).toContain("recalculé côté serveur");
+  });
+}
+
 test("cocher le diagnostic retire les packs incompatibles et l'annonce", async ({ page }) => {
   await simuler(page, "/", ["wifi", "diagnostic"]);
   await expect(page.locator("#conflict-notice")).toContainText("remplace automatiquement");

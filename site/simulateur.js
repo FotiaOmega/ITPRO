@@ -18,6 +18,8 @@
   var CFG_DOMAIN = CFG.domain;
   var CFG_WA = CFG.whatsappUrl;
   var bookingForm = document.querySelector("#booking-form");
+  var estimateNotice = "Estimation indicative et non contractuelle.";
+  var estimateReview = "Avant tout devis, le montant reste à valider et peut être recalculé côté serveur.";
 
   /* Helper scroll respectant prefers-reduced-motion */
   function safeScrollIntoView(el, block) {
@@ -674,8 +676,9 @@
         }
       }
       var names = state.checked.map(function (cb) { return cb.dataset.name; });
-      document.getElementById("final-summary").textContent = [names.join(", "), state.zoneDesc, state.totalLabel]
-        .filter(Boolean).join(" · ");
+      var summary = [names.join(", "), state.zoneDesc, state.totalLabel].filter(Boolean).join(" · ");
+      document.getElementById("final-summary").textContent =
+        summary + (state.checked.length && !state.pending ? ". " + estimateNotice + " " + estimateReview : "");
       updateContactFields(state);
     }
 
@@ -755,7 +758,7 @@
       var cityShort = state.needsTravel ? activeCommune.nom + " (" + activeCommune.cp + ")" : "À distance";
       var displayClient = companyVal ? companyVal + (nameVal ? " — " + nameVal : "") : nameVal || "Client";
       var subjectText =
-        (isProPage ? "[ITPRO68 PRO] " : "[ITPRO68] ") + displayClient + " – " + cityShort + " – " + state.totalLabel;
+        (isProPage ? "[ITPRO68 PRO] " : "[ITPRO68] ") + displayClient + " – " + cityShort + " – Estimation " + state.totalLabel;
 
       var clientLines = [];
       if (companyVal) clientLines.push("Entreprise : " + companyVal);
@@ -806,8 +809,10 @@
         "- Zone : " +
         state.zoneDesc +
         NL +
-        "- Estimation : " +
+        "- Estimation indicative et non contractuelle : " +
         state.totalLabel +
+        NL +
+        estimateReview +
         NL +
         "- Créneau : " +
         slotVal +
@@ -1414,11 +1419,16 @@
       );
       cmds.push(
         "0.04 0.47 0.34 rg BT /F2 9 Tf 42 " +
-          (noteY - 32) +
+          (noteY - 26) +
           " Td (" +
-          pdfEsc(
-            "Ce document est une estimation gratuite. Le rendez-vous et le tarif final restent à confirmer avec Guillaume."
-          ) +
+          pdfEsc(estimateNotice + " Pré-devis gratuit. Tarif et rendez-vous à confirmer avec Guillaume.") +
+          ") Tj ET"
+      );
+      cmds.push(
+        "0.04 0.47 0.34 rg BT /F2 9 Tf 42 " +
+          (noteY - 38) +
+          " Td (" +
+          pdfEsc(estimateReview) +
           ") Tj ET"
       );
 
@@ -1483,6 +1493,7 @@
         "Créneau souhaité : " + document.getElementById("hidden-creneau").value, "",
         document.getElementById("hidden-prestations").value,
         document.getElementById("hidden-parrainage").value, "",
+        estimateNotice + " " + estimateReview,
         "Prix et rendez-vous à confirmer avec Guillaume. TVA non applicable, art. 293 B du CGI."
       ].join("\n");
       document.body.classList.add("printing-quote");
