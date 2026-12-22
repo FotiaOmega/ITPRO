@@ -34,6 +34,14 @@ jobs:
       # Même commande que Workers Builds après la fusion : une erreur ici bloquerait la mise en ligne.
       - name: Paquet de publication Cloudflare
         run: npm run build:cloudflare
+      - name: Vérification du commit dans le paquet
+        run: |
+          stamp=$(cat dist-cloudflare/.build-commit)
+          head=$(git rev-parse HEAD)
+          if [ "$stamp" != "$head" ]; then
+            echo "::error::dist-cloudflare/ périmé (build $stamp, HEAD $head)"
+            exit 1
+          fi
       - name: Navigateur Playwright
         run: npx playwright install --with-deps chromium
       - name: Tests end-to-end
