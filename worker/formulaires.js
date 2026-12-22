@@ -72,8 +72,10 @@ async function permettre(env, cle, maximum, dureeS, siPanne) {
   if (!env.FILE) return siPanne;
   try {
     const maintenant = Date.now();
+    // Lecture hors du bloc suivant : si KV ne répond pas, c'est `siPanne` qui décide, jamais une nouvelle fenêtre.
+    const brut = await env.FILE.get(cle);
     let compteur = null;
-    try { compteur = JSON.parse(await env.FILE.get(cle)); } catch { /* valeur illisible : nouvelle fenêtre */ }
+    try { compteur = JSON.parse(brut); } catch { /* valeur illisible : nouvelle fenêtre */ }
     // Ancien format (simple nombre) ou fenêtre échue : on repart de zéro.
     const enCours = compteur && Number.isSafeInteger(compteur.n) && Number.isSafeInteger(compteur.fin) && compteur.fin > maintenant;
     const n = enCours ? compteur.n : 0;

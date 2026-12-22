@@ -162,6 +162,17 @@ describe("accusé de réception au client", () => {
     expect(r.status).toBe(200);
     expect(envois.map(e => e.corps.to[0].email)).toEqual([base.EMAIL_DESTINATAIRE]);
   });
+
+  it("si seule la lecture des compteurs échoue, la demande part mais aucun accusé (pas de garde-fou, pas d'accusé)", async () => {
+    brevo(201);
+    const kv = faireKV();
+    kv.get = async () => { throw new Error("lecture KV en panne"); };
+    for (let i = 0; i < 3; i++) {
+      const r = await traiterFormulaire(requete(rdv), { ...base, FILE: kv });
+      expect(r.status).toBe(200);
+    }
+    expect(envois.map(e => e.corps.to[0].email)).toEqual(Array(3).fill(base.EMAIL_DESTINATAIRE));
+  });
 });
 
 describe("file d’attente en cas d’échec d’envoi", () => {

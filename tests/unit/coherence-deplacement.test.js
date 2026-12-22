@@ -32,17 +32,47 @@ describe("Rixheim : le texte du site suit le simulateur", () => {
     .replace(/<[^>]+>/g, " ")
     .replace(/&amp;/g, "&");
 
-  it("aucune page n'annonce 10 € de déplacement pour une commune que le simulateur met à 0 €", () => {
-    // Bartenheim est le point de départ cité partout (« depuis Bartenheim ») : seules les autres communes sont contrôlées.
-    const offertes = [...new Set(COMMUNES.filter(c => c[2] === "68" && c[0] !== "Bartenheim").map(c => c[0]))]
-      .filter(nom => fraisSimulateur(nom, COMMUNES.find(c => c[0] === nom && c[2] === "68")[1]).frais === 0);
-    expect(offertes).toEqual(expect.arrayContaining(["Rixheim", "Habsheim", "Saint-Louis", "Sierentz"]));
-    const noms = offertes.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-    const faute = new RegExp(`(?<![\\p{L}-])(?:${noms})(?![\\p{L}-])[^.\n()]{0,100}\\b10\\s*€|\\b10\\s*€[^.\n()]{0,100}(?<![\\p{L}-])(?:${noms})(?![\\p{L}-])`, "gu");
-    const fautives = [];
-    for (const f of readdirSync("site").filter(n => n.endsWith(".html"))) {
-      for (const m of texteParBloc(f).matchAll(faute)) fautives.push(`${f} : ${m[0].replace(/ +/g, " ")}`);
+  // Bartenheim est le point de départ cité partout (« depuis Bartenheim ») : seules les autres communes sont contrôlées.
+  const offertes = [...new Set(COMMUNES.filter(c => c[2] === "68" && c[0] !== "Bartenheim").map(c => c[0]))]
+    .filter(nom => fraisSimulateur(nom, COMMUNES.find(c => c[0] === nom && c[2] === "68")[1]).frais === 0);
+  const noms = offertes.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  const commune = `(?<![\\p{L}-])(?:${noms})(?![\\p{L}-])`;
+  const directe = new RegExp(`${commune}[^.\n()]{0,100}\\b10\\s*€|\\b10\\s*€[^.\n()]{0,100}${commune}`, "gu");
+
+  /**
+   * Passages d'un texte (une ligne par bloc) qui associent 10 € à une commune à déplacement offert.
+   * Une liste entre parenthèses suit le dernier montant annoncé avant elle dans la phrase, sinon le premier après elle.
+   */
+  function fautes(texte) {
+    const trouvees = [...texte.matchAll(directe)].map(m => m[0]);
+    for (const phrase of texte.split(/\n|(?<=[.?!])\s/)) {
+      for (const liste of phrase.matchAll(/\(([^()]*)\)/g)) {
+        if (!new RegExp(commune, "u").test(liste[1])) continue;
+        const montants = s => [...s.matchAll(/(\d+)\s*€/g)].map(m => Number(m[1]));
+        const avant = montants(phrase.slice(0, liste.index)), dedans = montants(liste[1]), apres = montants(phrase.slice(liste.index + liste[0].length));
+        if (!dedans.length && (avant.at(-1) ?? apres[0]) === 10) trouvees.push(phrase);
+      }
     }
+    return trouvees.map(s => s.replace(/\s+/g, " ").trim());
+  }
+
+  it("le contrôle repère les anciennes annonces fautives, listes entre parenthèses comprises", () => {
+    expect(offertes).toEqual(expect.arrayContaining(["Rixheim", "Habsheim", "Saint-Louis", "Sierentz"]));
+    for (const fautive of [
+      "16 à 30 km (Mulhouse, Rixheim…) : +10 €",
+      "Déplacement : + 10 € fixe Mulhouse, Rixheim, Riedisheim, Sausheim, Illzach, Kingersheim…",
+      "L'agglomération mulhousienne (Mulhouse, Rixheim, Riedisheim) profite d'un forfait déplacement unique de +10 € aller-retour.",
+      "Le déplacement est offert (0 €) à 15 km ou moins de Bartenheim (Saint-Louis, Habsheim) et de +10 € sur Mulhouse / Sausheim / Rixheim."
+    ]) expect(fautes(fautive), fautive).not.toEqual([]);
+    for (const juste of [
+      "16 à 30 km (Mulhouse, Sausheim…) : +10 €",
+      "Le déplacement est offert (0 €) à 15 km ou moins de Bartenheim (Saint-Louis, Habsheim, Rixheim) et de +10 € sur Mulhouse / Sausheim.",
+      "L'agglomération (Mulhouse, Riedisheim) profite d'un forfait de +10 € aller-retour (et 0 € à Habsheim et à Rixheim, qui restent à 15 km ou moins)."
+    ]) expect(fautes(juste), juste).toEqual([]);
+  });
+
+  it("aucune page n'annonce 10 € de déplacement pour une commune que le simulateur met à 0 €", () => {
+    const fautives = readdirSync("site").filter(n => n.endsWith(".html")).flatMap(f => fautes(texteParBloc(f)).map(p => `${f} : ${p}`));
     expect(fautives).toEqual([]);
   });
 });

@@ -7,6 +7,7 @@
 
 ### Corrigé
 - Formulaires du site et connexion à l'espace client (D-030) : si le script anti-robot de Cloudflare ne répond pas en 10 secondes, le message s'affiche et le bouton redevient utilisable ; un nouvel essai fonctionne sans recharger la page.
+- Formulaires : la durée des limites anti-abus court depuis la première demande et n'est plus prolongée par les suivantes ; si les compteurs sont illisibles à cause d'une panne de stockage, aucun accusé de réception ne part.
 - `.gitignore` : fichiers de clés privées et `.dev.vars` ignorés.
 
 ## 2026-12-18
