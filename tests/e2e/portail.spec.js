@@ -190,15 +190,34 @@ for (const [cas, finir] of Object.entries(FINS)) {
   });
 }
 
-test("la fin de session est visible même pour un client arrivé en bas de son dossier", async ({ page }) => {
+/** Petit iPhone, vingt interventions, client arrivé en bas de la page. */
+async function lireLeBasDuDossier(page) {
   await page.setViewportSize({ width: 375, height: 553 });
-  await page.clock.install();
   const visite = { date: "2026-10-05", time: "", state: "fini", remote: false, label: "Dépannage", amount: 6500, paid: true };
   await portail.publier({ visits: Array(20).fill(visite) });
   await saisirCode(page, await demanderCode(page));
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+}
+test("la fin de session est visible même pour un client arrivé en bas de son dossier", async ({ page }) => {
+  await page.clock.install();
+  await lireLeBasDuDossier(page);
   terminerSession();
   await page.clock.runFor(61_000);
+  await expect(page.getByRole("alert")).toBeInViewport({ ratio: 1 });
+});
+
+test("la fin de session reste visible si l'onglet est rechargé depuis le bas du dossier", async ({ page }) => {
+  await lireLeBasDuDossier(page);
+  terminerSession();
+  // L'icône arrive en dernier : le navigateur remet l'ancienne position en fin de chargement, donc après le message.
+  let liberer;
+  const icone = new Promise(ok => { liberer = ok; });
+  await page.route(origine + "/favicon.svg", async route => { await icone; await route.fallback(); });
+  const chargement = page.reload();
+  await expect(page.getByRole("alert")).toBeVisible();
+  liberer();
+  await chargement;
+  await page.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))));
   await expect(page.getByRole("alert")).toBeInViewport({ ratio: 1 });
 });
 

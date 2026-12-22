@@ -111,6 +111,8 @@
 		finally { attente = false; }
 	}
 	onMount(() => {
+		// Au rechargement, Safari remettrait l'ancienne position après coup et cacherait le message de fin de session.
+		history.scrollRestoration = 'manual';
 		void lire();
 		function couvrir() {
 			if (etape === 'compte') { ++generation; clearTimeout(minuterie); session = null; etape = 'chargement'; }
