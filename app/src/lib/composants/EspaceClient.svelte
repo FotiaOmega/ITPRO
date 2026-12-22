@@ -1,19 +1,19 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import Champ from './Champ.svelte';
-	import { formatEuros, formatDate } from '../format.ts';
+	import { formatEuros, formatDate, formatJour } from '../format.ts';
 	import { config } from '../../../../partage/catalogue.json';
 
 	const statuts = { plan: 'Planifiée', actif: 'En cours', fini: 'Terminée', devis: 'Devis', annule: 'Annulée' };
 	type Visite = { date: string; time: string; remote: boolean; state: keyof typeof statuts; amount: number; label: string; paid: boolean };
 	type Session = { visits: Visite[]; updated: number; expires: number };
 	type AntiRobot = { jeton: (form: HTMLFormElement) => Promise<string>; reinitialiser: (form: HTMLFormElement) => void };
-	const date = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', dateStyle: 'long' });
 	let etape = $state<'chargement'|'email'|'code'|'compte'|'indisponible'>('chargement');
 	let email = $state(''), erreur = $state(''), attente = $state(false);
 	let session = $state<Session | null>(null);
 	let minuterie: ReturnType<typeof setTimeout>;
 	let generation = 0;
+	const miseAJour = $derived(new Date(session?.updated || NaN));
 	const groupes = $derived([
 		{ nom: 'Mes rendez-vous', items: session?.visits.filter(v => v.state === 'plan' || v.state === 'actif').reverse() },
 		{ nom: 'Mes devis', items: session?.visits.filter(v => v.state === 'devis') },
@@ -131,7 +131,7 @@
 <main id="contenu" tabindex="-1">
 	{#if etape === 'compte' && session}
 		<h1>Mon espace client</h1>
-		<p class="aide">Mis à jour le {formatDate(new Date(session.updated))}</p>
+		{#if !Number.isNaN(miseAJour.getTime())}<p class="aide">Mis à jour le {formatDate(miseAJour)}</p>{/if}
 		{#if !session.visits.length}
 			<p>Aucune intervention pour le moment.</p>
 			<a href="https://itpro68.com/#simulateur">Estimer une prestation</a>
@@ -141,9 +141,10 @@
 				<section>
 					<h2>{groupe.nom}</h2>
 					{#each groupe.items as v}
+						{@const jour = formatJour(v.date)}
 						<article>
 							<div><h3>{v.label}</h3>
-								<p>{date.format(new Date(v.date + 'T12:00:00Z'))}{v.state === 'devis' ? '' : ' à ' + v.time} · {v.remote ? 'À distance' : 'Sur place'}</p>
+								<p>{jour || 'Date à préciser'}{jour && v.time && v.state !== 'devis' ? ' à ' + v.time : ''} · {v.remote ? 'À distance' : 'Sur place'}</p>
 								<p class="statut">{statuts[v.state]}{v.paid ? ' · Réglée' : v.state === 'fini' && v.amount ? ' · À régler' : ''}</p>
 							</div>
 							{#if v.state !== 'annule'}<strong>{v.amount || v.state !== 'devis' ? formatEuros(v.amount) : 'À préciser'}</strong>{/if}

@@ -78,3 +78,35 @@ test("un client reçoit son code, voit son dossier et se déconnecte", async ({ 
   await expect(page.getByLabel("Adresse e-mail")).toBeVisible();
   expect(await context.cookies(origine)).toEqual([]);
 });
+
+// 1. Dates invalides
+test("une date ou une heure illisible n'empêche pas d'afficher le reste du dossier", async ({ page }) => {
+  const erreurs = [];
+  page.on("pageerror", e => erreurs.push(e.message));
+  const visite = { date: "2026-12-30", time: "15:00", state: "plan", remote: false, amount: 6500, paid: false };
+  await portail.publier({ visits: [
+    { ...visite, label: "Complète" }, { ...visite, label: "Sans heure", time: undefined },
+    { ...visite, label: "Sans date", date: undefined }, { ...visite, label: "Vide", date: "" }, { ...visite, label: "Impossible", date: "2026-02-30" }
+  ] });
+  await saisirCode(page, await demanderCode(page));
+  const ligne = label => page.getByRole("article").filter({ hasText: label });
+  await expect(ligne("Complète")).toContainText("30 décembre 2026 à 15:00 · Sur place");
+  await expect(ligne("Sans heure")).toContainText("30 décembre 2026 · Sur place");
+  for (const label of ["Sans date", "Vide", "Impossible"]) await expect(ligne(label)).toContainText("Date à préciser · Sur place");
+  expect(erreurs).toEqual([]);
+});
+
+/** Réponse écrite à la main, pour des valeurs que le Worker ne produit pas. */
+const repondre = (page, reste) => page.route("**/api/espace/session", route => route.fulfill({
+  json: { visits: [{ label: "Wi-Fi", date: "2026-12-30", time: "15:00", state: "fini", amount: 6500, paid: true }], ...reste }
+}));
+
+test("une date de mise à jour illisible n'empêche pas d'afficher le dossier", async ({ page }) => {
+  const erreurs = [];
+  page.on("pageerror", e => erreurs.push(e.message));
+  await repondre(page, { updated: "illisible", expires: Date.now() + 1800_000, remaining: 1800_000 });
+  await page.goto(origine + "/compte");
+  await expect(page.getByRole("article")).toContainText("Wi-Fi");
+  await expect(page.getByText("Mis à jour le")).toHaveCount(0);
+  expect(erreurs).toEqual([]);
+});

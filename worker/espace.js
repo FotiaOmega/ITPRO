@@ -22,6 +22,13 @@ function reponse(status, objet = {}, cookies = []) {
   for (const valeur of cookies) headers.append("Set-Cookie", valeur);
   return Response.json(objet, { status, headers });
 }
+// Un jour ou une heure illisible devient vide au lieu de bloquer tout le dossier : le portail affiche « Date à préciser »
+// sans le jour, et le jour seul sans l'heure.
+function jour(texte) {
+  const d = new Date(texte + "T12:00:00Z");
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === texte ? texte : "";
+}
+const heure = texte => (/^([01]\d|2[0-3]):[0-5]\d$/.test(texte) ? texte : "");
 async function corps(r, max) {
   const flux = r.body?.getReader();
   if (!flux || Number(r.headers.get("content-length")) > max) return null;
@@ -180,6 +187,8 @@ export class EspaceClient {
       return reponse(200, {}, [cookie(SESSION, "", 0), cookie(DEFI, "", 0)]);
     }
     const d = this.ligne("SELECT d.visites,d.maj,s.fin FROM dossiers d JOIN sessions s ON d.id=s.dossier WHERE s.id=? AND s.fin>? AND d.fin>?", id, Date.now(), Date.now());
-    return d ? reponse(200, { visits: JSON.parse(d.visites), updated: d.maj, expires: d.fin }) : reponse(401);
+    if (!d) return reponse(401);
+    const visits = JSON.parse(d.visites).map(v => ({ ...v, date: jour(v.date), time: heure(v.time) }));
+    return reponse(200, { visits, updated: d.maj, expires: d.fin });
   }
 }

@@ -150,3 +150,24 @@ it("une nouvelle demande immédiate conserve le premier code", async () => {
   expect(messages).toHaveLength(1);
   expect((await c.verifier()).status).toBe(200);
 });
+
+// Lot 2B (D-041)
+const session = async cookie => { const r = await appel("session", null, cookie); return { statut: r.status, ...await r.json() }; };
+
+it("rend vides les dates et les heures illisibles, y compris dans un dossier enregistré avant ce contrôle", async () => {
+  const dates = { "2026-12-30": "2026-12-30", "2024-02-29": "2024-02-29", "2026-02-29": "", "2026-02-30": "", "2026-13-01": "", "2026-12-30T10:00": "", "2026-12": "", demain: "", "": "" };
+  const heures = { "15:00": "15:00", "00:00": "00:00", "23:59": "23:59", "24:00": "", "9:00": "", "12:60": "", midi: "", "": "" };
+  const visites = [
+    ...Object.keys(dates).map(date => ({ date, time: "15:00" })), ...Object.keys(heures).map(time => ({ date: "2026-12-30", time })),
+    { label: "sans date ni heure" }, { date: null, time: null }, { date: 20261230, time: 1500 }
+  ];
+  await publier({ visits: visites });
+  const biscuitSession = biscuit(await (await connexion()).verifier());
+  const lues = async () => (await session(biscuitSession)).visits.map(v => [v.date, v.time]);
+  const attendues = [
+    ...Object.values(dates).map(date => [date, "15:00"]), ...Object.values(heures).map(time => ["2026-12-30", time]), ["", ""], ["", ""], ["", ""]
+  ];
+  expect(await lues()).toEqual(attendues);
+  db.prepare("UPDATE dossiers SET visites=?").run(JSON.stringify(visites));
+  expect(await lues()).toEqual(attendues);
+});
