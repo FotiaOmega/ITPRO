@@ -1,4 +1,5 @@
 import { envoyerBrevo, verifierAntiRobot } from "./formulaires.js";
+import { lireCorps } from "./corps.js";
 
 const ORIGINE = "https://espace.itpro68.com";
 const CLE_MANAGER = "BJU/EJkpm9Mo1Uj2jHZdx1A+LvSC27+0uRQxTxg3ZuWjFd0iWf/4KPTYuKwG8iW8di7UPrMu3mo8b8UThvxzMe0="; // Vérification uniquement. Clé de signature dans Sites.
@@ -43,19 +44,6 @@ function jour(texte) {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === texte ? texte : "";
 }
 const heure = texte => (/^([01]\d|2[0-3]):[0-5]\d$/.test(texte) ? texte : "");
-async function corps(r, max) {
-  const flux = r.body?.getReader();
-  if (!flux || Number(r.headers.get("content-length")) > max) return null;
-  const octets = new Uint8Array(max);
-  let n = 0;
-  for (;;) {
-    const { value, done } = await flux.read();
-    if (done) return new TextDecoder().decode(octets.subarray(0, n));
-    if (value.length > max - n) { void flux.cancel().catch(() => {}); return null; }
-    octets.set(value, n);
-    n += value.length;
-  }
-}
 
 // Sur le domaine public, uniquement les routes prévues. Aucun en-tête d'identité du navigateur.
 export async function espace(r, env) {
@@ -70,7 +58,7 @@ export async function espace(r, env) {
   try {
     if (action === "code") {
       if (!env.TURNSTILE_SECRET || !env.BREVO_API_KEY || !env.EMAIL_EXPEDITEUR) return reponse(503);
-      const brut = await corps(r, 4096);
+      const brut = await lireCorps(r, 4096);
       if (!brut) return reponse(400);
       let data;
       try { data = JSON.parse(brut); } catch { return reponse(400); }
@@ -115,7 +103,7 @@ export class EspaceClient {
   async manager(r) {
     const sig = r.headers.get("x-itpro-signature");
     if (!sig || sig.length !== 88) return reponse(403);
-    const texte = await corps(r, 65536);
+    const texte = await lireCorps(r, 65536);
     if (!texte) return reponse(413);
     let data;
     try {
@@ -171,7 +159,7 @@ export class EspaceClient {
   async verifier(r) {
     const secret = lireCookie(r, DEFI);
     let code;
-    try { code = JSON.parse(await corps(r, 256)).code; } catch { return reponse(400); }
+    try { code = JSON.parse(await lireCorps(r, 256)).code; } catch { return reponse(400); }
     if (!secret || typeof code !== "string" || !/^\d{8}$/.test(code)) return reponse(401);
     const jeton = alea();
     const [id, preuve, session] = await Promise.all([empreinte(secret), empreinte(secret + ":" + code), empreinte(jeton)]);
