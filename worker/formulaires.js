@@ -60,14 +60,24 @@ async function empreinte(texte) {
 
 /**
  * Compteur approximatif dans KV (la cohérence différée de KV suffit pour une limite d'abus).
+ * Fenêtre fixe : l'échéance est fixée à la première demande et recopiée telle quelle à chaque incrément. Une
+ * demande de plus ne repousse donc jamais la remise à zéro (avec une durée de vie relancée à chaque écriture, un
+ * trafic régulier finissait par atteindre le plafond sans jamais repartir de zéro).
  * Renvoie vrai si l'action est permise, faux sinon, et `siPanne` si KV est indisponible (quota atteint, panne).
  */
 async function permettre(env, cle, maximum, dureeS, siPanne) {
   if (!env.FILE) return siPanne;
   try {
-    const actuel = Number(await env.FILE.get(cle)) || 0;
-    if (actuel >= maximum) return false;
-    await env.FILE.put(cle, String(actuel + 1), { expirationTtl: Math.max(60, dureeS) });
+    const maintenant = Date.now();
+    let compteur = null;
+    try { compteur = JSON.parse(await env.FILE.get(cle)); } catch { /* valeur illisible : nouvelle fenêtre */ }
+    // Ancien format (simple nombre) ou fenêtre échue : on repart de zéro.
+    const enCours = compteur && Number.isSafeInteger(compteur.n) && Number.isSafeInteger(compteur.fin) && compteur.fin > maintenant;
+    const n = enCours ? compteur.n : 0;
+    const fin = enCours ? compteur.fin : maintenant + dureeS * 1000;
+    if (n >= maximum) return false;
+    // KV refuse une durée de vie de moins de 60 s : l'échéance enregistrée fait foi à la lecture.
+    await env.FILE.put(cle, JSON.stringify({ n: n + 1, fin }), { expirationTtl: Math.max(60, Math.ceil((fin - maintenant) / 1000)) });
     return true;
   } catch {
     return siPanne;
