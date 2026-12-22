@@ -2,6 +2,14 @@
 
 ## 2026-12-22
 
+### Espace client (D-041)
+- Connexion depuis un iPhone : le portail refusait la demande de code envoyée par Safari, à cause d'un en-tête trop strict (`Referrer-Policy: no-referrer`). Le code est maintenant envoyé.
+- Une date ou une heure absente ou impossible n'empêche plus d'afficher le dossier. Sans date, la visite indique « Date à préciser » ; sans heure, elle indique le jour seul.
+- Si Safari recharge l'onglet pendant la lecture du code dans Mail, la page reprend à la saisie du code. Ni l'adresse e-mail ni le code ne sont gardés dans le navigateur.
+- À la fin des 30 minutes, un message explique que la session est terminée et comment retrouver son dossier. Une horloge d'appareil en avance ne ferme plus le dossier dès l'ouverture.
+- iPhone : plus de majuscule ni de correction automatiques dans le champ e-mail ; installation sur l'écran d'accueil avec l'icône et le nom ITPRO68. Les consignes affichées ne supposent plus un navigateur visible.
+- Toutes les réponses écrites par le portail portent `Cache-Control: private, no-store` et les en-têtes de sécurité du site. Le portail et les adresses techniques du Worker portent `X-Robots-Tag: noindex, nofollow` ; le `robots.txt` du portail laisse les moteurs lire cette consigne.
+
 ### Conformité (D-040)
 - Nouvelle page « Conditions générales et mentions légales » (`conditions.html`) : mentions légales, devis, paiement, droit de rétractation de 14 jours et formulaire officiel, intervention avant ce délai, garanties légales, médiation, Club et professionnels. Lien dans le pied de page de toutes les pages.
 - Mention de TVA unique partout : « TVA non applicable, art. 293 B du CGI » (pages, simulateur, PDF et impression du pré-devis, accusé de réception, application). Elle se règle à un seul endroit, `mentionTva` dans `partage/catalogue.json`.
