@@ -190,6 +190,7 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Mise en service en deux temps : fusion et publication d'abord (le site envoie le jeton, le Worker ne l'exige pas encore), puis ajout du secret `TURNSTILE_SECRET` dans Cloudflare, pour ne refuser aucune page restée ouverte.
 - CSP : `script-src` et `frame-src` autorisent `https://challenges.cloudflare.com`. Confidentialité : Turnstile mentionné chez Cloudflare (données techniques du navigateur et adresse IP, sans cookie publicitaire).
 - Risque accepté : un visiteur dont le navigateur bloque Turnstile ne peut plus envoyer le formulaire en ligne ; le message d'erreur l'invite à appeler.
+- 2026-12-22 (audit, phase 9) : si le script de Cloudflare ne répond pas en 10 secondes, le site et le portail renoncent pour cet essai, affichent leur message et rendent le bouton. Un script arrivé en retard sert à l'essai suivant ; un script en échec est redemandé sans recharger la page.
 - 2026-12-22 (audit, phase 9) : contrôle obligatoire. Le secret est en place dans Cloudflare depuis la mise en service ; s'il disparaît (rotation, nouvel environnement), les formulaires répondent 503 et le journal nomme le secret manquant, au lieu d'accepter toutes les demandes sans contrôle. Le portail (`worker/espace.js`) le faisait déjà. À savoir : tout environnement de test ou de préproduction doit définir ce secret (clés de test publiques de Turnstile).
 - Statut : À valider (Guillaume, demande « Commencer les trois », 2026-12-16).
 
