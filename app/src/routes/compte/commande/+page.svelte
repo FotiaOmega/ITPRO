@@ -30,7 +30,7 @@
 				<tr><td>Déplacement — {data.devis.commune.nom} ({data.devis.commune.cp})</td><td>{formatEuros(data.devis.trajetCentimes)}</td></tr>
 			{/if}
 		</tbody>
-		<tfoot><tr><th scope="row">Total TTC (TVA non applicable, art. 293 B du CGI)</th><td>{data.devis.totalCentimes === null ? 'Sur devis' : formatEuros(data.devis.totalCentimes)}</td></tr></tfoot>
+		<tfoot><tr><th scope="row">Total TTC ({data.mentionTva})</th><td>{data.devis.totalCentimes === null ? 'Sur devis' : formatEuros(data.devis.totalCentimes)}</td></tr></tfoot>
 	</table>
 	{#if data.devis.totalCentimes !== null}
 		<p>Le paiement se fait sur la page sécurisée de notre prestataire Stripe. Vos coordonnées bancaires ne nous sont jamais transmises.</p>

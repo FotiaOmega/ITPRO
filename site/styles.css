@@ -419,7 +419,7 @@ button, .btn, .pill, .tool-tabs, .audience-switch, .brand, .header-cta { max-wid
 button, .btn { text-align: center; }
 .btn > svg, .brand > svg { flex: none; }
 .desktop-nav a, footer a, .breadcrumb a, .tech-meta a, .check-list a { display: inline-flex; min-height: 44px; align-items: center; max-width: 100%; }
-main p a, footer a, .tech-meta a, .check-list a { text-decoration: underline; text-underline-offset: 0.18em; }
+main p a, footer a, .tech-meta a, .check-list a, .legal-copy a { text-decoration: underline; text-underline-offset: 0.18em; }
 :is(a,button):focus-visible { outline: 3px solid var(--text-main); box-shadow: 0 0 0 2px var(--bg-page); }
 :where(.btn,.tool-tab,.step-tab,.chip-btn,.filter-btn,.burger-btn,.city-link-pill) { min-width: 44px; }
 .skip-link:focus { position: fixed; }
