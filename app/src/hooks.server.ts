@@ -6,6 +6,20 @@ import { contexte, COOKIE_SESSION } from '#lib/server/contexte.ts';
 
 // Toute requête qui modifie quelque chose est limitée par adresse IP (anti force brute / spam).
 const limiteurEcritures = creerLimiteur({ limite: 30, fenetreMs: 60_000 });
+// Webhook Stripe : quota à part. Chaque appel est déjà authentifié par sa signature ; le compter avec les visiteurs
+// ferait refuser des événements de paiement (429) dès que le quota commun est atteint, surtout derrière un proxy.
+const CHEMIN_WEBHOOK_STRIPE = '/webhooks/stripe';
+const limiteurWebhooks = creerLimiteur({ limite: 300, fenetreMs: 60_000 });
+
+// Derrière un proxy, sans ADDRESS_HEADER, tous les visiteurs ont l'adresse du proxy et partagent un seul compteur.
+let adresseVerifiee = false;
+function verifierAdresseConfiguree() {
+	if (adresseVerifiee) return;
+	adresseVerifiee = true;
+	if (process.env.NODE_ENV === 'production' && !process.env.ADDRESS_HEADER) {
+		journal.avertissement('ADDRESS_HEADER absent : la limite de débit compte l’adresse de la connexion directe (celle du proxy s’il y en a un)');
+	}
+}
 
 const ENTETES_SECURITE: Record<string, string> = {
 	'Strict-Transport-Security': 'max-age=31536000',
@@ -29,7 +43,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.requeteId = randomUUID();
 
 	if (event.request.method !== 'GET' && event.request.method !== 'HEAD') {
-		const decision = limiteurEcritures.autoriser(adresseClient(event));
+		verifierAdresseConfiguree();
+		const limiteur = event.url.pathname === CHEMIN_WEBHOOK_STRIPE ? limiteurWebhooks : limiteurEcritures;
+		const decision = limiteur.autoriser(adresseClient(event));
 		if (!decision.autorise) {
 			journal.avertissement('limite de débit atteinte', { requeteId: event.locals.requeteId, route: event.route.id });
 			return new Response('Trop de demandes. Réessayez dans une minute.', {

@@ -42,6 +42,15 @@ test('au-delà de 30 envois par minute, la même adresse est freinée (429)', as
 	expect((await request.post('/sante', { headers: { ...memeSite, 'x-forwarded-for': ip() } })).status()).not.toBe(429);
 });
 
+test('le webhook Stripe a son propre quota : 40 appels de suite ne sont pas freinés par la limite des visiteurs', async ({ request }) => {
+	const adresse = ip();
+	const statuts: number[] = [];
+	for (let i = 0; i < 40; i++)
+		statuts.push((await request.post('/webhooks/stripe', { headers: { 'content-type': 'application/json', 'x-forwarded-for': adresse }, data: '{}' })).status());
+	// Sans signature valide, chaque appel est refusé (400), mais jamais par la limite de débit (429).
+	expect(statuts.every((s) => s === 400)).toBe(true);
+});
+
 test('une page inconnue renvoie 404 sans détail technique', async ({ page }) => {
 	const r = await page.goto('/inexistante');
 	expect(r?.status()).toBe(404);

@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type pg from 'pg';
 import type { Envoyer } from '../courriel.ts';
 import { enTransaction } from '../db.ts';
+import { creerLimiteCourriels } from './limite-courriels.ts';
 
 export const DUREE_SESSION_JOURS = 30;
 const VALIDITE_VERIFICATION_MS = 48 * 3600_000;
@@ -39,6 +40,9 @@ export function creerServiceComptes({ pool, envoyer, origine, maintenant = () =>
 	const echecs = new Map<string, number[]>();
 	// Hachage factice : un compte inconnu coûte le même temps qu'un compte existant (pas de révélation par la durée).
 	const hacheFactice = hash('mot de passe factice', ARGON2);
+
+	// Plafond d'e-mails par adresse : un refus ne change jamais la réponse donnée au visiteur.
+	const courriels = creerLimiteCourriels(() => maintenant().getTime());
 
 	const recentsEchecs = (email: string) => (echecs.get(email) ?? []).filter((t) => t > maintenant().getTime() - FENETRE_ECHECS_MS);
 
@@ -78,8 +82,11 @@ export function creerServiceComptes({ pool, envoyer, origine, maintenant = () =>
 			if (faiblesse) return { ok: false, erreur: faiblesse } as const;
 			const hache = await hash(motDePasse, ARGON2);
 			const { rows } = await pool.query('insert into utilisateurs (email, mot_de_passe_hache) values ($1, $2) on conflict (email) do nothing returning id', [email, hache]);
-			if (rows[0]) await envoyerVerification(rows[0].id, email);
-			else
+			if (rows[0]) {
+				// Compte tout juste créé : le lien part toujours (sans lui, le compte resterait inutilisable) et compte dans le plafond.
+				courriels.permettre('inscription', email);
+				await envoyerVerification(rows[0].id, email);
+			} else if (courriels.permettre('inscription', email))
 				await envoyer({
 					a: email,
 					sujet: 'Tentative d’inscription — ITPRO68',
@@ -134,7 +141,7 @@ export function creerServiceComptes({ pool, envoyer, origine, maintenant = () =>
 		async demanderReinitialisation(emailSaisi: string) {
 			const email = normaliserEmail(emailSaisi);
 			const { rows } = await pool.query('select id from utilisateurs where email = $1', [email]);
-			if (!rows[0]) return;
+			if (!rows[0] || !courriels.permettre('reinitialisation', email)) return;
 			const lien = await creerJetonEmail(pool, rows[0].id, 'reinitialisation');
 			await envoyer({
 				a: email,
