@@ -38,6 +38,8 @@ test.describe("menu mobile au clavier", () => {
       const liens = await page.locator("#mobile-drawer a").evaluateAll(as => as.map(a => a.href));
       for (const href of liens) {
         const url = new URL(href);
+        // L'espace client est un autre domaine (D-035) : le serveur local ne le sert pas, on vérifie seulement l'adresse.
+        if (!href.startsWith("http://127.0.0.1:4173")) { expect(href).toBe("https://espace.itpro68.com/connexion"); continue; }
         const r = await page.request.get(url.pathname);
         expect(r.status(), `${chemin} → ${href}`).toBe(200);
         if (url.hash) expect(await r.text(), `${chemin} → ${href}`).toContain(`id="${url.hash.slice(1)}"`);
