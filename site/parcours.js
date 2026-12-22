@@ -46,8 +46,13 @@
       });
       if (!response.ok) throw new Error();
       callback.reset();
-      result.className = "alert-box alert-success";
-      result.textContent = "Demande transmise. Guillaume vous rappellera au numéro indiqué.";
+      // 202 : demande gardée en file par le Worker, pas encore transmise à Guillaume.
+      const enAttente = response.status === 202;
+      result.className = "alert-box " + (enAttente ? "conflict-notice visible" : "alert-success");
+      result.textContent = enAttente
+        ? "Votre demande est enregistrée, mais pas encore transmise à Guillaume. L’envoi reprend automatiquement\u00a0: " +
+          "inutile de la renvoyer. Pour une urgence, appelez le " + document.querySelector('[data-config="phoneDisplay"]').textContent + "."
+        : "Demande transmise. Guillaume vous rappellera au numéro indiqué.";
     } catch (_) {
       result.className = "alert-box alert-error";
       result.textContent = "Envoi non confirmé. Réessayez en ligne ou appelez Guillaume au " +

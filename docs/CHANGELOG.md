@@ -4,9 +4,12 @@
 
 ### Sécurité
 - Formulaires (D-030) : si le secret `TURNSTILE_SECRET` manque, le Worker répond 503 et journalise le nom du secret, au lieu d'accepter les demandes sans contrôle anti-robot.
+- Simulateur (D-024) : le nom, l'entreprise, le téléphone, le parrain et le message du visiteur ne passent plus dans l'adresse du lien WhatsApp. Un bouton « Copier le récapitulatif » permet de les coller dans la conversation.
 
 ### Corrigé
 - Formulaires du site et connexion à l'espace client (D-030) : si le script anti-robot de Cloudflare ne répond pas en 10 secondes, le message s'affiche et le bouton redevient utilisable ; un nouvel essai fonctionne sans recharger la page.
+- File des demandes (D-024) : vingt demandes toujours refusées par Brevo n'empêchent plus les suivantes de partir ni de déclencher leur alerte ; un envoi sans réponse est abandonné au bout de 10 secondes, 30 à la reprise.
+- Formulaires (D-024) : une demande gardée en file n'est plus annoncée comme transmise ; le visiteur lit qu'elle est enregistrée et que l'envoi reprend automatiquement.
 - Formulaires : la durée des limites anti-abus court depuis la première demande et n'est plus prolongée par les suivantes ; si les compteurs sont illisibles à cause d'une panne de stockage, aucun accusé de réception ne part.
 - `.gitignore` : fichiers de clés privées et `.dev.vars` ignorés.
 

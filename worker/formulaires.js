@@ -49,7 +49,8 @@ const uneLigne = valeur => valeur.replace(/\s+/g, " ").trim();
 function reponse(statut, requete, message) {
   const reussi = statut === 200 || statut === 202;
   const html = /text\/html/.test(requete.headers.get("Accept") || "");
-  if (html && reussi) return new Response(null, { status: 303, headers: { Location: "/merci.html" } });
+  // 202 : demande gardée en file, pas encore transmise. La page de confirmation le dit grâce à l'ancre (styles.css).
+  if (html && reussi) return new Response(null, { status: 303, headers: { Location: statut === 202 ? "/merci.html#en-attente" : "/merci.html" } });
   return new Response(JSON.stringify(reussi ? { ok: true } : { ok: false, message }), {
     status: statut,
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
@@ -95,12 +96,14 @@ function boite(email) {
   return `${local.split("+")[0]}@${domaine}`;
 }
 
-export async function envoyerBrevo(env, message) {
+/** `null` si Brevo est injoignable ou ne répond pas à temps : 10 secondes, car la page du visiteur n'en attend que 15. */
+export async function envoyerBrevo(env, message, delai = 10_000) {
   try {
     return await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: { "api-key": env.BREVO_API_KEY, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(message)
+      body: JSON.stringify(message),
+      signal: AbortSignal.timeout(delai)
     });
   } catch {
     return null;
@@ -253,14 +256,30 @@ async function alerterDemandeBloquee(env, demande) {
 }
 
 /**
- * Déclencheur planifié : renvoie les demandes restées en file (20 au plus par passage). Chaque demande est traitée à
- * part : une entrée illisible est retirée, une panne passagère de KV laisse la demande pour le passage suivant, et
- * aucune des deux n'empêche la reprise des autres.
+ * Clés de la file, à tour de rôle : d'abord les demandes jamais reprises, puis celles dont le dernier essai est le plus
+ * ancien ; à égalité, la plus ancienne demande (ordre des clés). La date du dernier essai est dans les métadonnées,
+ * renvoyées avec la liste. Toute la file est lue (KV renvoie 1 000 clés au plus par page).
+ */
+async function clesEnFile(env) {
+  const cles = [];
+  let page;
+  do {
+    page = await env.FILE.list({ prefix: "file:", cursor: page?.cursor });
+    cles.push(...page.keys);
+  } while (page.list_complete === false);
+  const dernierEssai = cle => cle.metadata?.dernierEssai || 0;
+  return cles.sort((a, b) => dernierEssai(a) - dernierEssai(b));
+}
+
+/**
+ * Déclencheur planifié : renvoie les demandes restées en file, 20 au plus par passage et à tour de rôle, pour que des
+ * demandes toujours refusées ne prennent pas la place des autres. Chaque demande est traitée à part : une entrée
+ * illisible est retirée, une panne passagère de KV laisse la demande pour le passage suivant, et aucune des deux
+ * n'empêche la reprise des autres.
  */
 export async function relancerFile(env) {
   if (!env.FILE || !env.BREVO_API_KEY || !env.EMAIL_DESTINATAIRE || !env.EMAIL_EXPEDITEUR) return;
-  const { keys } = await env.FILE.list({ prefix: "file:", limit: REPRISE_MAX });
-  for (const { name } of keys) {
+  for (const { name } of (await clesEnFile(env)).slice(0, REPRISE_MAX)) {
     try {
       await relancerDemande(env, name);
     } catch {
@@ -282,7 +301,9 @@ async function relancerDemande(env, name) {
     await env.FILE.delete(name);
     return;
   }
-  const envoi = await envoyerBrevo(env, demande.message);
+  // Aucun visiteur n'attend : un délai plus long évite de renvoyer, à chaque passage, une demande que Brevo accepte mais
+  // confirme lentement. Vingt demandes et leurs accusés tiennent quand même dans les 15 minutes entre deux passages.
+  const envoi = await envoyerBrevo(env, demande.message, 30_000);
   if (envoi && envoi.ok) {
     await env.FILE.delete(name);
     await envoyerAccuse(env, demande.accuse);
@@ -294,6 +315,6 @@ async function relancerDemande(env, name) {
   }
   // La conservation maximale court depuis la création, pas depuis la dernière tentative.
   const restant = Math.max(60, CONSERVATION_FILE_S - Math.floor((Date.now() - demande.cree) / 1000));
-  await env.FILE.put(name, JSON.stringify(demande), { expirationTtl: restant });
+  await env.FILE.put(name, JSON.stringify(demande), { expirationTtl: restant, metadata: { dernierEssai: Date.now() } });
   if (demande.tentatives === 8) console.error(JSON.stringify({ message: "demande en attente depuis environ 2 h : vérifier Brevo (clé, expéditeur validé)" }));
 }

@@ -537,6 +537,8 @@ noscript, #catalog-error { display: block; text-align: center; padding: 1rem; co
 .full-phone { width: 100%; max-width: 440px; }
 .error-heading { max-width: 780px; margin: 0 auto 2.25rem; text-align: center; }
 .error-lead { margin: 0 auto 1.65rem; }
+/* merci.html : mention affichée seulement si l'adresse porte l'ancre #en-attente, ajoutée par le Worker. */
+#en-attente:not(:target) .if-pending { display: none; }
 .center-actions { justify-content: center; }
 .small-heading { font-size: 1.15rem; }
 .card-caption { color: var(--text-secondary); font-size: 0.93rem; }
@@ -632,7 +634,7 @@ noscript, #catalog-error { display: block; text-align: center; padding: 1rem; co
   .full-phone, .pack-footer .btn:has([data-config="phoneDisplay"]) { flex-wrap: wrap; }
   .share-actions .btn { flex: 1 1 44%; }
   .share-actions button { flex-basis: 100%; }
-  .share-actions .booking-calendar-link { flex-basis: 100%; }
+  .share-actions .booking-calendar-link, #copy-recap { flex-basis: 100%; }
   .legal-head, .install-head { gap: 0.6rem; }
 }
 @media (scripting: none) {
