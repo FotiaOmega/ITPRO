@@ -151,6 +151,8 @@ h3 { font-size: 1.12rem; line-height: 1.32; font-weight: 700; margin-bottom: 0.4
 .filter-btn:hover { border-color: var(--cyan); background: var(--cyan-soft); color: var(--cyan); }
 .pack-card[hidden] { display: none; }
 .pack-footer { margin-top: auto; padding-top: 0.95rem; }
+.pack-footer-split { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pack-footer-split .btn { flex: 1 1 auto; }
 
 .icon-badge { width: 40px; height: 40px; background: none; color: var(--cyan); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.75rem; }
 .icon-badge-emerald { color: var(--emerald); }
