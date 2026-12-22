@@ -123,10 +123,20 @@ test("une date de mise à jour illisible n'empêche pas d'afficher le dossier", 
 });
 
 // 2. Retour depuis Mail et fin de session
+/** Changer d'application masque la page puis la réaffiche. Safari n'envoie alors ni « pagehide » ni « pageshow ». */
+const masquer = (page, masquee) => page.evaluate(valeur => {
+  Object.defineProperty(document, "hidden", { configurable: true, value: valeur });
+  document.dispatchEvent(new Event("visibilitychange"));
+}, masquee);
+/** Quitter la page puis y revenir par l'historique : le navigateur la ressort telle qu'elle était. */
+const revenirParHistorique = page => page.evaluate(() => { for (const nom of ["pagehide", "pageshow"]) dispatchEvent(new PageTransitionEvent(nom)); });
+
 test("revenir de Mail sans rechargement garde l'adresse affichée et la saisie en cours", async ({ page }) => {
   await demanderCode(page);
   await page.getByLabel("Code à 8 chiffres").fill("1234");
-  await page.evaluate(() => { for (const nom of ["pagehide", "pageshow"]) dispatchEvent(new PageTransitionEvent(nom)); });
+  await masquer(page, true);
+  await masquer(page, false);
+  await revenirParHistorique(page);
   await expect(page.getByLabel("Code à 8 chiffres")).toHaveValue("1234");
   await expect(page.getByRole("main")).toContainText(adresse);
 });
@@ -163,10 +173,16 @@ const FINS = {
     await page.clock.runFor(31_000);
   },
   "à la vérification de chaque minute": page => { terminerSession(); return page.clock.runFor(61_000); },
-  "au retour d'une autre application": page => {
+  "au retour d'une autre application": async page => {
+    await masquer(page, true);
+    await expect(page.getByText("Wi-Fi")).toHaveCount(0);
+    await masquer(page, false);
+    await expect(page.getByText("Wi-Fi")).toBeVisible();
+    await masquer(page, true);
     terminerSession();
-    return page.evaluate(() => { for (const nom of ["pagehide", "pageshow"]) dispatchEvent(new PageTransitionEvent(nom)); });
+    await masquer(page, false);
   },
+  "au retour par l'historique": page => { terminerSession(); return revenirParHistorique(page); },
   "dans un onglet rechargé par Safari": page => { terminerSession(); return page.reload(); },
   // En arrière-plan, la page ne doit pas quitter /compte : le message serait perdu si le navigateur recharge l'onglet.
   "dans un onglet laissé en arrière-plan puis rechargé": async page => {
