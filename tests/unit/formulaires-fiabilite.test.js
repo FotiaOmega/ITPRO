@@ -28,10 +28,10 @@ function faireKV() {
 }
 const fichesEnAttente = kv => [...kv.donnees.keys()].filter(k => k.startsWith("file:"));
 
-function requete(champs, ip = "203.0.113.7") {
+function requete(champs, ip = "203.0.113.7", enTetes = {}) {
   return new Request(`${ORIGINE}/envoyer`, {
     method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: ORIGINE, "CF-Connecting-IP": ip },
+    headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: ORIGINE, "CF-Connecting-IP": ip, ...enTetes },
     body: new URLSearchParams(avecJeton(champs)).toString()
   });
 }
@@ -199,6 +199,16 @@ describe("file d’attente en cas d’échec d’envoi", () => {
       expect(await r.json()).toEqual({ ok: true });
       expect(fichesEnAttente(kv), String(panne)).toHaveLength(1);
     }
+  });
+
+  it("sans le script de la page, la confirmation dit que la demande attend encore d'être transmise", async () => {
+    const versPage = async statut => {
+      brevo(statut);
+      const r = await traiterFormulaire(requete(rappel, undefined, { Accept: "text/html" }), { ...base, FILE: faireKV() });
+      return [r.status, r.headers.get("location")];
+    };
+    expect(await versPage(201)).toEqual([303, "/merci.html"]);
+    expect(await versPage(500)).toEqual([303, "/merci.html#en-attente"]);
   });
 
   it("la demande en attente expire au bout de 7 jours (pas de conservation indéfinie)", async () => {

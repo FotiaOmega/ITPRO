@@ -1112,7 +1112,8 @@
     var feedbackBox = document.getElementById("form-feedback");
     var submitBtn = document.getElementById("submit-rdv-btn");
     function feedback(text, success, field) {
-      feedbackBox.className = "alert-box " + (success ? "alert-success" : "alert-error");
+      feedbackBox.className =
+        "alert-box " + (success === "pending" ? "conflict-notice visible" : success ? "alert-success" : "alert-error");
       feedbackBox.textContent = text;
       if (field) {
         field.setAttribute("aria-invalid", "true");
@@ -1189,8 +1190,16 @@
           signal: ctrl ? ctrl.signal : undefined
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
+        // 202 : demande gardée en file par le Worker, pas encore transmise à Guillaume.
+        var pending = res.status === 202;
         if (edits !== submittedEdits || revision !== submittedRevision) {
-          return feedback("Demande initiale transmise. Vos changements depuis l’envoi sont conservés ici. Ils n’ont pas été envoyés.", true);
+          return feedback(
+            (pending
+              ? "Votre demande initiale est enregistrée, mais pas encore transmise à Guillaume. L’envoi reprend automatiquement."
+              : "Demande initiale transmise.") +
+              " Vos changements depuis l’envoi sont conservés ici. Ils n’ont pas été envoyés.",
+            pending ? "pending" : true
+          );
         }
         forgetDraft();
         bookingForm.reset();
@@ -1206,8 +1215,12 @@
         updateSummary();
         goToStep(1, false, false);
         feedback(
-          "Demande transmise à ITPRO68. Guillaume vous recontactera pour confirmer le prix et le rendez-vous.",
-          true
+          pending
+            ? "Votre demande est enregistrée, mais pas encore transmise à Guillaume. L’envoi reprend automatiquement\u00a0: inutile de la renvoyer. Pour une urgence, appelez le " +
+                CFG_PHONE_DISP +
+                "."
+            : "Demande transmise à ITPRO68. Guillaume vous recontactera pour confirmer le prix et le rendez-vous.",
+          pending ? "pending" : true
         );
       } catch (_) {
         feedback(

@@ -8,6 +8,7 @@
 ### Corrigé
 - Formulaires du site et connexion à l'espace client (D-030) : si le script anti-robot de Cloudflare ne répond pas en 10 secondes, le message s'affiche et le bouton redevient utilisable ; un nouvel essai fonctionne sans recharger la page.
 - File des demandes (D-024) : vingt demandes toujours refusées par Brevo n'empêchent plus les suivantes de partir ni de déclencher leur alerte ; un envoi sans réponse est abandonné au bout de 10 secondes, 30 à la reprise.
+- Formulaires (D-024) : une demande gardée en file n'est plus annoncée comme transmise ; le visiteur lit qu'elle est enregistrée et que l'envoi reprend automatiquement.
 - Formulaires : la durée des limites anti-abus court depuis la première demande et n'est plus prolongée par les suivantes ; si les compteurs sont illisibles à cause d'une panne de stockage, aucun accusé de réception ne part.
 - `.gitignore` : fichiers de clés privées et `.dev.vars` ignorés.
 

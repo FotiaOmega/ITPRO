@@ -537,6 +537,8 @@ noscript, #catalog-error { display: block; text-align: center; padding: 1rem; co
 .full-phone { width: 100%; max-width: 440px; }
 .error-heading { max-width: 780px; margin: 0 auto 2.25rem; text-align: center; }
 .error-lead { margin: 0 auto 1.65rem; }
+/* merci.html : mention affichée seulement si l'adresse porte l'ancre #en-attente, ajoutée par le Worker. */
+#en-attente:not(:target) .if-pending { display: none; }
 .center-actions { justify-content: center; }
 .small-heading { font-size: 1.15rem; }
 .card-caption { color: var(--text-secondary); font-size: 0.93rem; }

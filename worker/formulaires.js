@@ -49,7 +49,8 @@ const uneLigne = valeur => valeur.replace(/\s+/g, " ").trim();
 function reponse(statut, requete, message) {
   const reussi = statut === 200 || statut === 202;
   const html = /text\/html/.test(requete.headers.get("Accept") || "");
-  if (html && reussi) return new Response(null, { status: 303, headers: { Location: "/merci.html" } });
+  // 202 : demande gardée en file, pas encore transmise. La page de confirmation le dit grâce à l'ancre (styles.css).
+  if (html && reussi) return new Response(null, { status: 303, headers: { Location: statut === 202 ? "/merci.html#en-attente" : "/merci.html" } });
   return new Response(JSON.stringify(reussi ? { ok: true } : { ok: false, message }), {
     status: statut,
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
