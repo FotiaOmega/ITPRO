@@ -7,6 +7,8 @@ const PAGES = [
   { chemin: "/", pack: "wifi", total: "75 €", identite: ["Jeanne", "Martin", "Dupont", "Un proche"] },
   { chemin: "/pro.html", pack: "demi_journee", total: "305 €", identite: ["Jeanne", "Martin", "Garage Durand"] }
 ];
+// Le navigateur arrête son défilement au pixel entier : un demi-pixel du message, haut de 26 px au moins, peut rester dehors.
+const VISIBLE = { ratio: 0.98 };
 
 test.beforeEach(async ({ page }) => {
   await page.route(url => !url.href.startsWith("http://127.0.0.1:4173"), route => route.fulfill({ status: 204, body: "" }));
@@ -66,7 +68,7 @@ for (const cas of PAGES) {
     await bouton.evaluate(e => window.scrollBy({ top: e.getBoundingClientRect().bottom - innerHeight + 110, behavior: "instant" }));
     await bouton.click();
     await expect(page.locator("#copy-status")).toHaveText("Le récapitulatif est copié : vous pouvez le coller dans WhatsApp.");
-    await expect(page.locator("#copy-status")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#copy-status")).toBeInViewport(VISIBLE);
     // Ni recouverte par la barre d'actions fixe des mobiles.
     await expect.poll(() => page.locator("#copy-status").evaluate(e => {
       const { left, bottom } = e.getBoundingClientRect();
@@ -107,7 +109,7 @@ for (const cas of PAGES) {
     });
     expect(lignes, "nombre de lignes occupées par « récapitulatif »").toBe(1);
     await bouton.click();
-    await expect(page.locator("#copy-status")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#copy-status")).toBeInViewport(VISIBLE);
     await expect(bouton).toBeInViewport({ ratio: 1 });
   });
 }
