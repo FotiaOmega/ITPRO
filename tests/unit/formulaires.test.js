@@ -1,15 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { traiterFormulaire } from "../../worker/formulaires.js";
 import worker from "../../worker/index.js";
+import { avecJeton, SECRET_TEST, SITEVERIFY, verdictValide } from "./aide-anti-robot.js";
 
 // Worker Cloudflare qui remplace Netlify Forms (D-022) : POST /envoyer → e-mail via Brevo.
 const ORIGINE = "https://itpro68.pages.dev";
-const env = { BREVO_API_KEY: "xkeysib-test", EMAIL_DESTINATAIRE: "guillaume@exemple.fr", EMAIL_EXPEDITEUR: "site@exemple.fr" };
+const env = { BREVO_API_KEY: "xkeysib-test", EMAIL_DESTINATAIRE: "guillaume@exemple.fr", EMAIL_EXPEDITEUR: "site@exemple.fr", TURNSTILE_SECRET: SECRET_TEST };
 
 function requete(champs, { origine = ORIGINE, accept = "*/*", type = "application/x-www-form-urlencoded", corps } = {}) {
   const headers = { "Content-Type": type, Accept: accept };
   if (origine) headers.Origin = origine;
-  return new Request(`${ORIGINE}/envoyer`, { method: "POST", headers, body: corps ?? new URLSearchParams(champs).toString() });
+  return new Request(`${ORIGINE}/envoyer`, { method: "POST", headers, body: corps ?? new URLSearchParams(avecJeton(champs)).toString() });
 }
 const rappel = { "form-name": "rappel-itpro68", "bot-field": "", Prenom: "Jean", Telephone: "06 12 34 56 78" };
 const rdv = {
@@ -22,6 +23,7 @@ let envois;
 function brevo(statut = 201) {
   envois = [];
   vi.stubGlobal("fetch", vi.fn(async (url, init) => {
+    if (url === SITEVERIFY) return verdictValide(init, new URL(ORIGINE).hostname);
     envois.push({ url, init, corps: JSON.parse(init.body) });
     return new Response("{}", { status: statut });
   }));
