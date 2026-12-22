@@ -65,8 +65,13 @@
   const service = id => catalog.find(item => item.id === id);
   const price = item => item.fromPrice ? "À partir de " + item.fromPrice + " € sur devis" :
     item.quote ? "Prix à confirmer" : item.price + " €";
+  // Texte descriptif : la carte visible si elle existe, sinon la description du catalogue (source unique).
+  function describe(item) {
+    const pick = document.querySelector(':is(.pack-card,.option-row,.project-row) .pick-service[data-srv="' + item.id + '"]');
+    const caption = pick && pick.closest(".card") && pick.closest(".card").querySelector(".caption");
+    return (caption && caption.textContent.trim()) || item.description || "";
+  }
   function explain(item, target) {
-    const card = document.querySelector(':is(.pack-card,.option-row,.project-row) .pick-service[data-srv="' + item.id + '"]').closest(".card");
     const title = document.createElement("h3");
     title.textContent = item.name;
     const amount = document.createElement("strong");
@@ -74,7 +79,7 @@
     amount.textContent = price(item) + (item.remote ? " · à distance" : " · hors déplacement");
     const copy = document.createElement("p");
     copy.className = "local-copy";
-    copy.textContent = card.querySelector(".caption").textContent.trim();
+    copy.textContent = describe(item);
     target.replaceChildren(title, amount, copy);
   }
 

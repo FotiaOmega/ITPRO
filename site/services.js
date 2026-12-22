@@ -166,7 +166,8 @@ window.ITPRO68_DATA = {
       "essential": false,
       "conflictsWith": [
         "diagnostic"
-      ]
+      ],
+      "description": "À votre rythme : les bases, les démarches en ligne, le smartphone, les photos ou éviter les arnaques."
     },
     {
       "id": "cours_carnet",
@@ -178,7 +179,8 @@ window.ITPRO68_DATA = {
       "essential": false,
       "conflictsWith": [
         "diagnostic"
-      ]
+      ],
+      "description": "Cinq séances d'une heure pour progresser dans la durée (34 € la séance)."
     },
     {
       "id": "demenagement",
@@ -190,7 +192,8 @@ window.ITPRO68_DATA = {
       "essential": false,
       "conflictsWith": [
         "diagnostic"
-      ]
+      ],
+      "description": "Après un déménagement : box, Wi-Fi, imprimante, télé et appareils rebranchés et fonctionnels."
     },
     {
       "id": "ssd",

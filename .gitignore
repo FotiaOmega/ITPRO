@@ -5,3 +5,9 @@ playwright-report/
 !.env.example
 dist-cloudflare/
 .wrangler/
+.dev.vars*
+*.pem
+*.p8
+*.p12
+*.pfx
+*.key

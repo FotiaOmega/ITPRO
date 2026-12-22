@@ -40,7 +40,10 @@
    */
   function prixMembre(devis, commune, trajets, club, regulier) {
     if (!devis.packs.length || devis.surDevis || devis.enAttente || devis.totalPrestations <= 0) return null;
-    var prestations = Math.round(devis.totalPrestations * (1 - club.memberDiscount));
+    // Arithmétique entière (remise en dix-millièmes), arrondi à l'euro le plus proche, la moitié vers le haut :
+    // 165 € avec 30 % de remise = 115,50 € → 116 €. Math.round sur un flottant donnait parfois 115.
+    var remisePdm = Math.round(club.memberDiscount * 10000);
+    var prestations = Math.floor((Math.round(devis.totalPrestations) * (10000 - remisePdm) + 5000) / 10000);
     var deplacement =
       devis.deplacement && commune ? fraisDeplacementMembre(trajets, commune, regulier !== false, club) : 0;
     return { prestations: prestations, deplacement: deplacement, total: prestations + deplacement };

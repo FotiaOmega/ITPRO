@@ -1,6 +1,23 @@
 # Journal des modifications
 
+## 2026-12-22
+
+### Sécurité
+- Formulaires (D-030) : si le secret `TURNSTILE_SECRET` manque, le Worker répond 503 et journalise le nom du secret, au lieu d'accepter les demandes sans contrôle anti-robot.
+
+### Corrigé
+- Formulaires du site et connexion à l'espace client (D-030) : si le script anti-robot de Cloudflare ne répond pas en 10 secondes, le message s'affiche et le bouton redevient utilisable ; un nouvel essai fonctionne sans recharger la page.
+- Formulaires : la durée des limites anti-abus court depuis la première demande et n'est plus prolongée par les suivantes ; si les compteurs sont illisibles à cause d'une panne de stockage, aucun accusé de réception ne part.
+- `.gitignore` : fichiers de clés privées et `.dev.vars` ignorés.
+
 ## 2026-12-18
+
+### Corrigé
+- Menus mobiles des pages Garantie et Confidentialité : liens vers des ancres existantes ; le menu fonctionne aussi sans script (D-039).
+- Vérification de publication : ancres, identifiants uniques et références ARIA contrôlés avant chaque mise en ligne.
+- Prix membre du Club (D-038) : arrondi à l'euro le plus proche, la moitié vers le haut, en arithmétique entière (165 € → 116 € et non 115 €).
+- Comparateur de prestations : il fonctionne pour toutes les paires, y compris les cours, le carnet de cours et le déménagement (descriptions ajoutées au catalogue).
+- Rixheim : le déplacement est annoncé à 0 € partout, comme dans le simulateur (15 km).
 
 ### Modifié
 - Club ITPRO68 (D-033) : déplacement offert jusqu'à 30 km autour de Bartenheim pour les membres, tarif normal au-delà et en tournée ; la phrase « même au-delà de 15 km » est supprimée. Le prix membre du simulateur ajoute désormais le déplacement éventuel. Accueil (section Club, simulateur, zones, FAQ) aligné.

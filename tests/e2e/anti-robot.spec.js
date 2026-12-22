@@ -43,3 +43,47 @@ for (const [chemin, formulaire] of [["/", "rappel-itpro68"], ["/pro.html", "rapp
     expect(await page.evaluate(() => window.__resets)).toBe(1);
   });
 }
+
+/** Comme le Worker : une demande sans jeton est refusée. */
+const refuserSansJeton = page => page.route("**/envoyer", route => {
+  const jeton = new URLSearchParams(route.request().postData()).get("cf-turnstile-response");
+  return route.fulfill({ status: jeton ? 200 : 403, contentType: "application/json", body: JSON.stringify({ ok: Boolean(jeton) }) });
+});
+const SCRIPT = { status: 200, contentType: "text/javascript", body: FAUX_TURNSTILE };
+
+test("script anti-robot sans réponse : le formulaire se libère en 10 secondes, et un nouvel essai aboutit dès qu'il arrive", async ({ page }) => {
+  await page.clock.install();
+  await refuserSansJeton(page);
+  let enAttente;
+  await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js*", route => { enAttente = route; });
+  await page.goto("/");
+  await page.locator("#callback-name").fill("Jean");
+  await page.locator("#callback-phone").fill("06 12 34 56 78");
+  const bouton = page.locator("#callback-form button[type=submit]");
+  await bouton.click();
+  await expect(bouton).toBeDisabled();
+  await page.clock.runFor(10_000);
+  await expect(page.locator("#callback-result")).toContainText("Envoi non confirmé");
+  await expect(bouton).toBeEnabled();
+  await expect(page.locator("#callback-name")).toHaveValue("Jean");
+
+  await enAttente.fulfill(SCRIPT);
+  await expect.poll(() => page.evaluate(() => typeof window.turnstile)).toBe("object");
+  await bouton.click();
+  await expect.poll(() => page.evaluate(() => window.__rendus.length)).toBe(1);
+  await page.clock.runFor(100);
+  await expect(page.locator("#callback-result")).toContainText("Demande transmise");
+});
+
+test("script anti-robot en échec : l'essai suivant le redemande sans recharger la page", async ({ page }) => {
+  await refuserSansJeton(page);
+  let chargements = 0;
+  await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js*", route => (++chargements === 1 ? route.abort() : route.fulfill(SCRIPT)));
+  await page.goto("/pro.html");
+  await page.locator("#callback-name").fill("Jean");
+  await expect.poll(() => chargements).toBe(1);
+  await page.locator("#callback-phone").fill("06 12 34 56 78");
+  await page.locator("#callback-form button[type=submit]").click();
+  await expect(page.locator("#callback-result")).toContainText("Demande transmise");
+  expect(chargements).toBe(2);
+});

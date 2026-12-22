@@ -92,6 +92,29 @@ describe("prix membre du Club (déplacement offert jusqu'à 30 km)", () => {
   it("à distance : pas de déplacement", () => {
     expect(membre(["distance"], null)).toEqual({ prestations: 25, deplacement: 0, total: 25 });
   });
+  it("arrondi à l'euro, la moitié vers le haut : 165 € → 116 € (et non 115)", () => {
+    expect(membre(["nettoyage", "ssd"], commune68(5))).toEqual({ prestations: 116, deplacement: 0, total: 116 });
+  });
+  it("oracle entier indépendant : tout montant de 0 à 3000 € (remise 30 %), et toute combinaison de packs", () => {
+    const oracle = (total) => { const n = total * 7; return Math.floor(n / 10) + (n % 10 >= 5 ? 1 : 0); };
+    for (let total = 1; total <= 3000; total++) {
+      const d = { packs: [{}], surDevis: false, enAttente: false, totalPrestations: total, deplacement: false };
+      expect(T.prixMembre(d, null, DATA.travel, club, true).prestations).toBe(oracle(total));
+    }
+    const ids = catalogue.map((s) => s.id);
+    let comparees = 0;
+    for (let masque = 1; masque < 1 << Math.min(ids.length, 12); masque++) {
+      const choix = ids.filter((_, i) => masque & (1 << i));
+      const d = devis(choix, commune68(5));
+      if (d.surDevis || d.enAttente || !(d.totalPrestations > 0)) continue;
+      expect(membre(choix, commune68(5)).prestations).toBe(oracle(d.totalPrestations));
+      comparees++;
+    }
+    expect(comparees).toBeGreaterThan(100);
+  });
+  it("la remise ne s'applique jamais au déplacement : à 40 km il reste 15 € quel que soit l'arrondi", () => {
+    expect(membre(["nettoyage", "ssd"], commune68(40))).toEqual({ prestations: 116, deplacement: 15, total: 131 });
+  });
   it("aucun prix membre sans prestation, sur devis, ou commune manquante", () => {
     expect(membre([], null)).toBeNull();
     expect(membre(["wifi"], null)).toBeNull();
@@ -155,5 +178,36 @@ describe("resoudreCommune avec l'annuaire complet", () => {
   it("pour une commune des deux listes, les coordonnées rapides priment (même tarif que la v8)", () => {
     const rapide = rapides.find(r => r[0] === "Altkirch");
     expect(T.resoudreCommune(rapides, annuaire, "68130", "Altkirch")).toMatchObject({ lon: rapide[3], lat: rapide[4] });
+  });
+});
+
+describe("matrice d'acceptation de l'audit (montants attendus)", () => {
+  const frais = (dept, km = 999) => ({ dept, km });
+  const club = DATA.config.club;
+  const membre = (ids, commune, regulier = true) => T.prixMembre(devis(ids, commune, regulier), commune, DATA.travel, club, regulier);
+  it("Wi-Fi : Bartenheim et Rixheim 65 € (déplacement 0), Mulhouse 75 €, membre 46 €", () => {
+    expect(devis(["wifi"], commune68(0)).total).toBe(65);
+    expect(devis(["wifi"], commune68(15)).total).toBe(65);
+    expect(devis(["wifi"], commune68(20)).total).toBe(75);
+    expect(membre(["wifi"], commune68(20)).prestations).toBe(46);
+  });
+  it("Wi-Fi à Belfort : 80 € en tournée, 100 € individuel, membre en tournée 61 €", () => {
+    expect(devis(["wifi"], frais("90"), true).total).toBe(80);
+    expect(devis(["wifi"], frais("90"), false).total).toBe(100);
+    expect(membre(["wifi"], frais("90"), true).total).toBe(61);
+  });
+  it("Wi-Fi à Strasbourg : 85 € en tournée, 110 € individuel", () => {
+    expect(devis(["wifi"], frais("67"), true).total).toBe(85);
+    expect(devis(["wifi"], frais("67"), false).total).toBe(110);
+  });
+  it("Nettoyage + SSD à Bartenheim : 165 €, estimation membre 116 €", () => {
+    expect(devis(["nettoyage", "ssd"], commune68(0)).total).toBe(165);
+    expect(membre(["nettoyage", "ssd"], commune68(0)).total).toBe(116);
+  });
+  it("une prestation sur devis ne crée aucun montant payable ni prix membre", () => {
+    const d = devis(["pro_sur_mesure"], commune68(0));
+    expect(d.surDevis).toBe(true);
+    expect(d.total).toBeNull();
+    expect(membre(["pro_sur_mesure"], commune68(0))).toBeNull();
   });
 });

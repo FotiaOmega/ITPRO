@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { relancerFile, traiterFormulaire } from "../../worker/formulaires.js";
 import worker from "../../worker/index.js";
+import { avecJeton, SECRET_TEST, SITEVERIFY, verdictValide } from "./aide-anti-robot.js";
 
 // Accusé de réception au client, file d'attente en cas d'échec d'envoi et limites d'envoi (D-024).
 const ORIGINE = "https://site.exemple";
-const base = { BREVO_API_KEY: "xkeysib-test", EMAIL_DESTINATAIRE: "guillaume@exemple.fr", EMAIL_EXPEDITEUR: "site@exemple.fr" };
+const base = { BREVO_API_KEY: "xkeysib-test", EMAIL_DESTINATAIRE: "guillaume@exemple.fr", EMAIL_EXPEDITEUR: "site@exemple.fr", TURNSTILE_SECRET: SECRET_TEST };
 
 /** KV en mémoire, avec l'API utilisée par le Worker. */
 function faireKV() {
@@ -25,7 +26,7 @@ function requete(champs, ip = "203.0.113.7") {
   return new Request(`${ORIGINE}/envoyer`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: ORIGINE, "CF-Connecting-IP": ip },
-    body: new URLSearchParams(champs).toString()
+    body: new URLSearchParams(avecJeton(champs)).toString()
   });
 }
 const rappel = { "form-name": "rappel-itpro68", "bot-field": "", Prenom: "Jean", Telephone: "06 12 34 56 78" };
@@ -39,6 +40,7 @@ let envois;
 function brevo(...reponses) {
   envois = [];
   vi.stubGlobal("fetch", vi.fn(async (url, init) => {
+    if (url === SITEVERIFY) return verdictValide(init, new URL(ORIGINE).hostname);
     const corps = JSON.parse(init.body);
     envois.push({ url, corps });
     const r = reponses[Math.min(envois.length - 1, reponses.length - 1)] ?? 201;
@@ -159,6 +161,17 @@ describe("accusé de réception au client", () => {
     const r = await traiterFormulaire(requete(rdv), { ...base, FILE: kv });
     expect(r.status).toBe(200);
     expect(envois.map(e => e.corps.to[0].email)).toEqual([base.EMAIL_DESTINATAIRE]);
+  });
+
+  it("si seule la lecture des compteurs échoue, la demande part mais aucun accusé (pas de garde-fou, pas d'accusé)", async () => {
+    brevo(201);
+    const kv = faireKV();
+    kv.get = async () => { throw new Error("lecture KV en panne"); };
+    for (let i = 0; i < 3; i++) {
+      const r = await traiterFormulaire(requete(rdv), { ...base, FILE: kv });
+      expect(r.status).toBe(200);
+    }
+    expect(envois.map(e => e.corps.to[0].email)).toEqual(Array(3).fill(base.EMAIL_DESTINATAIRE));
   });
 });
 

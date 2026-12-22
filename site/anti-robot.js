@@ -9,18 +9,22 @@
   var widgets = new Map();
   var chargement = null;
 
+  /* Sans réponse au bout de 10 secondes, on renonce pour cet essai : le formulaire affiche son message au lieu de
+     rester bloqué. Le script peut encore arriver, il servira à l'essai suivant ; s'il a échoué, il est redemandé. */
   function charger() {
     if (!chargement) {
       chargement = new Promise(function (resolve) {
         var script = document.createElement("script");
         script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
         script.async = true;
-        script.onload = function () { resolve(window.turnstile || null); };
-        script.onerror = function () { resolve(null); };
+        script.onload = script.onerror = function () {
+          if (!window.turnstile) chargement = null;
+          resolve(window.turnstile || null);
+        };
         document.head.appendChild(script);
       });
     }
-    return chargement;
+    return Promise.race([chargement, new Promise(function (resolve) { setTimeout(resolve, ATTENTE_MS); })]);
   }
 
   /* Un widget par formulaire, placé juste avant le bouton d'envoi ; il ne s'affiche que si Cloudflare demande un clic. */
@@ -33,6 +37,7 @@
     }
     etat.pret = charger().then(function (turnstile) {
       if (!turnstile) {
+        widgets.delete(form);
         livrer("");
         return etat;
       }
