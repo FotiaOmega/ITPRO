@@ -634,7 +634,7 @@ noscript, #catalog-error { display: block; text-align: center; padding: 1rem; co
   .full-phone, .pack-footer .btn:has([data-config="phoneDisplay"]) { flex-wrap: wrap; }
   .share-actions .btn { flex: 1 1 44%; }
   .share-actions button { flex-basis: 100%; }
-  .share-actions .booking-calendar-link { flex-basis: 100%; }
+  .share-actions .booking-calendar-link, #copy-recap { flex-basis: 100%; }
   .legal-head, .install-head { gap: 0.6rem; }
 }
 @media (scripting: none) {

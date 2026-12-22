@@ -4,6 +4,7 @@
 
 ### Sécurité
 - Formulaires (D-030) : si le secret `TURNSTILE_SECRET` manque, le Worker répond 503 et journalise le nom du secret, au lieu d'accepter les demandes sans contrôle anti-robot.
+- Simulateur (D-024) : le nom, l'entreprise, le téléphone, le parrain et le message du visiteur ne passent plus dans l'adresse du lien WhatsApp. Un bouton « Copier le récapitulatif » permet de les coller dans la conversation.
 
 ### Corrigé
 - Formulaires du site et connexion à l'espace client (D-030) : si le script anti-robot de Cloudflare ne répond pas en 10 secondes, le message s'affiche et le bouton redevient utilisable ; un nouvel essai fonctionne sans recharger la page.

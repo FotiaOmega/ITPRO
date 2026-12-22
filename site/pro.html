@@ -10,7 +10,7 @@
   <link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
   <link href="manifest.webmanifest" rel="manifest"/>
 
-  <link as="style" href="styles.css?v=12" rel="preload"/>
+  <link as="style" href="styles.css?v=13" rel="preload"/>
   <link as="image" fetchpriority="high" href="guillaume-kienlen.webp" media="(min-width: 901px)" rel="preload" type="image/webp"/>
   <script>try{var r=document.documentElement,t=localStorage.getItem("itpro68_theme"),s=localStorage.getItem("itpro68_text_scale");if(t==="light"||t==="dark")r.setAttribute("data-theme",t);if(s==="1")r.classList.add("text-lg");else if(s==="2")r.classList.add("text-xl");if(localStorage.getItem("itpro68_simple")==="1")r.classList.add("simple-mode");}catch(e){}</script>
 
@@ -33,7 +33,7 @@
   <meta content="ITPRO68 Pro — Installation informatique pour TPE et artisans en Alsace et Territoire de Belfort" name="twitter:image:alt"/>
   <meta content="#06111e" name="theme-color"/>
 
-  <link href="styles.css?v=12" rel="stylesheet"/>
+  <link href="styles.css?v=13" rel="stylesheet"/>
   <link href="fiches.css?v=12" media="screen" rel="stylesheet"/>
 
   <!-- Données structurées JSON-LD Pro -->
@@ -787,11 +787,14 @@
                   <svg aria-hidden="true" fill="none" focusable="false" height="16" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
                     Télécharger mon pré-devis Pro (PDF)
                 </button>
-                <a class="btn btn-whatsapp" href="https://wa.me/33651514160" id="direct-whatsapp-link" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" fill="none" focusable="false" height="17" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="17"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg> WhatsApp</a>
+                <button class="btn btn-secondary" id="copy-recap" type="button">Copier le récapitulatif</button>
+                <a aria-describedby="whatsapp-note" class="btn btn-whatsapp" href="https://wa.me/33651514160" id="direct-whatsapp-link" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" fill="none" focusable="false" height="17" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="17"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg> WhatsApp</a>
                 <a class="btn btn-secondary" href="mailto:contact@itpro68.com" id="direct-email-link">E-mail</a>
                 <a class="btn btn-secondary" href="sms:+33651514160" id="direct-sms-link">SMS</a>
                 <a class="btn btn-secondary booking-calendar-link" href="https://calendar.app.google/gSfFqUoC1kNNZ9mm9" rel="noopener noreferrer" target="_blank">Agenda en ligne</a>
               </div>
+              <p id="copy-status" role="status"></p>
+              <small class="directory-note" id="whatsapp-note">WhatsApp s’ouvre sans vos coordonnées ni votre message. Pour les joindre, copiez le récapitulatif et collez-le dans la conversation.</small>
             </div>
           </form>
         </div>

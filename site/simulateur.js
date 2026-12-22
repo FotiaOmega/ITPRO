@@ -682,8 +682,13 @@
       updateContactFields(state);
     }
 
+    /* Récapitulatif complet (coordonnées et message compris) : liens E-mail et SMS, bouton de copie. */
+    var fullRecap = "";
     function updateContactFields(state) {
       state = state || getQuoteState();
+      // La confirmation de copie ne vaut que pour le récapitulatif copié.
+      var copyStatus = document.getElementById("copy-status");
+      if (copyStatus) copyStatus.textContent = "";
 
       var step2Btn = document.getElementById("to-step-2");
       if (step2Btn) {
@@ -712,7 +717,7 @@
         return String(raw || "").trim();
       }
 
-      function buildClientWhatsAppUrl(phoneRaw, clientName, zoneLabel) {
+      function buildClientWhatsAppUrl(phoneRaw, zoneLabel) {
         var digits = String(phoneRaw || "").replace(/\D/g, "");
         var intl = "";
         if (digits.length === 10 && (digits.indexOf("06") === 0 || digits.indexOf("07") === 0)) {
@@ -721,14 +726,9 @@
           intl = digits;
         }
         if (!intl) return "";
-        var firstName =
-          String(clientName || "")
-            .trim()
-            .split(/\s+/)[0] || "";
-        var hello = firstName ? "Bonjour " + firstName + "," : "Bonjour,";
+        // Le numéro est l'adresse de la conversation ; le nom, lui, n'a rien à faire dans une adresse web.
         var txt =
-          hello +
-          " c'est Guillaume d'ITPRO68. J'ai bien reçu votre demande (" +
+          "Bonjour, c'est Guillaume d'ITPRO68. J'ai bien reçu votre demande (" +
           zoneLabel +
           "). Quand êtes-vous disponible pour confirmer votre créneau ?";
         return "https://wa.me/" + intl + "?text=" + encodeURIComponent(txt);
@@ -747,6 +747,7 @@
 
       var NL = "\n";
       if (!state.checked.length || state.pending) {
+        fullRecap = "";
         document.getElementById("direct-whatsapp-link").href = CFG_WA;
         document.getElementById("direct-sms-link").href = "sms:" + CFG_PHONE_HREF;
         document.getElementById("direct-email-link").href = "mailto:" + CFG_EMAIL;
@@ -779,7 +780,7 @@
       prestLines.push("TOTAL ESTIMÉ : " + state.totalLabel);
       var prestBlock = prestLines.join(NL);
 
-      var clientWaReply = buildClientWhatsAppUrl(phoneRaw, nameVal, cityShort);
+      var clientWaReply = buildClientWhatsAppUrl(phoneRaw, cityShort);
 
       var elSubj = document.getElementById("hidden-subject");
       var elCli = document.getElementById("hidden-client");
@@ -803,7 +804,8 @@
       var prefix = isProPage
         ? "Bonjour Guillaume, demande de devis PRO ITPRO68 :"
         : "Bonjour Guillaume, demande de devis ITPRO68 :";
-      var msgBody =
+      // WhatsApp : adresse web d'un tiers, gardée dans l'historique. Aucune donnée saisie par le visiteur n'y entre.
+      var neutralRecap =
         prefix +
         NL +
         "- Zone : " +
@@ -818,7 +820,9 @@
         slotVal +
         NL +
         "- Packs : " +
-        srvSummary +
+        srvSummary;
+      fullRecap =
+        neutralRecap +
         (parrainVal ? NL + "- Parrainage (-" + CFG.referralBonusEur + " € à confirmer) : " + parrainVal : "") +
         (companyVal ? NL + "- Entreprise : " + companyVal : "") +
         (nameVal ? NL + "- Contact : " + nameVal : "") +
@@ -826,10 +830,10 @@
         (pourQuiVal ? NL + "- Pour : " + pourQuiVal : "") +
         (notesVal ? NL + "- Détails : " + notesVal : "");
 
-      function encodedMessage(limit) {
+      function encodedMessage(text, limit) {
         // Ne pas couper un caractère Unicode en deux (ex. emoji).
-        var chars = Array.from(msgBody);
-        return encodeURIComponent(chars.length > limit ? chars.slice(0, limit - 1).join("") + "…" : msgBody);
+        var chars = Array.from(text);
+        return encodeURIComponent(chars.length > limit ? chars.slice(0, limit - 1).join("") + "…" : text);
       }
       var mailLink = document.getElementById("direct-email-link");
       var smsLink = document.getElementById("direct-sms-link");
@@ -841,13 +845,13 @@
           "?subject=" +
           encodeURIComponent(isProPage ? "Demande devis Entreprise ITPRO68" : "Demande de rendez-vous ITPRO68") +
           "&body=" +
-          encodedMessage(1200);
+          encodedMessage(fullRecap, 1200);
       }
       if (smsLink) {
-        smsLink.href = "sms:" + CFG_PHONE_HREF + "?body=" + encodedMessage(480);
+        smsLink.href = "sms:" + CFG_PHONE_HREF + "?body=" + encodedMessage(fullRecap, 480);
       }
       if (waLink) {
-        waLink.href = CFG_WA + "?text=" + encodedMessage(750);
+        waLink.href = CFG_WA + "?text=" + encodedMessage(neutralRecap, 750);
       }
     }
 
@@ -1516,6 +1520,41 @@
         sheet.textContent = "";
       }
     });
+    /* Copie sur l'appareil du visiteur : les coordonnées ne passent par aucune adresse web. */
+    var copyButton = document.getElementById("copy-recap");
+    if (copyButton) {
+      var copyStatus = document.getElementById("copy-status");
+      var announceCopy = function (copied) {
+        copyStatus.textContent = copied
+          ? "Le récapitulatif est copié\u00a0: vous pouvez le coller dans WhatsApp."
+          : "Votre navigateur a refusé la copie. Utilisez le bouton E-mail, qui reprend votre demande avec vos coordonnées.";
+        copyStatus.scrollIntoView({ block: "nearest" });
+      };
+      var fallbackCopy = function () {
+        var area = document.createElement("textarea");
+        area.value = fullRecap;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        var copied = false;
+        try {
+          copied = document.execCommand("copy");
+        } catch (_) {}
+        area.remove();
+        copyButton.focus({ preventScroll: true });
+        announceCopy(copied);
+      };
+      copyButton.addEventListener("click", function () {
+        if (!requireServices() || !requireCommune()) return;
+        updateSummary();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fullRecap).then(function () { announceCopy(true); }, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+    }
     var btnPdf = document.getElementById("btn-download-pdf");
     if (btnPdf) {
       btnPdf.addEventListener("click", function () {
