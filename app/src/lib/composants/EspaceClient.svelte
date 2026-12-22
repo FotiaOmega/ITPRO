@@ -1,19 +1,19 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import Champ from './Champ.svelte';
-	import { formatEuros, formatDate } from '../format.ts';
+	import { formatEuros, formatDate, formatJour } from '../format.ts';
 	import { config } from '../../../../partage/catalogue.json';
 
 	const statuts = { plan: 'Planifiée', actif: 'En cours', fini: 'Terminée', devis: 'Devis', annule: 'Annulée' };
 	type Visite = { date: string; time: string; remote: boolean; state: keyof typeof statuts; amount: number; label: string; paid: boolean };
-	type Session = { visits: Visite[]; updated: number; expires: number };
+	type Session = { visits: Visite[]; updated: number; remaining: number };
 	type AntiRobot = { jeton: (form: HTMLFormElement) => Promise<string>; reinitialiser: (form: HTMLFormElement) => void };
-	const date = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', dateStyle: 'long' });
 	let etape = $state<'chargement'|'email'|'code'|'compte'|'indisponible'>('chargement');
-	let email = $state(''), erreur = $state(''), attente = $state(false);
+	let email = $state(''), erreur = $state(''), attente = $state(false), terminee = $state(false);
 	let session = $state<Session | null>(null);
 	let minuterie: ReturnType<typeof setTimeout>;
 	let generation = 0;
+	const miseAJour = $derived(new Date(session?.updated || NaN));
 	const groupes = $derived([
 		{ nom: 'Mes rendez-vous', items: session?.visits.filter(v => v.state === 'plan' || v.state === 'actif').reverse() },
 		{ nom: 'Mes devis', items: session?.visits.filter(v => v.state === 'devis') },
@@ -27,30 +27,44 @@
 			headers: { 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined
 		});
 	}
-	function fermer() {
+	function fermer(expiree = false) {
 		++generation;
 		clearTimeout(minuterie);
 		session = null;
 		etape = 'email';
 		email = '';
 		erreur = '';
+		terminee = expiree;
 		history.replaceState(null, '', '/connexion');
+		// Le message est en haut de la page : le client pouvait lire le bas de son dossier.
+		if (expiree) scrollTo(0, 0);
+	}
+	async function attendreCode() {
+		etape = 'code';
+		terminee = false;
+		await tick();
+		document.getElementById('code')?.focus();
 	}
 	async function lire() {
 		const tour = ++generation;
 		try {
 			const r = await api('session');
+			const dossier: Session & { code?: boolean } = await r.json();
 			if (tour !== generation) return;
-			if (r.status === 401) { fermer(); return; }
+			if (r.status === 401) {
+				// L'adresse /compte indique un dossier ouvert auparavant dans cet onglet, même si Safari vient de le recharger.
+				fermer(location.pathname === '/compte');
+				if (dossier.code) await attendreCode();
+				return;
+			}
 			if (!r.ok) throw Error();
-			const dossier: Session = await r.json();
-			if (tour !== generation) return;
 			session = dossier;
 			etape = 'compte';
 			erreur = '';
 			history.replaceState(null, '', '/compte');
 			clearTimeout(minuterie);
-			minuterie = setTimeout(fermer, Math.max(0, dossier.expires - Date.now()));
+			// Durée comptée par le serveur : l'horloge de l'appareil peut être fausse. Sans elle, la relecture de chaque minute suffit.
+			if (dossier.remaining > 0) minuterie = setTimeout(() => fermer(true), dossier.remaining);
 		} catch {
 			if (tour === generation) { session = null; etape = 'indisponible'; }
 		}
@@ -67,16 +81,14 @@
 				email = String(data.get('email')).trim();
 				const robot = (window as Window & { ITPRO68_ANTIROBOT?: AntiRobot }).ITPRO68_ANTIROBOT;
 				const token = await robot?.jeton(form);
-				if (!token) { erreur = 'La vérification anti-robot a échoué. Rechargez la page pour réessayer.'; return; }
+				if (!token) { erreur = 'La vérification anti-robot a échoué. Réessayez dans quelques instants ou appelez Guillaume.'; return; }
 				const r = await api('code', { email, token });
 				robot?.reinitialiser(form);
 				if (r.status === 429) { erreur = 'Trop de demandes. Patientez 15 minutes avant de réessayer.'; return; }
 				if (r.status === 400) { erreur = 'Vérifiez votre adresse e-mail.'; return; }
 				if (r.status === 403) { erreur = 'La vérification a expiré. Réessayez.'; return; }
 				if (!r.ok) throw Error();
-				etape = 'code';
-				await tick();
-				document.getElementById('code')?.focus();
+				await attendreCode();
 			} else {
 				const r = await api('verifier', { code: String(data.get('code')).trim() });
 				if (r.status === 401) { erreur = 'Code incorrect ou expiré. Vérifiez le dernier code reçu ou demandez-en un nouveau.'; return; }
@@ -99,9 +111,11 @@
 		finally { attente = false; }
 	}
 	onMount(() => {
+		// Au rechargement, Safari remettrait l'ancienne position après coup et cacherait le message de fin de session.
+		history.scrollRestoration = 'manual';
 		void lire();
 		function couvrir() {
-			if (etape === 'compte') { ++generation; session = null; etape = 'chargement'; }
+			if (etape === 'compte') { ++generation; clearTimeout(minuterie); session = null; etape = 'chargement'; }
 		}
 		function retour() { if (etape === 'chargement' && !document.hidden) void lire(); }
 		function visibilite() { if (document.hidden) couvrir(); else retour(); }
@@ -131,7 +145,7 @@
 <main id="contenu" tabindex="-1">
 	{#if etape === 'compte' && session}
 		<h1>Mon espace client</h1>
-		<p class="aide">Mis à jour le {formatDate(new Date(session.updated))}</p>
+		{#if !Number.isNaN(miseAJour.getTime())}<p class="aide">Mis à jour le {formatDate(miseAJour)}</p>{/if}
 		{#if !session.visits.length}
 			<p>Aucune intervention pour le moment.</p>
 			<a href="https://itpro68.com/#simulateur">Estimer une prestation</a>
@@ -141,9 +155,10 @@
 				<section>
 					<h2>{groupe.nom}</h2>
 					{#each groupe.items as v}
+						{@const jour = formatJour(v.date)}
 						<article>
 							<div><h3>{v.label}</h3>
-								<p>{date.format(new Date(v.date + 'T12:00:00Z'))}{v.state === 'devis' ? '' : ' à ' + v.time} · {v.remote ? 'À distance' : 'Sur place'}</p>
+								<p>{jour || 'Date à préciser'}{jour && v.time && v.state !== 'devis' ? ' à ' + v.time : ''} · {v.remote ? 'À distance' : 'Sur place'}</p>
 								<p class="statut">{statuts[v.state]}{v.paid ? ' · Réglée' : v.state === 'fini' && v.amount ? ' · À régler' : ''}</p>
 							</div>
 							{#if v.state !== 'annule'}<strong>{v.amount || v.state !== 'devis' ? formatEuros(v.amount) : 'À préciser'}</strong>{/if}
@@ -162,7 +177,11 @@
 		<section class="connexion">
 			{#if etape === 'email'}
 				<h1>Mon espace client</h1>
-				<p>Retrouvez vos rendez-vous, vos devis et le suivi de vos règlements.</p>
+				{#if terminee}
+					<p role="alert"><strong>Votre session est terminée.</strong> Par sécurité, elle se ferme au bout de 30 minutes. Demandez un nouveau code pour retrouver votre dossier.</p>
+				{:else}
+					<p>Retrouvez vos rendez-vous, vos devis et le suivi de vos règlements.</p>
+				{/if}
 				<form method="post" name="espace" onsubmit={envoyer}>
 					<Champ nom="email" type="email" autocomplete="email" libelle="Adresse e-mail" aide="Utilisez l’adresse indiquée à Guillaume." valeur={email} />
 					<button type="submit" disabled={attente}>{attente ? 'Vérification…' : 'Recevoir mon code'}</button>
@@ -171,7 +190,7 @@
 				<p class="aide">Première connexion ? Demandez à Guillaume d’activer l’accès sur votre fiche client.</p>
 			{:else}
 				<h1>Vérifiez votre messagerie</h1>
-				<p>Si l’accès est actif pour <strong>{email}</strong>, vous recevrez un code valable 10 minutes. Saisissez-le dans ce navigateur.</p>
+				<p>Si l’accès est actif pour {#if email}<strong>{email}</strong>{:else}l’adresse saisie{/if}, vous recevrez un code valable 10 minutes. Saisissez-le sur cette page.</p>
 				<form method="post" onsubmit={envoyer}>
 					<div class="champ">
 						<label for="code">Code à 8 chiffres</label>

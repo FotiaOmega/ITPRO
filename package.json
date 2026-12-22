@@ -11,7 +11,7 @@
     "test:e2e": "playwright test --trace off",
     "build": "node scripts/generer-partage.mjs --verifier && node scripts/verifier-publication.mjs",
     "serve": "node scripts/serveur-local.mjs",
-    "check": "npm run lint && npm run test && npm run build && npm run test:e2e",
+    "check": "npm run lint && npm run test && npm run build && npm run build:cloudflare && npm run test:e2e",
     "generer": "node scripts/generer-partage.mjs",
     "pdf:fiches": "node scripts/generer-pdf-fiches.mjs",
     "build:cloudflare": "node scripts/generer-cloudflare.mjs && npm ci --prefix app --ignore-scripts --include=dev --no-audit --no-fund && npm run build:espace --prefix app"

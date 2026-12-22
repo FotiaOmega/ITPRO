@@ -1,11 +1,10 @@
-import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
+import { parse } from "smol-toml";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { EspaceClient, espace, empreinte } from "../../worker/espace.js";
+import { espace, empreinte } from "../../worker/espace.js";
+import { adresse, espaceEnMemoire, origine } from "../aide-espace.js";
 
-const origine = "https://espace.itpro68.com";
-const adresse = "client@example.org";
-const service = { BREVO_API_KEY: "test", EMAIL_EXPEDITEUR: "test@example.org", TURNSTILE_SECRET: "test" };
-let instance, privee, messages, env, db;
+let instance, messages, env, db, grant, sign, publier;
 
 const appel = (route, data, cookie = "", origin = origine) => espace(new Request(origine + "/api/espace/" + route, {
   method: data ? "POST" : "GET",
@@ -13,17 +12,6 @@ const appel = (route, data, cookie = "", origin = origine) => espace(new Request
   body: data && JSON.stringify(data)
 }), env);
 const biscuit = r => r.headers.get("set-cookie").split(";")[0];
-async function sign(data) {
-  const body = JSON.stringify({ at: Date.now(), ...data });
-  const signature = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privee, new TextEncoder().encode(body));
-  return new Request(origine + "/api/espace/manager", { method: "POST", body,
-    headers: { "content-type": "application/json", "x-itpro-signature": Buffer.from(signature).toString("base64") } });
-}
-const grant = crypto.randomUUID();
-async function publier(avec = {}) {
-  const payload = { grant, version: 1, email: await empreinte(adresse), visits: [{ date: "2026-12-30", time: "15:00", state: "plan", remote: true, label: "Wi-Fi", amount: 3500, paid: false }], ...avec };
-  return espace(await sign(payload), env);
-}
 async function connexion(email = adresse) {
   const def = await appel("code", { email, token: "ok" });
   expect(def.status).toBe(202);
@@ -34,20 +22,9 @@ async function connexion(email = adresse) {
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
-  db = new DatabaseSync(":memory:");
-  const sql = { exec(query, ...args) { const result = db.prepare(query).all(...args); return { toArray: () => result }; } };
-  const ctx = { storage: { sql, transactionSync: f => f(), setAlarm: async () => {}, getAlarm: async () => null }, waitUntil: p => p };
-  const keys = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  privee = keys.privateKey;
-  instance = new EspaceClient(ctx, service);
-  env = { ...service, ESPACE: { jurisdiction: () => ({ getByName: () => instance }) } };
-  instance.publicKey = Buffer.from(await crypto.subtle.exportKey("raw", keys.publicKey)).toString("base64");
-  messages = [];
-  vi.stubGlobal("fetch", async (url, init) => {
-    if (url.includes("siteverify")) return Response.json({ success: init.body.get("response") === "ok", hostname: "espace.itpro68.com", action: "espace" });
-    messages.push(JSON.parse(init.body));
-    return new Response("{}", { status: 201 });
-  });
+  let services;
+  ({ instance, messages, env, db, grant, sign, publier, services } = await espaceEnMemoire());
+  vi.stubGlobal("fetch", services);
 });
 afterEach(() => { db.close(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
@@ -174,4 +151,70 @@ it("une nouvelle demande immédiate conserve le premier code", async () => {
   expect(doublon.headers.get("set-cookie")).toBeNull();
   expect(messages).toHaveLength(1);
   expect((await c.verifier()).status).toBe(200);
+});
+
+// Lot 2B (D-041)
+const session = async cookie => { const r = await appel("session", null, cookie); return { statut: r.status, ...await r.json() }; };
+
+it("rend vides les dates et les heures illisibles, y compris dans un dossier enregistré avant ce contrôle", async () => {
+  const dates = { "2026-12-30": "2026-12-30", "2024-02-29": "2024-02-29", "2026-02-29": "", "2026-02-30": "", "2026-13-01": "", "2026-12-30T10:00": "", "2026-12": "", demain: "", "": "" };
+  const heures = { "15:00": "15:00", "00:00": "00:00", "23:59": "23:59", "24:00": "", "9:00": "", "12:60": "", midi: "", "": "" };
+  const visites = [
+    ...Object.keys(dates).map(date => ({ date, time: "15:00" })), ...Object.keys(heures).map(time => ({ date: "2026-12-30", time })),
+    { label: "sans date ni heure" }, { date: null, time: null }, { date: 20261230, time: 1500 }
+  ];
+  await publier({ visits: visites });
+  const biscuitSession = biscuit(await (await connexion()).verifier());
+  const lues = async () => (await session(biscuitSession)).visits.map(v => [v.date, v.time]);
+  const attendues = [
+    ...Object.values(dates).map(date => [date, "15:00"]), ...Object.values(heures).map(time => ["2026-12-30", time]), ["", ""], ["", ""], ["", ""]
+  ];
+  expect(await lues()).toEqual(attendues);
+  db.prepare("UPDATE dossiers SET visites=?").run(JSON.stringify(visites));
+  expect(await lues()).toEqual(attendues);
+});
+
+it("signale qu'un code est attendu dans ce navigateur, à l'identique pour une adresse inconnue", async () => {
+  await publier();
+  const inconnue = biscuit(await appel("code", { email: "inconnue@example.org", token: "ok" }));
+  const c = await connexion();
+  expect(await session(c.challenge)).toEqual({ statut: 401, code: true });
+  expect(await session(inconnue)).toEqual({ statut: 401, code: true });
+  expect(await session("")).toEqual({ statut: 401, code: false });
+  const verification = await c.verifier();
+  expect(verification.headers.getSetCookie()[1]).toMatch(/^__Host-itpro-defi=;.*Max-Age=0$/);
+  const ouverte = biscuit(verification);
+  expect((await session(ouverte)).statut).toBe(200);
+  vi.setSystemTime(Date.now() + 1800_001);
+  expect(await session(ouverte)).toEqual({ statut: 401, code: false });
+});
+
+it("donne le temps restant de la session, mesuré par le serveur", async () => {
+  await publier();
+  const ouverte = biscuit(await (await connexion()).verifier());
+  vi.setSystemTime(Date.now() + 600_000);
+  expect((await session(ouverte)).remaining).toBe(1200_000);
+});
+
+it("porte les en-têtes de confidentialité et de sécurité sur chaque réponse de l'API", async () => {
+  const communs = parse(readFileSync("netlify.toml", "utf8")).headers.find(h => h.for === "/*").values;
+  const attendus = {
+    "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "same-origin",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    ...Object.fromEntries(["Strict-Transport-Security", "X-Content-Type-Options", "X-Frame-Options", "Permissions-Policy"].map(nom => [nom, communs[nom]]))
+  };
+  await publier();
+  const c = await connexion();
+  const verification = await c.verifier();
+  const reponses = {
+    200: verification, 202: await appel("code", { email: "autre@example.org", token: "ok" }), 400: await appel("code", { email: "illisible" }),
+    401: await appel("session"), 403: await appel("quitter", {}, "", "https://autre.fr"), 404: await appel("inconnue"), 405: await appel("session", {}),
+    409: await publier(), 415: await espace(new Request(origine + "/api/espace/code", { method: "POST", body: "x" }), env), 503: await espace(new Request(origine + "/api/espace/session"), {})
+  };
+  for (const [statut, r] of Object.entries(reponses)) {
+    expect(r.status).toBe(Number(statut));
+    expect(r.headers.get("content-type"), statut).toMatch(/^application\/json/);
+    for (const [nom, valeur] of Object.entries(attendus)) expect(r.headers.get(nom), `${statut} ${nom}`).toBe(valeur);
+  }
+  expect(verification.headers.getSetCookie()).toHaveLength(2);
 });
