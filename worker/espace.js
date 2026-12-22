@@ -6,6 +6,20 @@ const MINUTE = 60_000;
 const DUREE = 90 * 24 * 60 * MINUTE;
 const SESSION = "__Host-itpro-session";
 const DEFI = "__Host-itpro-defi";
+// En-têtes de toute réponse dynamique du portail (D-041) : _headers ne s'applique pas à ce que le Worker écrit lui-même.
+// Mêmes valeurs que netlify.toml (vérifié par un test), sauf Referrer-Policy : rien ne part vers les autres sites. Jamais
+// « no-referrer » : Safari enverrait alors « Origin: null », que le contrôle d'origine refuse (aucun code pour un iPhone).
+export const PRIVE = {
+  "Cache-Control": "private, no-store",
+  "X-Robots-Tag": "noindex, nofollow",
+  "Referrer-Policy": "same-origin",
+  "Strict-Transport-Security": "max-age=31536000",
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+};
+// Sans page à afficher, aucun contenu n'est permis.
+export const SANS_PAGE = { ...PRIVE, "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'" };
 const utf8 = new TextEncoder();
 const decode = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const hex = octets => Array.from(octets, n => n.toString(16).padStart(2, "0")).join("");
@@ -18,7 +32,7 @@ function lireCookie(r, nom) {
   return (r.headers.get("cookie") || "").match(new RegExp("(?:^|;\\s*)" + nom + "=([a-f0-9]{64})(?:;|$)"))?.[1];
 }
 function reponse(status, objet = {}, cookies = []) {
-  const headers = new Headers({ "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex" });
+  const headers = new Headers(SANS_PAGE);
   for (const valeur of cookies) headers.append("Set-Cookie", valeur);
   return Response.json(objet, { status, headers });
 }

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { parse } from "smol-toml";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { espace, empreinte } from "../../worker/espace.js";
 import { adresse, espaceEnMemoire, origine } from "../aide-espace.js";
@@ -192,4 +194,27 @@ it("donne le temps restant de la session, mesuré par le serveur", async () => {
   const ouverte = biscuit(await (await connexion()).verifier());
   vi.setSystemTime(Date.now() + 600_000);
   expect((await session(ouverte)).remaining).toBe(1200_000);
+});
+
+it("porte les en-têtes de confidentialité et de sécurité sur chaque réponse de l'API", async () => {
+  const communs = parse(readFileSync("netlify.toml", "utf8")).headers.find(h => h.for === "/*").values;
+  const attendus = {
+    "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "same-origin",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    ...Object.fromEntries(["Strict-Transport-Security", "X-Content-Type-Options", "X-Frame-Options", "Permissions-Policy"].map(nom => [nom, communs[nom]]))
+  };
+  await publier();
+  const c = await connexion();
+  const verification = await c.verifier();
+  const reponses = {
+    200: verification, 202: await appel("code", { email: "autre@example.org", token: "ok" }), 400: await appel("code", { email: "illisible" }),
+    401: await appel("session"), 403: await appel("quitter", {}, "", "https://autre.fr"), 404: await appel("inconnue"), 405: await appel("session", {}),
+    409: await publier(), 415: await espace(new Request(origine + "/api/espace/code", { method: "POST", body: "x" }), env), 503: await espace(new Request(origine + "/api/espace/session"), {})
+  };
+  for (const [statut, r] of Object.entries(reponses)) {
+    expect(r.status).toBe(Number(statut));
+    expect(r.headers.get("content-type"), statut).toMatch(/^application\/json/);
+    for (const [nom, valeur] of Object.entries(attendus)) expect(r.headers.get(nom), `${statut} ${nom}`).toBe(valeur);
+  }
+  expect(verification.headers.getSetCookie()).toHaveLength(2);
 });
