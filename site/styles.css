@@ -69,6 +69,10 @@ header { position: sticky; top: 0; z-index: 900; background: var(--header-bg); b
 
 .mobile-drawer { display: none; background: var(--bg-elevated); border-top: 1px solid var(--border-subtle); padding: 0.6rem 1.25rem 1.1rem; max-height: calc(100vh - 10rem); max-height: calc(100dvh - 10rem - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
 .mobile-drawer.open { display: block; }
+/* Repli sans script : le lien « Menu » vise #mobile-drawer. Avec le script, seul .open compte. */
+.mobile-drawer:target { display: block; }
+.menu-js .mobile-drawer:target:not(.open) { display: none; }
+.burger-btn { text-decoration: none; }
 .mobile-drawer a { display: block; padding: 0.72rem 0; color: var(--text-main); font-weight: 600; border-bottom: 1px solid var(--border-subtle); text-decoration: none; }
 .mobile-drawer a:last-child { border-bottom: none; }
 .mobile-drawer .drawer-switch { display: flex; gap: 0.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border-subtle); }
@@ -632,7 +636,8 @@ noscript, #catalog-error { display: block; text-align: center; padding: 1rem; co
   .legal-head, .install-head { gap: 0.6rem; }
 }
 @media (scripting: none) {
-  .a11y-controls, .burger-btn, .stepper, .sim-grid, .progress-rail, .filter-bar,
+  /* Le lien « Menu » reste visible : sans script il ouvre la navigation par #mobile-drawer (:target). */
+  .a11y-controls, .stepper, .sim-grid, .progress-rail, .filter-bar,
   .pick-service, #btn-install-app, #outils, #open-legal { display: none; }
 
 }

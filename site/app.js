@@ -335,7 +335,19 @@
     burgerBtn.setAttribute("aria-expanded", "false");
     if (restore) burgerBtn.focus({ preventScroll: true });
   }
-  burgerBtn.addEventListener("click", function () {
+  // Sans script (ou script non chargé), « Menu » est un lien vers #mobile-drawer, affiché par :target (styles.css).
+  // Une fois le script prêt, il devient un bouton à bascule annoncé comme tel.
+  document.documentElement.classList.add("menu-js");
+  burgerBtn.setAttribute("role", "button");
+  burgerBtn.setAttribute("aria-controls", "mobile-drawer");
+  burgerBtn.setAttribute("aria-expanded", "false");
+  burgerBtn.addEventListener("keydown", function (e) {
+    if (e.key !== " ") return;
+    e.preventDefault();
+    burgerBtn.click();
+  });
+  burgerBtn.addEventListener("click", function (e) {
+    e.preventDefault();
     if (mobileDrawer.classList.contains("open")) return closeDrawer(true);
     mobileDrawer.classList.add("open");
     burgerBtn.setAttribute("aria-expanded", "true");

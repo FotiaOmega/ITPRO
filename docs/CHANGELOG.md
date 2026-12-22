@@ -5,6 +5,8 @@
 
 
 ### Corrigé
+- Menus mobiles des pages Garantie et Confidentialité : liens vers des ancres existantes ; le menu fonctionne aussi sans script (D-039).
+- Vérification de publication : ancres, identifiants uniques et références ARIA contrôlés avant chaque mise en ligne.
 - Prix membre du Club (D-038) : arrondi à l'euro le plus proche, la moitié vers le haut, en arithmétique entière (165 € → 116 € et non 115 €).
 - Comparateur de prestations : il fonctionne pour toutes les paires, y compris les cours, le carnet de cours et le déménagement (descriptions ajoutées au catalogue).
 - Rixheim : le déplacement est annoncé à 0 € partout, comme dans le simulateur (15 km).
