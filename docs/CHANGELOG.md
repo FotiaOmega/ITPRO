@@ -2,6 +2,14 @@
 
 ## 2026-12-18
 
+
+
+### Corrigé
+- Prix membre du Club (D-038) : arrondi à l'euro le plus proche, la moitié vers le haut, en arithmétique entière (165 € → 116 € et non 115 €).
+- Comparateur de prestations : il fonctionne pour toutes les paires, y compris les cours, le carnet de cours et le déménagement (descriptions ajoutées au catalogue).
+- Rixheim : le déplacement est annoncé à 0 € partout, comme dans le simulateur (15 km).
+- Tests de l'application (D-037) : la base de test est validée avant tout (hôte local, nom exact, rôle non administrateur, séparée de la base métier), sans valeur par défaut ; chaque suite travaille dans sa propre base jetable au lieu de supprimer le schéma `public` ; la commande Playwright n'interpole plus l'URL ; le SMTP hérité est neutralisé et les doubles de test restent locaux.
+
 ### Modifié
 - Club ITPRO68 (D-033) : déplacement offert jusqu'à 30 km autour de Bartenheim pour les membres, tarif normal au-delà et en tournée ; la phrase « même au-delà de 15 km » est supprimée. Le prix membre du simulateur ajoute désormais le déplacement éventuel. Accueil (section Club, simulateur, zones, FAQ) aligné.
 
