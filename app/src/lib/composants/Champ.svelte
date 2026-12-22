@@ -8,6 +8,6 @@
 <div class="champ">
 	<label for={nom}>{libelle}</label>
 	{#if aide}<p class="aide" id="{nom}-aide">{aide}</p>{/if}
-	<input id={nom} name={nom} {type} {autocomplete} value={valeur} required aria-invalid={erreur ? 'true' : undefined} aria-describedby={decrit} />
+	<input id={nom} name={nom} {type} {autocomplete} autocapitalize={type === 'email' ? 'none' : undefined} autocorrect={type === 'email' ? 'off' : undefined} value={valeur} required aria-invalid={erreur ? 'true' : undefined} aria-describedby={decrit} />
 	{#if erreur}<p class="erreur" id="{nom}-erreur">{erreur}</p>{/if}
 </div>

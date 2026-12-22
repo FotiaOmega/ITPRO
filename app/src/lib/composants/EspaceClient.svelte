@@ -81,7 +81,7 @@
 				email = String(data.get('email')).trim();
 				const robot = (window as Window & { ITPRO68_ANTIROBOT?: AntiRobot }).ITPRO68_ANTIROBOT;
 				const token = await robot?.jeton(form);
-				if (!token) { erreur = 'La vérification anti-robot a échoué. Rechargez la page pour réessayer.'; return; }
+				if (!token) { erreur = 'La vérification anti-robot a échoué. Réessayez dans quelques instants ou appelez Guillaume.'; return; }
 				const r = await api('code', { email, token });
 				robot?.reinitialiser(form);
 				if (r.status === 429) { erreur = 'Trop de demandes. Patientez 15 minutes avant de réessayer.'; return; }
@@ -188,7 +188,7 @@
 				<p class="aide">Première connexion ? Demandez à Guillaume d’activer l’accès sur votre fiche client.</p>
 			{:else}
 				<h1>Vérifiez votre messagerie</h1>
-				<p>Si l’accès est actif pour {#if email}<strong>{email}</strong>{:else}l’adresse saisie{/if}, vous recevrez un code valable 10 minutes. Saisissez-le dans ce navigateur.</p>
+				<p>Si l’accès est actif pour {#if email}<strong>{email}</strong>{:else}l’adresse saisie{/if}, vous recevrez un code valable 10 minutes. Saisissez-le sur cette page.</p>
 				<form method="post" onsubmit={envoyer}>
 					<div class="champ">
 						<label for="code">Code à 8 chiffres</label>

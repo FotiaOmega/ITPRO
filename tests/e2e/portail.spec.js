@@ -242,3 +242,56 @@ test("un appareil dont l'horloge avance de deux heures garde le dossier ouvert",
   await page.clock.runFor(5_000);
   await expect(page.getByRole("article")).toContainText("Wi-Fi");
 });
+
+// 3. iPhone et installation
+test("si l'anti-robot ne répond pas, un nouvel appui suffit, sans recharger la page", async ({ page }) => {
+  await page.route("https://challenges.cloudflare.com/**", route => route.abort(), { times: 1 });
+  await page.goto(origine + "/connexion");
+  await page.getByLabel("Adresse e-mail").fill(adresse);
+  await page.getByRole("button", { name: "Recevoir mon code" }).click();
+  await expect(page.getByRole("alert")).toHaveText("La vérification anti-robot a échoué. Réessayez dans quelques instants ou appelez Guillaume.");
+  await page.getByRole("button", { name: "Recevoir mon code" }).click();
+  await expect(page.getByRole("main")).toContainText("Saisissez-le sur cette page.");
+});
+
+test("le champ e-mail évite la majuscule et la correction automatiques de l'iPhone", async ({ page }) => {
+  await page.goto(origine + "/connexion");
+  await expect(page.getByLabel("Adresse e-mail")).toHaveAttribute("autocapitalize", "none");
+  await expect(page.getByLabel("Adresse e-mail")).toHaveAttribute("autocorrect", "off");
+});
+
+test("le portail s'installe sur l'écran d'accueil", async ({ page, context }) => {
+  await page.goto(origine + "/connexion");
+  const { errors, data, url } = await (await context.newCDPSession(page)).send("Page.getAppManifest");
+  expect(errors).toEqual([]);
+  expect(url).toBe(origine + "/portail/manifest.webmanifest");
+  const manifeste = JSON.parse(data);
+  expect(manifeste).toMatchObject({ name: "Espace client ITPRO68", short_name: "ITPRO68", start_url: "/connexion", scope: "/", display: "standalone", lang: "fr-FR" });
+  const taille = src => page.evaluate(async adresse => {
+    const image = new Image();
+    image.src = adresse;
+    await image.decode();
+    return `${image.naturalWidth}x${image.naturalHeight}`;
+  }, src);
+  expect(manifeste.icons.map(i => i.sizes)).toEqual(["192x192", "512x512"]);
+  for (const icone of manifeste.icons) expect(await taille(icone.src)).toBe(icone.sizes);
+  expect(await taille(await page.locator("link[rel=apple-touch-icon]").getAttribute("href"))).toBe("180x180");
+  await expect(page.locator("meta[name=apple-mobile-web-app-capable]")).toHaveAttribute("content", "yes");
+  await expect(page.locator("meta[name=mobile-web-app-capable]")).toHaveAttribute("content", "yes");
+  await expect(page.locator("meta[name=apple-mobile-web-app-title]")).toHaveAttribute("content", "ITPRO68");
+});
+
+for (const colorScheme of ["dark", "light"]) {
+  test(`la barre d'état prend la couleur de l'en-tête (thème ${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto(origine + "/connexion");
+    const [barre, entete] = await page.evaluate(() => {
+      const teinte = [...document.querySelectorAll("meta[name=theme-color]")].find(m => matchMedia(m.media).matches)?.content;
+      const essai = document.createElement("i");
+      essai.style.color = teinte ?? "";
+      document.body.append(essai);
+      return [getComputedStyle(essai).color, getComputedStyle(document.querySelector("header")).backgroundColor];
+    });
+    expect(barre).toBe(entete);
+  });
+}

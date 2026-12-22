@@ -5,6 +5,9 @@ import { relancerFile, traiterFormulaire } from "./formulaires.js";
 import { espace } from "./espace.js";
 export { EspaceClient } from "./espace.js";
 
+// Fichiers servis par le portail avec leur cache habituel, en plus de /portail/assets/ : icônes, installation, anti-robot.
+const FICHIERS_PORTAIL = ["/favicon.svg", "/apple-touch-icon.png", "/icon-192.png", "/icon-512.png", "/portail/manifest.webmanifest", "/anti-robot.js", "/services.js"];
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -21,7 +24,7 @@ export default {
         return new Response(page.body, { status: page.status, headers });
       }
       if (url.pathname === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n");
-      if (!url.pathname.startsWith("/portail/assets/") && !["/favicon.svg", "/anti-robot.js", "/services.js"].includes(url.pathname)) {
+      if (!url.pathname.startsWith("/portail/assets/") && !FICHIERS_PORTAIL.includes(url.pathname)) {
         return Response.redirect(url.origin + "/connexion", 302);
       }
       return env.ASSETS.fetch(request);
