@@ -32,6 +32,7 @@ test.beforeAll(() => {
 test.beforeEach(async ({ context }) => {
   portail = await espaceEnMemoire();
   globalThis.fetch = portail.services;
+  let politique;
   await context.route("**/*", async route => {
     const requete = route.request();
     const url = requete.url();
@@ -39,8 +40,11 @@ test.beforeEach(async ({ context }) => {
     if (!url.startsWith(origine + "/")) return route.abort();
     const cookie = (await context.cookies(url)).map(c => `${c.name}=${c.value}`).join("; ");
     const envoi = { ...requete.headers(), cookie, "cf-connecting-ip": "192.0.2.1" };
+    // Norme Fetch, suivie par Safari mais pas par Chromium : une page en « no-referrer » cache son origine dans ses envois.
+    if (requete.method() === "POST" && politique === "no-referrer") envoi.origin = "null";
     const reponse = await worker.fetch(new Request(url, { method: requete.method(), body: requete.postData() ?? undefined, headers: envoi }), { ...portail.env, ASSETS });
     const headers = Object.fromEntries(reponse.headers);
+    if (requete.isNavigationRequest()) politique = headers["referrer-policy"];
     if (headers["set-cookie"]) headers["set-cookie"] = reponse.headers.getSetCookie().join("\n");
     return route.fulfill({ status: reponse.status, headers, body: Buffer.from(await reponse.arrayBuffer()) });
   });

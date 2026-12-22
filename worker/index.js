@@ -16,7 +16,8 @@ export default {
         const headers = new Headers(page.headers);
         headers.set("Cache-Control", "private, no-store");
         headers.set("X-Robots-Tag", "noindex, nofollow");
-        headers.set("Referrer-Policy", "no-referrer");
+        // Jamais « no-referrer » : Safari enverrait « Origin: null », que le contrôle d'origine refuse.
+        headers.set("Referrer-Policy", "same-origin");
         return new Response(page.body, { status: page.status, headers });
       }
       if (url.pathname === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n");
