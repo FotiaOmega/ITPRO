@@ -1353,7 +1353,7 @@
       );
       cmds.push(
         "0.82 0.86 0.91 rg BT /F1 9 Tf 42 760 Td (" +
-          pdfEsc("Guillaume KIENLEN (EI) - Basé à Bartenheim (68870) - SIRET : " + CFG_SIRET) +
+          pdfEsc(CFG.legalName + " (EI) - Basé à Bartenheim (68870) - SIRET : " + CFG_SIRET) +
           ") Tj ET"
       );
 
@@ -1424,7 +1424,7 @@
         "0.32 0.38 0.46 rg BT /F1 8.5 Tf 42 " +
           noteY +
           " Td (" +
-          pdfEsc("TVA non applicable, article 293 B du Code Général des Impôts.") +
+          pdfEsc(CFG.mentionTva + ".") +
           ") Tj ET"
       );
       cmds.push(
@@ -1453,7 +1453,7 @@
       cmds.push(
         "0.32 0.38 0.46 rg BT /F1 8 Tf 42 36 Td (" +
           pdfEsc(
-            "ITPRO68 — Guillaume KIENLEN - Bartenheim (68870) - " +
+            "ITPRO68 — " + CFG.legalName + " (EI) - Bartenheim (68870) - " +
               CFG_PHONE_DISP +
               " - " +
               CFG_EMAIL +
@@ -1511,7 +1511,7 @@
         document.getElementById("hidden-prestations").value,
         document.getElementById("hidden-parrainage").value, "",
         estimateNotice + " " + estimateReview,
-        "Prix et rendez-vous à confirmer avec Guillaume. TVA non applicable, art. 293 B du CGI."
+        "Prix et rendez-vous à confirmer avec Guillaume. " + CFG.mentionTva + "."
       ].join("\n");
       document.body.classList.add("printing-quote");
       try { window.print(); }

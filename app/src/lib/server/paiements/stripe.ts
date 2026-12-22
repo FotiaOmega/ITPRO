@@ -4,8 +4,9 @@
  * (on ne passe jamais payment_method_types). Clés lues dans l'environnement uniquement.
  */
 import Stripe from 'stripe';
+import catalogue from '../../../../../partage/catalogue.json' with { type: 'json' };
 
-export const MENTION_TVA = 'TVA non applicable, art. 293 B du CGI';
+export const MENTION_TVA = catalogue.config.mentionTva;
 
 /** État d'une session relu chez Stripe (jamais tiré du contenu d'un webhook). */
 export type SessionDistante = {

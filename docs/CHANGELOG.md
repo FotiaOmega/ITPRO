@@ -2,6 +2,15 @@
 
 ## 2026-12-22
 
+### Conformité (D-040)
+- Nouvelle page « Conditions générales et mentions légales » (`conditions.html`) : mentions légales, devis, paiement, droit de rétractation de 14 jours et formulaire officiel, intervention avant ce délai, garanties légales, médiation, Club et professionnels. Lien dans le pied de page de toutes les pages.
+- Mention de TVA unique partout : « TVA non applicable, art. 293 B du CGI » (pages, simulateur, PDF et impression du pré-devis, accusé de réception, application). Elle se règle à un seul endroit, `mentionTva` dans `partage/catalogue.json`.
+- Mentions légales harmonisées sur toutes les pages et dans l'espace client : statut, adresse, SIREN, SIRET, code APE, hébergeur, directeur de la publication.
+- Politique de confidentialité complétée : sous-traitants et transferts hors de l'Union européenne (Cloudflare, Brevo, OpenAI, Google), durées par catégorie, fonctionnement de Turnstile, exercice des droits.
+- Page Garantie : zone de déplacement offerte précisée, garanties légales, droit de rétractation et médiation.
+- Sous chaque formulaire et sous l'adresse e-mail de l'espace client : qui collecte, pourquoi, combien de temps et quels droits. Avant l'envoi : la demande n'engage pas, délai de 14 jours et demande expresse d'intervention anticipée.
+- À compléter dans `partage/catalogue.json` : le médiateur de la consommation (nom, site, adresse) et la durée du journal d'envoi de Brevo.
+
 ### Sécurité
 - Formulaires (D-030) : si le secret `TURNSTILE_SECRET` manque, le Worker répond 503 et journalise le nom du secret, au lieu d'accepter les demandes sans contrôle anti-robot.
 - Simulateur (D-024) : le nom, l'entreprise, le téléphone, le parrain et le message du visiteur ne passent plus dans l'adresse du lien WhatsApp. Un bouton « Copier le récapitulatif » permet de les coller dans la conversation.

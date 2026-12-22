@@ -2,6 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import Champ from './Champ.svelte';
 	import { formatEuros, formatDate } from '../format.ts';
+	import { config } from '../../../../partage/catalogue.json';
 
 	const statuts = { plan: 'Planifiée', actif: 'En cours', fini: 'Terminée', devis: 'Devis', annule: 'Annulée' };
 	type Visite = { date: string; time: string; remote: boolean; state: keyof typeof statuts; amount: number; label: string; paid: boolean };
@@ -166,6 +167,7 @@
 					<Champ nom="email" type="email" autocomplete="email" libelle="Adresse e-mail" aide="Utilisez l’adresse indiquée à Guillaume." valeur={email} />
 					<button type="submit" disabled={attente}>{attente ? 'Vérification…' : 'Recevoir mon code'}</button>
 				</form>
+				<p class="aide">Votre adresse sert uniquement à vous envoyer un code et à retrouver votre dossier. <a href="https://itpro68.com/confidentialite">Données personnelles et vos droits</a>.</p>
 				<p class="aide">Première connexion ? Demandez à Guillaume d’activer l’accès sur votre fiche client.</p>
 			{:else}
 				<h1>Vérifiez votre messagerie</h1>
@@ -186,6 +188,9 @@
 </main>
 <footer>
 	<p>Besoin d’aide ? Appelez Guillaume au <a href="tel:+33651514160">06 51 51 41 60</a>.</p>
+	<p>{config.brand} — {config.owner} (EI), SIRET {config.siret}. Hébergement&nbsp;: {config.hebergeur}.</p>
+	<a href="https://itpro68.com/conditions#mentions-legales">Mentions légales</a>
+	<a href="https://itpro68.com/conditions">Conditions</a>
 	<a href="https://itpro68.com/confidentialite">Confidentialité</a>
 </footer>
 

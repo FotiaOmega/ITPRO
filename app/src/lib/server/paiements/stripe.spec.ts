@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type Stripe from 'stripe';
+import catalogue from '../../../../../partage/catalogue.json' with { type: 'json' };
 import { MENTION_TVA, parametresSession, versSessionDistante } from './stripe.ts';
 
 const demande = {
@@ -24,6 +25,7 @@ describe('parametresSession', () => {
 		expect(JSON.stringify(p)).not.toContain('payment_method_types');
 	});
 	it('émet une facture avec la mention de franchise de TVA et collecte l’adresse de facturation', () => {
+		expect(MENTION_TVA).toBe(catalogue.config.mentionTva);
 		expect(p.invoice_creation).toEqual({ enabled: true, invoice_data: { footer: MENTION_TVA, metadata: { commandeId: demande.commandeId, paiementId: demande.paiementId } } });
 		expect(p.billing_address_collection).toBe('required');
 	});

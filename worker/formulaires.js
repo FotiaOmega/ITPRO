@@ -144,7 +144,9 @@ function accuseDeReception(env, email, origine) {
     "Bonjour,",
     "Votre demande est bien arrivée sur le site ITPRO68. Guillaume Kienlen vous recontacte pour confirmer le prix et le rendez-vous.",
     MENTION_ESTIMATION,
-    `Pour une urgence, appelez le ${c.phoneDisplay}. TVA non applicable, art. 293 B du CGI.`,
+    "Cette demande ne vous engage pas. Les particuliers ont 14 jours pour changer d'avis après leur accord sur le devis. Pour une intervention avant la fin de ce délai, Guillaume vous demandera de la confirmer expressément.",
+    `Conditions et droit de rétractation : ${origine}/conditions`,
+    `Pour une urgence, appelez le ${c.phoneDisplay}. ${c.mentionTva}.`,
     "Si vous n'avez fait aucune demande, ignorez ce message : aucune suite ne lui sera donnée.",
     `Vos informations servent uniquement à répondre à votre demande : ${origine}/confidentialite`,
     `Ce message est automatique. Si vous y répondez, votre réponse arrive directement à Guillaume (${c.email}).`

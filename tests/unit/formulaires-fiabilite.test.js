@@ -78,6 +78,10 @@ describe("accusé de réception au client", () => {
     expect(ack.subject).toBe("ITPRO68 : votre demande est bien arrivée");
     expect(ack.textContent).toContain("06 51 51 41 60");
     expect(ack.textContent).toContain("TVA non applicable, art. 293 B du CGI");
+    // Une demande n'engage pas ; droit de rétractation et conditions rappelés sur un support que le client garde (D-040).
+    expect(ack.textContent).toContain("ne vous engage pas");
+    expect(ack.textContent).toContain("14 jours");
+    expect(ack.textContent).toContain(`${ORIGINE}/conditions`);
     expect(ack.textContent).toContain(`${ORIGINE}/confidentialite`);
   });
 

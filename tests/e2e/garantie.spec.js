@@ -14,6 +14,19 @@ test("la page garantie explique la promesse, ses limites et ce qui reste dû", a
   await expect(corps).toContainText("Vos droits restent les mêmes");
 });
 
+test("la page garantie précise la zone offerte, les garanties légales, la rétractation et le médiateur", async ({ page }) => {
+  await page.goto("/garantie.html");
+  const corps = page.locator("main");
+  await expect(corps).toContainText("15 km autour de Bartenheim");
+  await expect(corps).toContainText("30 km pour les membres du Club");
+  await expect(corps).toContainText("deux ans");
+  await expect(corps.locator('a[href="conditions.html#garanties-legales"]')).toHaveCount(1);
+  await expect(corps.locator('a[href="conditions.html#retractation"]')).toHaveCount(1);
+  const mediation = page.locator("#mediation");
+  await expect(mediation.getByRole("heading", { name: "Médiation de la consommation" })).toBeVisible();
+  for (const attendu of ["gratuitement", "réclamation écrite", "Nom", "Site", "Adresse"]) await expect(mediation).toContainText(attendu);
+});
+
 test("la mention d'assurance reste masquée tant qu'elle n'est pas renseignée", async ({ page }) => {
   await page.goto("/garantie.html");
   await expect(page.locator("#assurance")).toBeHidden();

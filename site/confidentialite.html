@@ -10,7 +10,7 @@
   <link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
   <link href="manifest.webmanifest" rel="manifest"/>
 
-  <link as="style" href="styles.css?v=12" rel="preload"/>
+  <link as="style" href="styles.css?v=13" rel="preload"/>
   <script>try{var r=document.documentElement,t=localStorage.getItem("itpro68_theme"),s=localStorage.getItem("itpro68_text_scale");if(t==="light"||t==="dark")r.setAttribute("data-theme",t);if(s==="1")r.classList.add("text-lg");else if(s==="2")r.classList.add("text-xl");if(localStorage.getItem("itpro68_simple")==="1")r.classList.add("simple-mode");}catch(e){}</script>
 
   <!-- Partage Réseaux Sociaux (WhatsApp / SMS / Facebook / LinkedIn) -->
@@ -32,7 +32,7 @@
   <meta content="ITPRO68 — Guillaume Kienlen, technicien informatique à Bartenheim" name="twitter:image:alt"/>
   <meta content="#06111e" name="theme-color"/>
 
-  <link href="styles.css?v=12" rel="stylesheet"/>
+  <link href="styles.css?v=13" rel="stylesheet"/>
 
   <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -110,62 +110,121 @@
       <div class="container">
         <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="index.html">Accueil ITPRO68</a> <span aria-hidden="true">/</span> <span aria-current="page">Politique de confidentialité</span></nav>
         <h1>Politique de confidentialité</h1>
-        <p class="hero-subtitle">Ce que deviennent les informations que vous me confiez, pourquoi je les garde, combien de temps, et comment exercer vos droits. Dernière mise à jour : 15 décembre 2026.</p>
+        <p class="hero-subtitle">Ce que deviennent les informations que vous me confiez, pourquoi je les garde, combien de temps, et comment exercer vos droits. Dernière mise à jour : 22 décembre 2026.</p>
       </div>
     </section>
 
     <section>
       <div class="container legal-page">
-        <h2>Responsable du traitement</h2>
-        <p class="legal-copy">Guillaume KIENLEN, entrepreneur individuel exerçant sous l’enseigne ITPRO68, Bartenheim (68870). SIRET <span data-config="siret">109 602 565 00011</span>. Contact : <a href="mailto:contact@itpro68.com"><span data-config="email">contact@itpro68.com</span></a> ou <a href="tel:+33651514160"><span data-config="phoneDisplay">06 51 51 41 60</span></a>.</p>
+        <p class="legal-copy">Dans cette page : <a href="#finalites">données et finalités</a>, <a href="#sous-traitants">sous-traitants</a>, <a href="#transferts">transferts hors de l’Union européenne</a>, <a href="#durees">durées de conservation</a>, <a href="#cookies">cookies</a>, <a href="#turnstile">contrôle anti-robot</a>, <a href="#vos-droits">vos droits</a>.</p>
 
-        <h2>Données collectées et finalités</h2>
-        <ul class="legal-copy">
-          <li><strong>Demande de rappel</strong> : prénom et numéro de téléphone, pour vous rappeler.</li>
-          <li><strong>Demande de devis ou de rendez-vous</strong> : nom, téléphone, adresse e-mail si vous la donnez, commune, prestations choisies, créneau souhaité, message libre et parrainage éventuel, pour établir le devis et organiser l’intervention.</li>
-          <li><strong>Intervention et facturation</strong> : identité, adresse d’intervention, prestations réalisées et paiements, pour exécuter la prestation et tenir la comptabilité.</li>
-        </ul>
-        <p class="legal-copy">Si vous donnez une adresse e-mail dans une demande de devis ou de rendez-vous, un e-mail automatique vous confirme la réception de votre demande. Il ne reprend pas le contenu de la demande, n’est envoyé qu’une fois à cette adresse, et n’est utilisé à aucune autre fin.</p>
-        <p class="legal-copy">N’indiquez jamais de mot de passe, de code bancaire ou de numéro de carte dans un formulaire ou un message.</p>
+        <div id="responsable">
+          <h2>Responsable du traitement</h2>
+          <p class="legal-copy"><span data-config="owner">Guillaume Kienlen</span>, entrepreneur individuel, nom commercial ITPRO68, <span data-config="adresse">12 rue des Muguets, 68870 Bartenheim, France</span>. SIRET <span data-config="siret">109 602 565 00011</span>. Contact : <a href="mailto:contact@itpro68.com"><span data-config="email">contact@itpro68.com</span></a> ou <a href="tel:+33651514160"><span data-config="phoneDisplay">06 51 51 41 60</span></a>. Les autres informations légales figurent dans les <a href="conditions.html#mentions-legales">mentions légales</a>.</p>
+        </div>
 
-        <h2>Espace client</h2>
-        <p class="legal-copy">Sur demande, Guillaume active un accès individuel pour le suivi des prestations. Brevo envoie un code à votre adresse e-mail. Cloudflare héberge dans l’Union européenne une copie des 100 dernières interventions partagées depuis ITPRO68 Manager (OpenAI Sites), avec dates, libellés, montants et état du règlement. Le service utilise une empreinte de votre adresse e-mail pour retrouver votre dossier. La copie expire 90 jours après la dernière synchronisation. Vous pouvez demander à Guillaume de retirer cet accès à tout moment. Les empreintes techniques destinées à limiter les abus et les sessions expirées sont purgées chaque heure.</p>
+        <div id="finalites">
+          <h2>Données collectées et finalités</h2>
+          <ul class="legal-copy">
+            <li><strong>Demande de rappel</strong> : prénom et numéro de téléphone, pour vous rappeler.</li>
+            <li><strong>Demande de devis ou de rendez-vous</strong> : nom, téléphone, adresse e-mail si vous la donnez, commune, prestations choisies, créneau souhaité, message libre et parrainage éventuel, pour établir le devis et organiser l’intervention.</li>
+            <li><strong>Intervention et suivi</strong> : coordonnées, adresse, rendez-vous, prestations réalisées, compte rendu, appareils concernés (type, numéro de série, garantie) et signature du compte rendu, pour réaliser la prestation et assurer son suivi.</li>
+            <li><strong>Devis, factures et paiements</strong> : identité, adresse, montants, date et moyen de paiement, pour facturer et tenir la comptabilité.</li>
+            <li><strong>Protection contre les abus</strong> : adresse IP et informations techniques du navigateur, pour écarter les robots et limiter les envois répétés.</li>
+          </ul>
+          <p class="legal-copy">Dans les formulaires, les champs marqués d’un astérisque sont obligatoires : sans eux, je ne peux pas traiter votre demande. Les autres sont facultatifs.</p>
+          <p class="legal-copy">Si vous donnez une adresse e-mail dans une demande de devis ou de rendez-vous, un e-mail automatique vous confirme la réception de votre demande. Il ne reprend pas le contenu de la demande, n’est envoyé qu’une fois à cette adresse, et n’est utilisé à aucune autre fin.</p>
+          <p class="legal-copy">Vous faites une demande pour un proche ? Prévenez cette personne que vous me transmettez ses coordonnées, et montrez-lui cette page.</p>
+          <p class="legal-copy">N’indiquez jamais de mot de passe, de code bancaire ou de numéro de carte dans un formulaire ou un message.</p>
+        </div>
 
-        <h2>Base légale</h2>
-        <ul class="legal-copy">
-          <li>Demandes de rappel, de devis et de rendez-vous : mesures précontractuelles prises à votre demande (article 6.1.b du RGPD).</li>
-          <li>Exécution de l’intervention : contrat (article 6.1.b).</li>
-          <li>Factures et pièces comptables : obligation légale (article 6.1.c).</li>
-        </ul>
+        <div id="espace-client">
+          <h2>Espace client</h2>
+          <p class="legal-copy">Sur demande, j’active un accès individuel pour le suivi de vos prestations. Brevo envoie un code à votre adresse e-mail. Cloudflare héberge dans l’Union européenne une copie des 100 dernières interventions partagées depuis mon logiciel de gestion : libellé, date, heure, état, intervention à domicile ou à distance, montant et état du règlement.</p>
+          <p class="legal-copy">Le service utilise une empreinte de votre adresse e-mail pour retrouver votre dossier. Vous pouvez me demander de retirer cet accès à tout moment : la copie est alors effacée et les connexions sont fermées.</p>
+        </div>
 
-        <h2>Destinataires et sous-traitants</h2>
-        <p class="legal-copy">Vos données sont lues uniquement par Guillaume Kienlen. Elles ne sont ni vendues, ni louées, ni utilisées pour de la publicité. Prestataires techniques :</p>
-        <ul class="legal-copy">
-          <li><strong>Cloudflare, Inc.</strong> (États-Unis) : hébergement du site ; les formulaires y transitent sans y être conservés. Quand vous utilisez un formulaire de demande, le service anti-robot Cloudflare Turnstile vérifie que l’envoi vient d’une personne : il reçoit des informations techniques sur votre navigateur et votre adresse IP, pas le contenu de votre demande, et ne sert pas à la publicité.</li>
-          <li><strong>Brevo</strong> (Sendinblue SAS, France) : transmission des formulaires par e-mail à Guillaume Kienlen.</li>
-          <li><strong>Fournisseur de messagerie</strong> de l’adresse contact@itpro68.com : réception des notifications de formulaire et des e-mails.</li>
-          <li><strong>geo.api.gouv.fr</strong> (service public de l’État) : uniquement si la liste locale des communes ne suffit pas, votre navigateur interroge ce service ; il reçoit alors votre adresse IP, pas vos coordonnées.</li>
-        </ul>
-        <p class="legal-copy">Si vous choisissez de me contacter par WhatsApp ou de réserver via le lien Google Agenda, ces services traitent vos données selon leurs propres politiques.</p>
+        <div id="base-legale">
+          <h2>Base légale</h2>
+          <ul class="legal-copy">
+            <li>Demandes de rappel, de devis et de rendez-vous : mesures précontractuelles prises à votre demande (article 6.1.b du RGPD).</li>
+            <li>Intervention, suivi et espace client : contrat (article 6.1.b).</li>
+            <li>Factures et pièces comptables : obligation légale (article 6.1.c).</li>
+            <li>Protection des formulaires et de l’espace client contre les abus, et conservation d’une demande sans suite pour pouvoir la reprendre avec vous : intérêt légitime (article 6.1.f). Vous pouvez vous y opposer.</li>
+          </ul>
+        </div>
 
-        <h2>Transfert hors de l’Union européenne</h2>
-        <p class="legal-copy">Cloudflare étant établi aux États-Unis, les données des formulaires peuvent transiter par ses serveurs hors de l’Union européenne. Ce transfert est encadré par l’accord de traitement des données de Cloudflare, qui reprend les clauses contractuelles types de la Commission européenne. Brevo traite les données en France.</p>
+        <div id="sous-traitants">
+          <h2>Destinataires et sous-traitants</h2>
+          <p class="legal-copy">Je suis la seule personne à lire vos données. Elles ne sont ni vendues, ni louées, ni utilisées pour de la publicité. Mes prestataires techniques :</p>
+          <ul class="legal-copy">
+            <li><strong>Cloudflare, Inc.</strong> (États-Unis) : hébergement du site et de l’espace client, réception des formulaires, copie temporaire d’une demande quand son envoi échoue, <a href="#turnstile">contrôle anti-robot Turnstile</a> et transfert des e-mails adressés à contact@itpro68.com.</li>
+            <li><strong>Brevo</strong> (France) : envoi par e-mail des demandes, de l’accusé de réception et des codes de connexion à l’espace client.</li>
+            <li><strong>OpenAI</strong> (service ChatGPT Sites) : hébergement de mon logiciel de gestion privé, qui contient les fiches clients, les rendez-vous, les comptes rendus, les devis et les factures.</li>
+            <li><strong>Google</strong> (Gmail) : boîte de messagerie qui reçoit les e-mails adressés à contact@itpro68.com et les demandes envoyées depuis le site.</li>
+          </ul>
+          <p class="legal-copy">Si la liste des communes fournie avec le site ne se charge pas, votre navigateur la demande à <strong>geo.api.gouv.fr</strong>, un service public de l’État. Il reçoit alors votre adresse IP, pas vos coordonnées ni la commune cherchée.</p>
+          <p class="legal-copy">Si vous choisissez de me contacter par WhatsApp, de réserver par le lien Google Agenda ou d’utiliser RustDesk pour une assistance à distance, ces services traitent vos données selon leurs propres politiques.</p>
+        </div>
 
-        <h2>Durées de conservation</h2>
-        <ul class="legal-copy">
-          <li>Demande sans suite : 3 ans après le dernier contact, puis suppression.</li>
-          <li>Formulaires : aucune copie conservée par l’hébergeur, sauf en cas de panne de l’envoi : la demande est alors gardée temporairement chez Cloudflare, 7 jours au plus, le temps de la transmettre. Brevo garde uniquement un journal technique des envois, pour une durée limitée.</li>
-          <li>Client : pendant la relation commerciale, puis 3 ans après la dernière intervention.</li>
-          <li>Factures et pièces comptables : 10 ans (article L123-22 du Code de commerce).</li>
-        </ul>
+        <div id="transferts">
+          <h2>Transfert hors de l’Union européenne</h2>
+          <ul class="legal-copy">
+            <li><strong>Cloudflare</strong> est établi aux États-Unis : les formulaires et la copie temporaire d’une demande peuvent être traités hors de l’Union européenne. Le transfert repose sur les <a href="https://www.cloudflare.com/cloudflare-customer-scc/" rel="noopener noreferrer" target="_blank">clauses contractuelles types de la Commission européenne</a> et sur le cadre de protection des données entre l’Union européenne et les États-Unis. La copie de l’espace client reste hébergée dans l’Union européenne.</li>
+            <li><strong>OpenAI</strong> peut traiter les données de mon logiciel de gestion hors de l’Union européenne, notamment aux États-Unis. Son <a href="https://openai.com/policies/chatgpt-sites-data-processing-addendum/" rel="noopener noreferrer" target="_blank">accord de traitement des données</a> prévoit pour cela des clauses contractuelles types ou une décision d’adéquation.</li>
+            <li><strong>Google</strong> peut traiter les e-mails hors de l’Union européenne. Ses <a href="https://policies.google.com/privacy/frameworks?hl=fr" rel="noopener noreferrer" target="_blank">cadres de transfert</a> sont le cadre de protection des données entre l’Union européenne et les États-Unis et des clauses contractuelles types.</li>
+            <li><strong>Brevo</strong> stocke les données dans l’Union européenne. Certains de ses prestataires peuvent y accéder depuis un autre pays, dans les conditions de son <a href="https://www.brevo.com/fr/legal/termsofuse/" rel="noopener noreferrer" target="_blank">accord de traitement des données</a>.</li>
+          </ul>
+          <p class="legal-copy">Pour obtenir une copie de ces garanties, écrivez-moi à <a href="mailto:contact@itpro68.com"><span data-config="email">contact@itpro68.com</span></a>.</p>
+        </div>
 
-        <h2>Cookies et stockage local</h2>
-        <p class="legal-copy">Sur espace.itpro68.com, deux cookies strictement nécessaires protègent la connexion. Le premier lie le code au navigateur pendant 10 minutes. Le second maintient la session pendant 30 minutes au maximum. Vous pouvez fermer cette session avec « Me déconnecter ».</p>
-        <p class="legal-copy">Ce site ne dépose aucun cookie publicitaire ni de mesure d’audience. Il enregistre seulement sur votre appareil, à votre demande, vos réglages d’affichage (thème, taille du texte, mode simplifié) et, si vous cochez la case prévue, vos choix de prestations pendant 24 heures. Ces informations ne sont jamais envoyées. Vous pouvez les effacer depuis les réglages de votre navigateur.</p>
+        <div id="durees">
+          <h2>Durées de conservation</h2>
+          <ul class="legal-copy">
+            <li><strong>Demande sans suite</strong> : 3 ans après le dernier contact, puis suppression.</li>
+            <li><strong>Dossier client</strong> (coordonnées, rendez-vous, comptes rendus, appareils) : pendant la relation commerciale, puis 3 ans après la dernière intervention.</li>
+            <li><strong>Factures et pièces comptables</strong> : 10 ans (<a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006219327" rel="noopener noreferrer" target="_blank">article L. 123-22 du code de commerce</a>).</li>
+            <li><strong>Demande en attente d’envoi</strong>, quand la messagerie est en panne : le temps de la transmettre, 7 jours au plus.</li>
+            <li><strong>Espace client</strong> : la copie partagée expire 90 jours après sa dernière mise à jour, ou dès le retrait de l’accès.</li>
+            <li><strong>Code de connexion</strong> : 10 minutes.</li>
+            <li><strong>Session ouverte</strong> : 30 minutes au plus.</li>
+            <li><strong>Empreintes contre les abus</strong> : pour un formulaire, 1 heure pour l’adresse IP et 6 heures pour l’adresse e-mail ; pour une demande de code, 15 minutes, avec un effacement chaque heure.</li>
+            <li><strong>Journaux techniques de Cloudflare</strong>, sans coordonnées ni contenu de demande : 7 jours.</li>
+            <li><strong>Journal d’envoi de Brevo</strong>, qui garde la trace des e-mails transmis : <span data-config="dureeJournalBrevo">[À COMPLÉTER]</span>.</li>
+          </ul>
+        </div>
 
-        <h2>Vos droits</h2>
-        <p class="legal-copy">Vous pouvez demander l’accès à vos données, leur rectification, leur effacement, la limitation du traitement, vous y opposer ou en obtenir une copie (portabilité). Écrivez à <a href="mailto:contact@itpro68.com"><span data-config="email">contact@itpro68.com</span></a> ou appelez le <a href="tel:+33651514160"><span data-config="phoneDisplay">06 51 51 41 60</span></a>. Je réponds sous un mois. Aucune décision automatisée n’est prise à partir de vos données.</p>
-        <p class="legal-copy">Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL : <a href="https://www.cnil.fr/fr/plaintes" rel="noopener noreferrer" target="_blank">www.cnil.fr/fr/plaintes</a>, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07.</p>
+        <div id="cookies">
+          <h2>Cookies et stockage local</h2>
+          <p class="legal-copy">Sur espace.itpro68.com, deux cookies strictement nécessaires protègent la connexion. Le premier lie le code au navigateur pendant 10 minutes. Le second maintient la session pendant 30 minutes au maximum. Vous pouvez fermer cette session avec « Me déconnecter ».</p>
+          <p class="legal-copy">Ce site ne dépose aucun cookie publicitaire ni de mesure d’audience. Il enregistre seulement sur votre appareil, à votre demande, vos réglages d’affichage (thème, taille du texte, mode simplifié) et, si vous cochez la case prévue, vos choix de prestations pendant 24 heures. Ces informations ne sont jamais envoyées. Vous pouvez les effacer depuis les réglages de votre navigateur.</p>
+        </div>
+
+        <div id="turnstile">
+          <h2>Contrôle anti-robot Cloudflare Turnstile</h2>
+          <p class="legal-copy">Turnstile vérifie qu’un envoi vient d’une personne et non d’un robot. Voici son fonctionnement sur ce site.</p>
+          <ul class="legal-copy">
+            <li><strong>Quand il se charge</strong> : quand vous commencez à remplir une demande de rappel, de devis ou de rendez-vous, et quand vous demandez un code pour l’espace client. Lire le site ne le charge pas.</li>
+            <li><strong>Ce que Cloudflare reçoit</strong> : votre adresse IP, l’empreinte TLS de la connexion, le User-Agent du navigateur (son nom et sa version), la clé publique du site et son adresse. Cloudflare peut aussi utiliser le stockage de votre navigateur pendant le contrôle. Turnstile ne reçoit pas le contenu du formulaire.</li>
+            <li><strong>Ce que mon serveur vérifie</strong> : votre navigateur reçoit un jeton valable 5 minutes et utilisable une seule fois. Mon serveur le transmet à Cloudflare avec votre adresse IP, puis contrôle que la réponse est positive et qu’elle concerne bien ce formulaire et ce site.</li>
+            <li><strong>Si le contrôle échoue</strong> : la demande n’est pas envoyée et le site vous propose de m’appeler.</li>
+            <li><strong>Rôle de Cloudflare</strong> : sous-traitant pour ce contrôle, et responsable de traitement quand il utilise ces signaux pour mieux reconnaître les robots. Cloudflare s’engage à ne pas s’en servir pour identifier une personne, établir un profil ou cibler de la publicité.</li>
+          </ul>
+          <p class="legal-copy">Vous préférez éviter ce contrôle ? Contactez-moi par téléphone, SMS ou e-mail. Pour en savoir plus : <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noopener noreferrer" target="_blank">règles de confidentialité de Turnstile</a> et <a href="https://developers.cloudflare.com/turnstile/" rel="noopener noreferrer" target="_blank">documentation technique</a> (en anglais).</p>
+        </div>
+
+        <div id="vos-droits">
+          <h2>Vos droits</h2>
+          <p class="legal-copy">Vous pouvez demander l’accès à vos données, leur rectification, leur effacement, la limitation du traitement ou leur portabilité (une copie réutilisable). Vous avez aussi un droit d’opposition aux traitements fondés sur l’intérêt légitime, et vous pouvez donner des consignes sur vos données après votre décès.</p>
+          <ul class="legal-copy">
+            <li>Écrivez à <a href="mailto:contact@itpro68.com"><span data-config="email">contact@itpro68.com</span></a>, appelez le <a href="tel:+33651514160"><span data-config="phoneDisplay">06 51 51 41 60</span></a> ou envoyez un courrier au <span data-config="adresse">12 rue des Muguets, 68870 Bartenheim, France</span>.</li>
+            <li>Indiquez le droit que vous exercez, ainsi que l’adresse e-mail ou le numéro de téléphone que vous m’avez donné, pour que je retrouve vos données. Je ne demande une pièce d’identité qu’en cas de doute raisonnable sur votre identité.</li>
+            <li>Je vous réponds gratuitement, en un mois au plus. Si la demande est complexe, ce délai peut être prolongé de deux mois : je vous en donne la raison pendant le premier mois.</li>
+            <li>Si je ne peux pas tout effacer, par exemple une facture que la loi m’impose de garder, je vous explique pourquoi.</li>
+          </ul>
+          <p class="legal-copy">Aucune décision automatisée n’est prise à partir de vos données, en dehors du contrôle anti-robot décrit plus haut.</p>
+          <p class="legal-copy">Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL : <a href="https://www.cnil.fr/fr/plaintes" rel="noopener noreferrer" target="_blank">www.cnil.fr/fr/plaintes</a>, 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07.</p>
+        </div>
       </div>
     </section>
   </main>
@@ -174,14 +233,14 @@
   <footer>
   <div class="container footer-layout">
     <div>
-      <strong class="text-main">ITPRO68 — Guillaume KIENLEN (EI)</strong><br/>
+      <strong class="text-main">ITPRO68 — Guillaume Kienlen (EI)</strong><br/>
         Basé à Bartenheim (68870) – SIRET : <span data-config="siret">109 602 565 00011</span><br/>
         Téléphone : <a href="tel:+33651514160"><span data-config="phoneDisplay">06 51 51 41 60</span></a> ; E-mail : <a href="mailto:contact@itpro68.com"><span data-config="email">contact@itpro68.com</span></a>
     </div>
     <div>
       <a href="index.html">Particuliers</a> <a href="pro.html">Entreprises &amp; Pro</a> <a href="premiere-visite.html">Première visite</a> <a href="aide-demarches-en-ligne.html">Accès Ameli, impôts</a><br/>
-        TVA non applicable, art. 293 B du CGI – Virement / Wero, Chèque, Espèces<br/>
-      <button aria-haspopup="dialog" id="open-legal" type="button" class="footer-legal">Mentions légales &amp; RGPD</button> <a href="confidentialite.html">Confidentialité</a> <a href="garantie.html">Garantie</a> <button aria-haspopup="dialog" id="btn-install-app" type="button" class="footer-install">Garder sur mon écran d'accueil</button>
+        <span data-config="mentionTva">TVA non applicable, art. 293 B du CGI</span> – Virement / Wero, Chèque, Espèces<br/>
+      <button aria-haspopup="dialog" id="open-legal" type="button" class="footer-legal">Mentions légales &amp; RGPD</button> <a href="conditions.html">Conditions</a> <a href="confidentialite.html">Confidentialité</a> <a href="garantie.html">Garantie</a> <button aria-haspopup="dialog" id="btn-install-app" type="button" class="footer-install">Garder sur mon écran d'accueil</button>
     </div>
   </div>
   </footer>
@@ -194,7 +253,7 @@
   <a aria-label="Devis" class="btn-emerald" href="index.html#simulateur">Devis</a>
   </nav>
 
-  <!-- Modale Mentions Légales (adresse réglementaire présente ici uniquement) -->
+  <!-- Modale Mentions légales (l'adresse postale ne figure que dans les textes légaux) -->
   <div aria-labelledby="legal-heading" aria-modal="true" class="modal-backdrop" id="legal-modal" role="dialog">
   <div class="modal-panel" role="document" tabindex="0">
     <div class="legal-head">
@@ -202,14 +261,17 @@
       <button class="btn btn-secondary close-button" id="close-legal" type="button">Fermer</button>
     </div>
     <p class="legal-copy">
-      <strong>Éditeur :</strong> Guillaume KIENLEN, Entrepreneur Individuel exerçant sous l'enseigne <strong>ITPRO68</strong>.<br/>
-      <strong>Domiciliation :</strong> 12 rue des Muguets, 68870 Bartenheim, France (interventions uniquement à domicile, sur site ou à distance — pas d'accueil physique sans rendez-vous).<br/>
-      <strong>SIRET :</strong> <span data-config="siret">109 602 565 00011</span> — Conseil en systèmes et logiciels informatiques, installation, dépannage et assistance numérique.<br/>
-      <strong>Contact :</strong> <span data-config="phoneDisplay">06 51 51 41 60</span> <span data-config="email">contact@itpro68.com</span>.<br/>
-      <strong>Hébergement :</strong> Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis.
+      <strong>Éditeur et directeur de la publication :</strong> <span data-config="owner">Guillaume Kienlen</span> — <span data-config="statut">Entrepreneur individuel (micro-entreprise, régime spécial BNC)</span>, nom commercial <strong>ITPRO68</strong>.<br/>
+      <strong>Adresse :</strong> <span data-config="adresse">12 rue des Muguets, 68870 Bartenheim, France</span> (interventions uniquement à domicile, sur site ou à distance, pas d'accueil physique sans rendez-vous).<br/>
+      <strong>SIREN :</strong> <span data-config="siren">109 602 565</span> — <strong>SIRET :</strong> <span data-config="siret">109 602 565 00011</span> — <strong>Code APE</strong> <span data-config="codeApe">62.02A</span> (conseil en systèmes et logiciels informatiques).<br/>
+      <strong>Contact :</strong> <span data-config="phoneDisplay">06 51 51 41 60</span>, <span data-config="email">contact@itpro68.com</span>.<br/>
+      <strong>Hébergement :</strong> <span data-config="hebergeur">Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, États-Unis</span> (<a href="https://www.cloudflare.com" rel="noopener noreferrer" target="_blank"><span data-config="hebergeurUrl">https://www.cloudflare.com</span></a>).
     </p>
     <p class="legal-copy">
-      <strong>Tarifs &amp; TVA :</strong> TVA non applicable en vertu de l'article 293 B du Code Général des Impôts. Moyens de règlement acceptés : virement bancaire instantané / Wero, chèque et espèces (carte bancaire bientôt disponible).
+      <strong>Tarifs &amp; TVA :</strong> <span data-config="mentionTva">TVA non applicable, art. 293 B du CGI</span>. Moyens de règlement acceptés : virement bancaire instantané / Wero, chèque et espèces (carte bancaire bientôt disponible).
+    </p>
+    <p class="legal-copy">
+      <strong>Vos contrats :</strong> <a href="conditions.html">conditions générales</a>, <a href="conditions.html#retractation">droit de rétractation de 14 jours</a>, <a href="garantie.html#mediation">médiation de la consommation</a>.
     </p>
     <p class="caption">
       <strong>Données personnelles (RGPD) :</strong> Ce site n'utilise aucun cookie publicitaire ni traceur commercial. Les informations transmises par téléphone, message ou formulaire sont utilisées uniquement par Guillaume Kienlen pour répondre à votre demande et confirmer votre devis. Droit d'accès, de rectification et de suppression sur demande à <span data-config="email">contact@itpro68.com</span>. <a href="confidentialite.html">Politique de confidentialité complète</a>.
@@ -242,7 +304,7 @@
   </div>
   </div>
 
-  <script defer src="services.js?v=14"></script>
+  <script defer src="services.js?v=15"></script>
   <script defer src="app.js?v=11"></script>
 
 </body></html>

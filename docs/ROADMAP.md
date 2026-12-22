@@ -263,7 +263,9 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
 ### X-03 — Documents légaux
 - Objectif : CGV (prestations, paiement, rétractation pour vente hors établissement), politique de confidentialité finalisée, registre des traitements.
 - Tests attendus : liens présents sur chaque page.
-- Statut : À faire.
+- Réalisé (D-040, 2026-12-22) : page `conditions.html`, mentions légales et mention de TVA tirées du catalogue, politique de confidentialité complétée, informations sous les formulaires.
+- Reste : médiateur, durée du journal Brevo et téléphone de l'hébergeur à fournir ; registre des traitements ; relecture par un professionnel du droit.
+- Statut : En cours.
 
 ### X-05 — Générer le ZIP hors ligne automatiquement
 - Objectif : reconstruire `itpro68-hors-ligne.zip` depuis `site/` par un script, avec les retouches hors connexion (formulaires remplacés par des liens, mention « copie hors connexion »).

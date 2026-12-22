@@ -1,5 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { calculerDevisServeur } from '#lib/server/devis.ts';
+import { MENTION_TVA } from '#lib/server/paiements/stripe.ts';
 import { contexte } from '#lib/server/contexte.ts';
 import { exigerConnexion } from '#lib/server/session-web.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -18,7 +19,7 @@ function selection(url: URL) {
 export const load: PageServerLoad = ({ locals, url }) => {
 	exigerConnexion(locals, url);
 	// Clé à usage unique du formulaire : un double envoi ne crée qu'une commande.
-	return { devis: calculerDevisServeur(selection(url)), cle: crypto.randomUUID() };
+	return { devis: calculerDevisServeur(selection(url)), cle: crypto.randomUUID(), mentionTva: MENTION_TVA };
 };
 
 export const actions: Actions = {

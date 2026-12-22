@@ -10,7 +10,7 @@
   <link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
   <link href="manifest.webmanifest" rel="manifest"/>
 
-  <link as="style" href="styles.css?v=12" rel="preload"/>
+  <link as="style" href="styles.css?v=13" rel="preload"/>
   <script>try{var r=document.documentElement,t=localStorage.getItem("itpro68_theme"),s=localStorage.getItem("itpro68_text_scale");if(t==="light"||t==="dark")r.setAttribute("data-theme",t);if(s==="1")r.classList.add("text-lg");else if(s==="2")r.classList.add("text-xl");if(localStorage.getItem("itpro68_simple")==="1")r.classList.add("simple-mode");}catch(e){}</script>
 
   <!-- Partage Réseaux Sociaux (WhatsApp / SMS / Facebook / LinkedIn) -->
@@ -32,7 +32,7 @@
   <meta content="ITPRO68 — Guillaume Kienlen, technicien informatique à Bartenheim" name="twitter:image:alt"/>
   <meta content="#06111e" name="theme-color"/>
 
-  <link href="styles.css?v=12" rel="stylesheet"/>
+  <link href="styles.css?v=13" rel="stylesheet"/>
 
   <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -134,16 +134,31 @@
         </ul>
 
         <h2>Ce qui reste dû</h2>
-        <p class="legal-copy">Les pièces et le matériel achetés pour votre intervention avec votre accord, et les frais de déplacement hors de la zone offerte, restent dus même si le problème n’est pas résolu. Je vous les indique toujours dans le devis, avant de commencer.</p>
+        <p class="legal-copy">Les pièces et le matériel achetés pour votre intervention avec votre accord, et les frais de déplacement hors de la zone offerte (15 km autour de Bartenheim, 30 km pour les membres du Club), restent dus même si le problème n’est pas résolu. Je vous les indique toujours dans le devis, avant de commencer.</p>
 
         <h2>Vos droits restent les mêmes</h2>
         <p class="legal-copy">Cette garantie s’ajoute aux droits que vous donne la loi. Elle ne les remplace pas.</p>
+        <ul class="legal-copy">
+          <li>Quand je vous vends un appareil ou une pièce, la loi vous donne la garantie légale de conformité pendant deux ans, et la garantie des vices cachés. Le <a href="conditions.html#garanties-legales">texte officiel des garanties légales</a> figure dans les conditions.</li>
+          <li>Pour un contrat conclu à distance ou chez vous, vous avez quatorze jours pour changer d’avis : c’est le <a href="conditions.html#retractation">droit de rétractation</a>.</li>
+        </ul>
 
         <h2 id="assurance" data-assurance hidden>Assurance</h2>
         <p class="legal-copy" data-assurance hidden>Mon activité est couverte par une assurance responsabilité civile professionnelle : <span data-config="assurance"></span>.</p>
 
         <h2>Un désaccord ?</h2>
         <p class="legal-copy">Appelez-moi au <a href="tel:+33651514160"><span data-config="phoneDisplay">06 51 51 41 60</span></a> ou écrivez à <a href="mailto:contact@itpro68.com"><span data-config="email">contact@itpro68.com</span></a>. Je reprends le dossier avec vous.</p>
+
+        <div id="mediation">
+          <h2>Médiation de la consommation</h2>
+          <p class="legal-copy">Si nous ne trouvons pas d’accord après votre réclamation écrite, vous pouvez saisir gratuitement le médiateur de la consommation, dans l’année qui suit cette réclamation :</p>
+          <ul class="legal-copy" id="mediation-coordonnees">
+            <li>Nom : <span data-config="mediateurNom">[À COMPLÉTER]</span></li>
+            <li>Site : <span data-config="mediateurSite">[À COMPLÉTER]</span></li>
+            <li>Adresse : <span data-config="mediateurAdresse">[À COMPLÉTER]</span></li>
+          </ul>
+          <p class="legal-copy">La médiation est réservée aux particuliers. Elle est facultative et le juge reste accessible à tout moment. Les autres règles figurent dans les <a href="conditions.html">conditions générales</a>.</p>
+        </div>
       </div>
     </section>
   </main>
@@ -152,14 +167,14 @@
   <footer>
   <div class="container footer-layout">
     <div>
-      <strong class="text-main">ITPRO68 — Guillaume KIENLEN (EI)</strong><br/>
+      <strong class="text-main">ITPRO68 — Guillaume Kienlen (EI)</strong><br/>
         Basé à Bartenheim (68870) – SIRET : <span data-config="siret">109 602 565 00011</span><br/>
         Téléphone : <a href="tel:+33651514160"><span data-config="phoneDisplay">06 51 51 41 60</span></a> ; E-mail : <a href="mailto:contact@itpro68.com"><span data-config="email">contact@itpro68.com</span></a>
     </div>
     <div>
       <a href="index.html">Particuliers</a> <a href="pro.html">Entreprises &amp; Pro</a> <a href="premiere-visite.html">Première visite</a> <a href="aide-demarches-en-ligne.html">Accès Ameli, impôts</a><br/>
-        TVA non applicable, art. 293 B du CGI – Virement / Wero, Chèque, Espèces<br/>
-      <button aria-haspopup="dialog" id="open-legal" type="button" class="footer-legal">Mentions légales &amp; RGPD</button> <a href="confidentialite.html">Confidentialité</a> <a href="garantie.html">Garantie</a> <button aria-haspopup="dialog" id="btn-install-app" type="button" class="footer-install">Garder sur mon écran d'accueil</button>
+        <span data-config="mentionTva">TVA non applicable, art. 293 B du CGI</span> – Virement / Wero, Chèque, Espèces<br/>
+      <button aria-haspopup="dialog" id="open-legal" type="button" class="footer-legal">Mentions légales &amp; RGPD</button> <a href="conditions.html">Conditions</a> <a href="confidentialite.html">Confidentialité</a> <a href="garantie.html">Garantie</a> <button aria-haspopup="dialog" id="btn-install-app" type="button" class="footer-install">Garder sur mon écran d'accueil</button>
     </div>
   </div>
   </footer>
@@ -172,7 +187,7 @@
   <a aria-label="Devis" class="btn-emerald" href="index.html#simulateur">Devis</a>
   </nav>
 
-  <!-- Modale Mentions Légales (adresse réglementaire présente ici uniquement) -->
+  <!-- Modale Mentions légales (l'adresse postale ne figure que dans les textes légaux) -->
   <div aria-labelledby="legal-heading" aria-modal="true" class="modal-backdrop" id="legal-modal" role="dialog">
   <div class="modal-panel" role="document" tabindex="0">
     <div class="legal-head">
@@ -180,14 +195,17 @@
       <button class="btn btn-secondary close-button" id="close-legal" type="button">Fermer</button>
     </div>
     <p class="legal-copy">
-      <strong>Éditeur :</strong> Guillaume KIENLEN, Entrepreneur Individuel exerçant sous l'enseigne <strong>ITPRO68</strong>.<br/>
-      <strong>Domiciliation :</strong> 12 rue des Muguets, 68870 Bartenheim, France (interventions uniquement à domicile, sur site ou à distance — pas d'accueil physique sans rendez-vous).<br/>
-      <strong>SIRET :</strong> <span data-config="siret">109 602 565 00011</span> — Conseil en systèmes et logiciels informatiques, installation, dépannage et assistance numérique.<br/>
-      <strong>Contact :</strong> <span data-config="phoneDisplay">06 51 51 41 60</span> <span data-config="email">contact@itpro68.com</span>.<br/>
-      <strong>Hébergement :</strong> Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis.
+      <strong>Éditeur et directeur de la publication :</strong> <span data-config="owner">Guillaume Kienlen</span> — <span data-config="statut">Entrepreneur individuel (micro-entreprise, régime spécial BNC)</span>, nom commercial <strong>ITPRO68</strong>.<br/>
+      <strong>Adresse :</strong> <span data-config="adresse">12 rue des Muguets, 68870 Bartenheim, France</span> (interventions uniquement à domicile, sur site ou à distance, pas d'accueil physique sans rendez-vous).<br/>
+      <strong>SIREN :</strong> <span data-config="siren">109 602 565</span> — <strong>SIRET :</strong> <span data-config="siret">109 602 565 00011</span> — <strong>Code APE</strong> <span data-config="codeApe">62.02A</span> (conseil en systèmes et logiciels informatiques).<br/>
+      <strong>Contact :</strong> <span data-config="phoneDisplay">06 51 51 41 60</span>, <span data-config="email">contact@itpro68.com</span>.<br/>
+      <strong>Hébergement :</strong> <span data-config="hebergeur">Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, États-Unis</span> (<a href="https://www.cloudflare.com" rel="noopener noreferrer" target="_blank"><span data-config="hebergeurUrl">https://www.cloudflare.com</span></a>).
     </p>
     <p class="legal-copy">
-      <strong>Tarifs &amp; TVA :</strong> TVA non applicable en vertu de l'article 293 B du Code Général des Impôts. Moyens de règlement acceptés : virement bancaire instantané / Wero, chèque et espèces (carte bancaire bientôt disponible).
+      <strong>Tarifs &amp; TVA :</strong> <span data-config="mentionTva">TVA non applicable, art. 293 B du CGI</span>. Moyens de règlement acceptés : virement bancaire instantané / Wero, chèque et espèces (carte bancaire bientôt disponible).
+    </p>
+    <p class="legal-copy">
+      <strong>Vos contrats :</strong> <a href="conditions.html">conditions générales</a>, <a href="conditions.html#retractation">droit de rétractation de 14 jours</a>, <a href="garantie.html#mediation">médiation de la consommation</a>.
     </p>
     <p class="caption">
       <strong>Données personnelles (RGPD) :</strong> Ce site n'utilise aucun cookie publicitaire ni traceur commercial. Les informations transmises par téléphone, message ou formulaire sont utilisées uniquement par Guillaume Kienlen pour répondre à votre demande et confirmer votre devis. Droit d'accès, de rectification et de suppression sur demande à <span data-config="email">contact@itpro68.com</span>. <a href="confidentialite.html">Politique de confidentialité complète</a>.
@@ -220,7 +238,7 @@
   </div>
   </div>
 
-  <script defer src="services.js?v=14"></script>
+  <script defer src="services.js?v=15"></script>
   <script defer src="app.js?v=11"></script>
 
 </body></html>
