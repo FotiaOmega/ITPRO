@@ -26,7 +26,7 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 - Installer : `npm ci`
 - Lint : `npm run lint` (ESLint + html-validate)
 - Tests unitaires : `npm test`
-- Tests end-to-end : `npm run test:e2e` (démarre `scripts/serveur-local.mjs` sur le port 4173 ; inclut axe WCAG 2.2 AA)
+- Tests end-to-end : `npm run test:e2e` (démarre `scripts/serveur-local.mjs` sur le port 4173 ; inclut axe WCAG 2.2 AA). Le test de l'espace client (`portail.spec.js`) lit la page construite : lancer `npm run build:cloudflare` après toute modification du portail.
 - Modifier un tarif ou une donnée légale (identité, mention de TVA, hébergeur, médiateur) : éditer `partage/catalogue.json`, puis `npm run generer`, qui recopie aussi les valeurs dans les éléments `data-config` de `site/*.html` (D-040).
 - Modifier ou ajouter une fiche : éditer `site/aide-informatique.html` (et `site/fiches.js` pour la recherche), puis `npm run pdf:fiches` ; les tests vérifient numérotation, liste, données structurées et nombre de pages des PDF.
 - Build : `npm run build` (vérifie que les fichiers générés sont à jour, puis site/ : aucun fichier privé, scripts inline couverts par la CSP, liens locaux et redirections valides)

@@ -1,11 +1,8 @@
-import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { EspaceClient, espace, empreinte } from "../../worker/espace.js";
+import { espace, empreinte } from "../../worker/espace.js";
+import { adresse, espaceEnMemoire, origine } from "../aide-espace.js";
 
-const origine = "https://espace.itpro68.com";
-const adresse = "client@example.org";
-const service = { BREVO_API_KEY: "test", EMAIL_EXPEDITEUR: "test@example.org", TURNSTILE_SECRET: "test" };
-let instance, privee, messages, env, db;
+let instance, messages, env, db, grant, sign, publier;
 
 const appel = (route, data, cookie = "", origin = origine) => espace(new Request(origine + "/api/espace/" + route, {
   method: data ? "POST" : "GET",
@@ -13,17 +10,6 @@ const appel = (route, data, cookie = "", origin = origine) => espace(new Request
   body: data && JSON.stringify(data)
 }), env);
 const biscuit = r => r.headers.get("set-cookie").split(";")[0];
-async function sign(data) {
-  const body = JSON.stringify({ at: Date.now(), ...data });
-  const signature = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privee, new TextEncoder().encode(body));
-  return new Request(origine + "/api/espace/manager", { method: "POST", body,
-    headers: { "content-type": "application/json", "x-itpro-signature": Buffer.from(signature).toString("base64") } });
-}
-const grant = crypto.randomUUID();
-async function publier(avec = {}) {
-  const payload = { grant, version: 1, email: await empreinte(adresse), visits: [{ date: "2026-12-30", time: "15:00", state: "plan", remote: true, label: "Wi-Fi", amount: 3500, paid: false }], ...avec };
-  return espace(await sign(payload), env);
-}
 async function connexion(email = adresse) {
   const def = await appel("code", { email, token: "ok" });
   expect(def.status).toBe(202);
@@ -34,20 +20,9 @@ async function connexion(email = adresse) {
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
-  db = new DatabaseSync(":memory:");
-  const sql = { exec(query, ...args) { const result = db.prepare(query).all(...args); return { toArray: () => result }; } };
-  const ctx = { storage: { sql, transactionSync: f => f(), setAlarm: async () => {}, getAlarm: async () => null }, waitUntil: p => p };
-  const keys = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
-  privee = keys.privateKey;
-  instance = new EspaceClient(ctx, service);
-  env = { ...service, ESPACE: { jurisdiction: () => ({ getByName: () => instance }) } };
-  instance.publicKey = Buffer.from(await crypto.subtle.exportKey("raw", keys.publicKey)).toString("base64");
-  messages = [];
-  vi.stubGlobal("fetch", async (url, init) => {
-    if (url.includes("siteverify")) return Response.json({ success: init.body.get("response") === "ok", hostname: "espace.itpro68.com", action: "espace" });
-    messages.push(JSON.parse(init.body));
-    return new Response("{}", { status: 201 });
-  });
+  let services;
+  ({ instance, messages, env, db, grant, sign, publier, services } = await espaceEnMemoire());
+  vi.stubGlobal("fetch", services);
 });
 afterEach(() => { db.close(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
