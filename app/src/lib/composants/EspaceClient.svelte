@@ -6,10 +6,10 @@
 
 	const statuts = { plan: 'Planifiée', actif: 'En cours', fini: 'Terminée', devis: 'Devis', annule: 'Annulée' };
 	type Visite = { date: string; time: string; remote: boolean; state: keyof typeof statuts; amount: number; label: string; paid: boolean };
-	type Session = { visits: Visite[]; updated: number; expires: number };
+	type Session = { visits: Visite[]; updated: number; remaining: number };
 	type AntiRobot = { jeton: (form: HTMLFormElement) => Promise<string>; reinitialiser: (form: HTMLFormElement) => void };
 	let etape = $state<'chargement'|'email'|'code'|'compte'|'indisponible'>('chargement');
-	let email = $state(''), erreur = $state(''), attente = $state(false);
+	let email = $state(''), erreur = $state(''), attente = $state(false), terminee = $state(false);
 	let session = $state<Session | null>(null);
 	let minuterie: ReturnType<typeof setTimeout>;
 	let generation = 0;
@@ -27,30 +27,44 @@
 			headers: { 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined
 		});
 	}
-	function fermer() {
+	function fermer(expiree = false) {
 		++generation;
 		clearTimeout(minuterie);
 		session = null;
 		etape = 'email';
 		email = '';
 		erreur = '';
+		terminee = expiree;
 		history.replaceState(null, '', '/connexion');
+		// Le message est en haut de la page : le client pouvait lire le bas de son dossier.
+		if (expiree) scrollTo(0, 0);
+	}
+	async function attendreCode() {
+		etape = 'code';
+		terminee = false;
+		await tick();
+		document.getElementById('code')?.focus();
 	}
 	async function lire() {
 		const tour = ++generation;
 		try {
 			const r = await api('session');
+			const dossier: Session & { code?: boolean } = await r.json();
 			if (tour !== generation) return;
-			if (r.status === 401) { fermer(); return; }
+			if (r.status === 401) {
+				// L'adresse /compte indique un dossier ouvert auparavant dans cet onglet, même si Safari vient de le recharger.
+				fermer(location.pathname === '/compte');
+				if (dossier.code) await attendreCode();
+				return;
+			}
 			if (!r.ok) throw Error();
-			const dossier: Session = await r.json();
-			if (tour !== generation) return;
 			session = dossier;
 			etape = 'compte';
 			erreur = '';
 			history.replaceState(null, '', '/compte');
 			clearTimeout(minuterie);
-			minuterie = setTimeout(fermer, Math.max(0, dossier.expires - Date.now()));
+			// Durée comptée par le serveur : l'horloge de l'appareil peut être fausse. Sans elle, la relecture de chaque minute suffit.
+			if (dossier.remaining > 0) minuterie = setTimeout(() => fermer(true), dossier.remaining);
 		} catch {
 			if (tour === generation) { session = null; etape = 'indisponible'; }
 		}
@@ -74,9 +88,7 @@
 				if (r.status === 400) { erreur = 'Vérifiez votre adresse e-mail.'; return; }
 				if (r.status === 403) { erreur = 'La vérification a expiré. Réessayez.'; return; }
 				if (!r.ok) throw Error();
-				etape = 'code';
-				await tick();
-				document.getElementById('code')?.focus();
+				await attendreCode();
 			} else {
 				const r = await api('verifier', { code: String(data.get('code')).trim() });
 				if (r.status === 401) { erreur = 'Code incorrect ou expiré. Vérifiez le dernier code reçu ou demandez-en un nouveau.'; return; }
@@ -101,7 +113,7 @@
 	onMount(() => {
 		void lire();
 		function couvrir() {
-			if (etape === 'compte') { ++generation; session = null; etape = 'chargement'; }
+			if (etape === 'compte') { ++generation; clearTimeout(minuterie); session = null; etape = 'chargement'; }
 		}
 		function retour() { if (etape === 'chargement' && !document.hidden) void lire(); }
 		function visibilite() { if (document.hidden) couvrir(); else retour(); }
@@ -163,7 +175,11 @@
 		<section class="connexion">
 			{#if etape === 'email'}
 				<h1>Mon espace client</h1>
-				<p>Retrouvez vos rendez-vous, vos devis et le suivi de vos règlements.</p>
+				{#if terminee}
+					<p role="alert"><strong>Votre session est terminée.</strong> Par sécurité, elle se ferme au bout de 30 minutes. Demandez un nouveau code pour retrouver votre dossier.</p>
+				{:else}
+					<p>Retrouvez vos rendez-vous, vos devis et le suivi de vos règlements.</p>
+				{/if}
 				<form method="post" name="espace" onsubmit={envoyer}>
 					<Champ nom="email" type="email" autocomplete="email" libelle="Adresse e-mail" aide="Utilisez l’adresse indiquée à Guillaume." valeur={email} />
 					<button type="submit" disabled={attente}>{attente ? 'Vérification…' : 'Recevoir mon code'}</button>
@@ -172,7 +188,7 @@
 				<p class="aide">Première connexion ? Demandez à Guillaume d’activer l’accès sur votre fiche client.</p>
 			{:else}
 				<h1>Vérifiez votre messagerie</h1>
-				<p>Si l’accès est actif pour <strong>{email}</strong>, vous recevrez un code valable 10 minutes. Saisissez-le dans ce navigateur.</p>
+				<p>Si l’accès est actif pour {#if email}<strong>{email}</strong>{:else}l’adresse saisie{/if}, vous recevrez un code valable 10 minutes. Saisissez-le dans ce navigateur.</p>
 				<form method="post" onsubmit={envoyer}>
 					<div class="champ">
 						<label for="code">Code à 8 chiffres</label>

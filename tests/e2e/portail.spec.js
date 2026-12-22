@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { extname } from "node:path";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { parse } from "smol-toml";
 import worker from "../../worker/index.js";
@@ -79,6 +80,16 @@ test("un client reçoit son code, voit son dossier et se déconnecte", async ({ 
   expect(await context.cookies(origine)).toEqual([]);
 });
 
+/** Ni stockage du navigateur, ni cookie lisible par la page, ni adresse dans l'URL ou l'historique. */
+const traces = page => page.evaluate(async () => ({
+  local: localStorage.length, session: sessionStorage.length, bases: (await indexedDB.databases()).length,
+  cookies: document.cookie, historique: history.state, url: location.href
+}));
+const accessible = async page => {
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations.map(v => `${v.id} (${v.nodes.length})`)).toEqual([]);
+};
+
 // 1. Dates invalides
 test("une date ou une heure illisible n'empêche pas d'afficher le reste du dossier", async ({ page }) => {
   const erreurs = [];
@@ -109,4 +120,125 @@ test("une date de mise à jour illisible n'empêche pas d'afficher le dossier", 
   await expect(page.getByRole("article")).toContainText("Wi-Fi");
   await expect(page.getByText("Mis à jour le")).toHaveCount(0);
   expect(erreurs).toEqual([]);
+});
+
+// 2. Retour depuis Mail et fin de session
+test("revenir de Mail sans rechargement garde l'adresse affichée et la saisie en cours", async ({ page }) => {
+  await demanderCode(page);
+  await page.getByLabel("Code à 8 chiffres").fill("1234");
+  await page.evaluate(() => { for (const nom of ["pagehide", "pageshow"]) dispatchEvent(new PageTransitionEvent(nom)); });
+  await expect(page.getByLabel("Code à 8 chiffres")).toHaveValue("1234");
+  await expect(page.getByRole("main")).toContainText(adresse);
+});
+
+test("après un rechargement, la saisie du code reprend sans que l'adresse ait été gardée", async ({ page }) => {
+  await portail.publier();
+  const code = await demanderCode(page);
+  await page.reload();
+  await expect(page.getByLabel("Code à 8 chiffres")).toBeFocused();
+  await expect(page.getByRole("main")).toContainText("Si l’accès est actif pour l’adresse saisie, vous recevrez un code valable 10 minutes.");
+  expect(await traces(page)).toEqual({ local: 0, session: 0, bases: 0, cookies: "", historique: null, url: origine + "/connexion" });
+  await accessible(page);
+  await saisirCode(page, code);
+  await expect(page.getByRole("article")).toContainText("Wi-Fi");
+});
+
+test("après un rechargement, l'écran est le même pour une adresse inconnue, et l'on peut en changer", async ({ page }) => {
+  await demanderCode(page);
+  expect(portail.messages).toEqual([]);
+  await page.reload();
+  await expect(page.getByLabel("Code à 8 chiffres")).toBeVisible();
+  await page.getByRole("button", { name: "Changer d’adresse ou redemander un code" }).click();
+  await expect(page.getByLabel("Adresse e-mail")).toHaveValue("");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+const terminerSession = (dans = 0) => portail.db.exec(`UPDATE sessions SET fin = ${Date.now() + dans}`);
+const FINS = {
+  // Fin dans 30 secondes : seule la minuterie de la page peut agir avant la vérification de chaque minute.
+  "à l'échéance exacte": async page => {
+    terminerSession(30_000);
+    await page.reload();
+    await expect(page.getByText("Wi-Fi")).toBeVisible();
+    await page.clock.runFor(31_000);
+  },
+  "à la vérification de chaque minute": page => { terminerSession(); return page.clock.runFor(61_000); },
+  "au retour d'une autre application": page => {
+    terminerSession();
+    return page.evaluate(() => { for (const nom of ["pagehide", "pageshow"]) dispatchEvent(new PageTransitionEvent(nom)); });
+  },
+  "dans un onglet rechargé par Safari": page => { terminerSession(); return page.reload(); },
+  // En arrière-plan, la page ne doit pas quitter /compte : le message serait perdu si le navigateur recharge l'onglet.
+  "dans un onglet laissé en arrière-plan puis rechargé": async page => {
+    await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pagehide")));
+    terminerSession();
+    await page.clock.runFor(31 * 60_000);
+    await page.reload();
+  }
+};
+for (const [cas, finir] of Object.entries(FINS)) {
+  test(`la fin de session est expliquée ${cas}`, async ({ page }) => {
+    await page.clock.install();
+    await portail.publier();
+    await saisirCode(page, await demanderCode(page));
+    await finir(page);
+    await expect(page.getByRole("alert")).toHaveText("Votre session est terminée. Par sécurité, elle se ferme au bout de 30 minutes. Demandez un nouveau code pour retrouver votre dossier.");
+    await expect(page.getByRole("alert")).toBeInViewport();
+    await expect(page.getByLabel("Adresse e-mail")).toBeVisible();
+    await expect(page.getByText("Wi-Fi")).toHaveCount(0);
+    await accessible(page);
+  });
+}
+
+test("la fin de session est visible même pour un client arrivé en bas de son dossier", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 553 });
+  await page.clock.install();
+  const visite = { date: "2026-10-05", time: "", state: "fini", remote: false, label: "Dépannage", amount: 6500, paid: true };
+  await portail.publier({ visits: Array(20).fill(visite) });
+  await saisirCode(page, await demanderCode(page));
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  terminerSession();
+  await page.clock.runFor(61_000);
+  await expect(page.getByRole("alert")).toBeInViewport({ ratio: 1 });
+});
+
+test("après une fin de session, un nouveau code rouvre le dossier et le message disparaît", async ({ page }) => {
+  await portail.publier();
+  await saisirCode(page, await demanderCode(page));
+  portail.db.exec("UPDATE sessions SET fin = 0; DELETE FROM limites");
+  await page.reload();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await recevoirCode(page);
+  await page.getByRole("button", { name: "Changer d’adresse ou redemander un code" }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await saisirCode(page, await recevoirCode(page));
+  await expect(page.getByRole("article")).toContainText("Wi-Fi");
+});
+
+test("aucun message de fin de session à la première visite ni après une déconnexion voulue", async ({ page }) => {
+  await portail.publier();
+  await saisirCode(page, await demanderCode(page));
+  await page.getByRole("button", { name: "Me déconnecter" }).click();
+  await expect(page.getByLabel("Adresse e-mail")).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByLabel("Adresse e-mail")).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("sans durée de session lisible, le dossier reste ouvert", async ({ page }) => {
+  await page.clock.install();
+  await repondre(page, { updated: Date.now() });
+  await page.goto(origine + "/compte");
+  await expect(page.getByRole("article")).toContainText("Wi-Fi");
+  await page.clock.runFor(5_000);
+  await expect(page.getByRole("article")).toContainText("Wi-Fi");
+});
+
+test("un appareil dont l'horloge avance de deux heures garde le dossier ouvert", async ({ page }) => {
+  await page.clock.install({ time: Date.now() + 2 * 3600_000 });
+  await portail.publier();
+  await saisirCode(page, await demanderCode(page));
+  await page.clock.runFor(5_000);
+  await expect(page.getByRole("article")).toContainText("Wi-Fi");
 });

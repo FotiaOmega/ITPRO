@@ -171,3 +171,25 @@ it("rend vides les dates et les heures illisibles, y compris dans un dossier enr
   db.prepare("UPDATE dossiers SET visites=?").run(JSON.stringify(visites));
   expect(await lues()).toEqual(attendues);
 });
+
+it("signale qu'un code est attendu dans ce navigateur, à l'identique pour une adresse inconnue", async () => {
+  await publier();
+  const inconnue = biscuit(await appel("code", { email: "inconnue@example.org", token: "ok" }));
+  const c = await connexion();
+  expect(await session(c.challenge)).toEqual({ statut: 401, code: true });
+  expect(await session(inconnue)).toEqual({ statut: 401, code: true });
+  expect(await session("")).toEqual({ statut: 401, code: false });
+  const verification = await c.verifier();
+  expect(verification.headers.getSetCookie()[1]).toMatch(/^__Host-itpro-defi=;.*Max-Age=0$/);
+  const ouverte = biscuit(verification);
+  expect((await session(ouverte)).statut).toBe(200);
+  vi.setSystemTime(Date.now() + 1800_001);
+  expect(await session(ouverte)).toEqual({ statut: 401, code: false });
+});
+
+it("donne le temps restant de la session, mesuré par le serveur", async () => {
+  await publier();
+  const ouverte = biscuit(await (await connexion()).verifier());
+  vi.setSystemTime(Date.now() + 600_000);
+  expect((await session(ouverte)).remaining).toBe(1200_000);
+});

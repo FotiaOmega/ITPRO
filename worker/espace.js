@@ -187,8 +187,11 @@ export class EspaceClient {
       return reponse(200, {}, [cookie(SESSION, "", 0), cookie(DEFI, "", 0)]);
     }
     const d = this.ligne("SELECT d.visites,d.maj,s.fin FROM dossiers d JOIN sessions s ON d.id=s.dossier WHERE s.id=? AND s.fin>? AND d.fin>?", id, Date.now(), Date.now());
-    if (!d) return reponse(401);
+    // La page ne peut pas lire le cookie du code : on lui dit seulement qu'un code est attendu dans ce navigateur, que
+    // l'adresse soit inscrite ou non, pour reprendre la saisie si Safari a rechargé l'onglet.
+    if (!d) return reponse(401, { code: Boolean(lireCookie(r, DEFI)) });
     const visits = JSON.parse(d.visites).map(v => ({ ...v, date: jour(v.date), time: heure(v.time) }));
-    return reponse(200, { visits, updated: d.maj, expires: d.fin });
+    // « expires » reste lu par les pages ouvertes avant l'ajout de « remaining ».
+    return reponse(200, { visits, updated: d.maj, expires: d.fin, remaining: d.fin - Date.now() });
   }
 }
