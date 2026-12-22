@@ -36,12 +36,24 @@ function services(verdict = { success: true, action: "rappel-itpro68", hostname:
 afterEach(() => vi.unstubAllGlobals());
 
 describe("vérification anti-robot Turnstile", () => {
-  it("sans secret configuré, n'appelle pas siteverify et transmet la demande", async () => {
+  it("sans secret configuré, refuse la demande (503) au lieu de sauter le contrôle : rien n'est vérifié, envoyé ni gardé", async () => {
     services();
-    const r = await traiterFormulaire(requete(rappel), base);
-    expect(r.status).toBe(200);
+    const journal = vi.spyOn(console, "error").mockImplementation(() => {});
+    const FILE = { get: vi.fn(), put: vi.fn() };
+    for (const champs of [rappel, avecJeton(rappel)]) {
+      const r = await traiterFormulaire(requete(champs), { ...base, FILE });
+      expect(r.status).toBe(503);
+      expect(await r.json()).toEqual({ ok: false, message: "Envoi indisponible." });
+    }
     expect(verifications).toHaveLength(0);
-    expect(envois).toHaveLength(1);
+    expect(envois).toHaveLength(0);
+    expect(FILE.put).not.toHaveBeenCalled();
+    // La panne de configuration se voit dans les journaux, sans aucune donnée du visiteur.
+    expect(journal.mock.calls.map(([ligne]) => JSON.parse(ligne))).toEqual([
+      { message: "configuration incomplète : demandes refusées", manquants: ["TURNSTILE_SECRET"] },
+      { message: "configuration incomplète : demandes refusées", manquants: ["TURNSTILE_SECRET"] }
+    ]);
+    journal.mockRestore();
   });
 
   it("avec un jeton valide, vérifie le jeton (secret, jeton, IP) puis transmet la demande", async () => {
