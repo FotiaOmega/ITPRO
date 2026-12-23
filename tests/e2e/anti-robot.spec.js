@@ -28,7 +28,7 @@ test("le script anti-robot n'est chargé qu'au premier usage d'un formulaire", a
   expect(chargements[0]).toContain("render=explicit");
 });
 
-for (const [chemin, formulaire] of [["/", "rappel-itpro68"], ["/pro.html", "rappel-pro-itpro68"]]) {
+for (const [chemin, formulaire] of [["/", "rappel-itpro68"], ["/pro", "rappel-pro-itpro68"]]) {
   test(`${chemin} : la demande de rappel joint le jeton, puis le widget est réinitialisé`, async ({ page }) => {
     await page.goto(chemin);
     await page.locator("#callback-name").fill("Jean");
@@ -79,7 +79,7 @@ test("script anti-robot en échec : l'essai suivant le redemande sans recharger 
   await refuserSansJeton(page);
   let chargements = 0;
   await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js*", route => (++chargements === 1 ? route.abort() : route.fulfill(SCRIPT)));
-  await page.goto("/pro.html");
+  await page.goto("/pro");
   await page.locator("#callback-name").fill("Jean");
   await expect.poll(() => chargements).toBe(1);
   await page.locator("#callback-phone").fill("06 12 34 56 78");

@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 
 // Toutes les paires ordonnées (A, B) du catalogue, y compris A = B, vérifiées dans le navigateur : le comparateur ne
 // doit jamais échouer, quelle que soit la prestation, qu'elle ait ou non une carte dans la page.
-for (const [page_, cle, attendu] of [["/", "particuliers", 15], ["/pro.html", "pro", 10]]) {
+for (const [page_, cle, attendu] of [["/", "particuliers", 15], ["/pro", "pro", 10]]) {
   test(`comparateur ${cle} : les ${attendu * attendu} paires ordonnées s'affichent avec un titre, un prix et une description`, async ({ page }) => {
     const erreurs = [];
     page.on("pageerror", e => erreurs.push(e.message));

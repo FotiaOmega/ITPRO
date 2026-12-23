@@ -56,7 +56,7 @@ test("le carnet de 5 cours est proposé à 170 €", async ({ page }) => {
 });
 
 test("la page Entreprises présente l'infogérance mensuelle", async ({ page }) => {
-  await page.goto("/pro.html");
+  await page.goto("/pro");
   const sec = page.locator("#infogerance");
   await expect(sec).toContainText("59 € par mois");
   await expect(sec).toContainText("119 € par mois");

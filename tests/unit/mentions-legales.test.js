@@ -123,7 +123,7 @@ describe("mentions légales sur chaque page", () => {
     expect(t).toContain("ITPRO68 — Guillaume Kienlen (EI)");
     expect(t).toContain(c.siret);
     expect(t).toContain(c.mentionTva);
-    for (const lien of ["conditions.html", "confidentialite.html", "garantie.html"]) expect(html, lien).toMatch(new RegExp(`href="/?${lien.replace(".", "\\.")}"`));
+    for (const lien of ["/conditions", "/confidentialite", "/garantie"]) expect(html, lien).toContain(`href="${lien}"`);
   });
 
   it("le nom s’écrit d’une seule façon", () => {
@@ -145,7 +145,7 @@ describe("conditions.html : textes officiels et données du catalogue", () => {
 
   it("la page existe et figure dans le plan du site", () => {
     expect(pages).toContain("site/conditions.html");
-    expect(lire("site/sitemap.xml")).toContain("<loc>https://itpro68.com/conditions.html</loc>");
+    expect(lire("site/sitemap.xml")).toContain("<loc>https://itpro68.com/conditions</loc>");
   });
 
   it("l’encadré de la garantie légale reprend l’annexe à l’article D. 211-2 mot pour mot", () => {

@@ -35,8 +35,8 @@ const cas = [
   ["/", ["diagnostic"], "Mulhouse", null, ["diagnostic"], "Sur devis (+10 € de trajet)"],
   ["/", ["senior", "wifi", "sauvegarde"], "Saint-Louis", null, ["senior", "wifi", "sauvegarde"], "185 €"],
   ["/", ["wifi", "diagnostic"], null, null, ["diagnostic"], "Sur devis + trajet"],
-  ["/pro.html", ["demi_journee"], "Mulhouse", null, ["demi_journee"], "305 €"],
-  ["/pro.html", ["pro_sur_mesure"], "Belfort", null, ["pro_sur_mesure"], "Sur devis (+15 € de trajet)"]
+  ["/pro", ["demi_journee"], "Mulhouse", null, ["demi_journee"], "305 €"],
+  ["/pro", ["pro_sur_mesure"], "Belfort", null, ["pro_sur_mesure"], "Sur devis (+15 € de trajet)"]
 ];
 
 for (const [url, ids, ville, choix, coches, total] of cas) {
@@ -55,7 +55,7 @@ async function verifierMentionEstimation(recapitulatif) {
 
 for (const [url, pack, total] of [
   ["/", "wifi", "75 €"],
-  ["/pro.html", "demi_journee", "305 €"]
+  ["/pro", "demi_journee", "305 €"]
 ]) {
   test(`${url} : l'estimation non contractuelle reste visible jusqu'au récapitulatif final`, async ({ page }) => {
     const simulation = await simuler(page, url, [pack], "Mulhouse");
@@ -78,7 +78,7 @@ test("cocher le diagnostic retire les packs incompatibles et l'annonce", async (
   await expect(page.locator("#conflict-notice")).toContainText("remplace automatiquement");
 });
 
-for (const url of ["/", "/pro.html"]) {
+for (const url of ["/", "/pro"]) {
   test(`${url} : aucun pack payant n'est coché sans action du visiteur`, async ({ page }) => {
     await page.goto(url);
     await expect(page.locator(".srv-check:checked")).toHaveCount(0);

@@ -19,7 +19,7 @@ async function verifierEnAttente(retour) {
   await expect(retour).not.toHaveClass(/alert-success|alert-error/);
 }
 
-for (const [chemin, pack] of [["/", "wifi"], ["/pro.html", "demi_journee"]]) {
+for (const [chemin, pack] of [["/", "wifi"], ["/pro", "demi_journee"]]) {
   async function demanderRappel(page, ...resultats) {
     await page.route("**/envoyer", route => route.fulfill(resultats.shift()));
     await page.goto(chemin);
@@ -108,7 +108,7 @@ test("sans script, la page de confirmation signale une demande en attente et n'a
   const contenu = page.locator("main");
   const visible = { useInnerText: true };
 
-  await page.goto("/merci.html#en-attente");
+  await page.goto("/merci#en-attente");
   await expect(contenu).toContainText("Elle n’est pas encore transmise à Guillaume", visible);
   await expect(page.locator("h1")).toBeInViewport();
 
@@ -116,7 +116,7 @@ test("sans script, la page de confirmation signale une demande en attente et n'a
   const ancres = await page.locator('a[href^="#"]').evaluateAll(liens => liens.map(lien => lien.getAttribute("href")));
   expect(ancres).toContain("#mobile-drawer");
   for (const ancre of ["", ...ancres]) {
-    await page.goto("/merci.html" + ancre);
+    await page.goto("/merci" + ancre);
     await expect(contenu).toContainText("Merci, votre demande est enregistrée", visible);
     await expect(contenu).toContainText("Guillaume vous recontacte", visible);
     await expect(contenu).not.toContainText("transmise", visible);

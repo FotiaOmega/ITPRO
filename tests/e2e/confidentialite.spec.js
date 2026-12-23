@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("la politique de confidentialité couvre les informations obligatoires (RGPD art. 13)", async ({ page }) => {
-  await page.goto("/confidentialite.html");
+  await page.goto("/confidentialite");
   const texte = (await page.locator("main").innerText()).toLowerCase();
   for (const attendu of [
     "Responsable du traitement", "Finalités", "Base légale", "Destinataires", "Cloudflare", "Brevo",
@@ -15,7 +15,7 @@ test("la politique de confidentialité couvre les informations obligatoires (RGP
 });
 
 test("elle nomme chaque sous-traitant, le transfert et les durées réelles par catégorie", async ({ page }) => {
-  await page.goto("/confidentialite.html");
+  await page.goto("/confidentialite");
   const main = page.locator("main");
   await expect(main).toContainText("12 rue des Muguets, 68870 Bartenheim");
   await expect(page.locator("#sous-traitants")).toContainText("Cloudflare, Inc.");
@@ -31,32 +31,32 @@ test("elle nomme chaque sous-traitant, le transfert et les durées réelles par 
 });
 
 test("elle documente Turnstile : quand il se charge, ce qu’il reçoit, ce que le serveur vérifie", async ({ page }) => {
-  await page.goto("/confidentialite.html");
+  await page.goto("/confidentialite");
   const turnstile = page.locator("#turnstile");
   for (const attendu of ["adresse IP", "empreinte TLS", "User-Agent", "pas le contenu", "5 minutes", "une seule fois", "téléphone"]) await expect(turnstile).toContainText(attendu);
   await expect(turnstile.locator('a[href^="https://www.cloudflare.com/turnstile-privacy-policy"]')).toHaveCount(1);
 });
 
 test("elle explique comment exercer ses droits, sous quel délai et gratuitement", async ({ page }) => {
-  await page.goto("/confidentialite.html");
+  await page.goto("/confidentialite");
   const droits = page.locator("#vos-droits");
   for (const attendu of ["accès", "rectification", "effacement", "limitation", "opposition", "portabilité", "un mois", "deux mois", "gratuit", "pièce d’identité", "CNIL"]) await expect(droits).toContainText(attendu);
   await expect(droits.locator('a[href="https://www.cnil.fr/fr/plaintes"]')).toHaveCount(1);
 });
 
-for (const [url, formulaire] of [["/", "#callback-form"], ["/", "#booking-form"], ["/pro.html", "#callback-form"], ["/pro.html", "#booking-form"]]) {
+for (const [url, formulaire] of [["/", "#callback-form"], ["/", "#booking-form"], ["/pro", "#callback-form"], ["/pro", "#booking-form"]]) {
   test(`${url} ${formulaire} renvoie vers la politique de confidentialité`, async ({ page }) => {
     await page.goto(url);
-    await expect(page.locator(`${formulaire} a[href="confidentialite.html"]`)).toHaveCount(1);
+    await expect(page.locator(`${formulaire} a[href="/confidentialite"]`)).toHaveCount(1);
   });
 }
 
 test("chaque page publique donne accès à la politique de confidentialité", () => {
   const pages = readdirSync("site").filter(f => f.endsWith(".html") && f !== "confidentialite.html");
-  const sans = pages.filter(f => !readFileSync(`site/${f}`, "utf8").includes('href="confidentialite.html"') && !readFileSync(`site/${f}`, "utf8").includes('href="/confidentialite.html"'));
+  const sans = pages.filter(f => !readFileSync(`site/${f}`, "utf8").includes('href="/confidentialite"'));
   expect(sans).toEqual([]);
 });
 
 test("la page figure dans le sitemap", () => {
-  expect(readFileSync("site/sitemap.xml", "utf8")).toContain("https://itpro68.com/confidentialite.html");
+  expect(readFileSync("site/sitemap.xml", "utf8")).toContain("<loc>https://itpro68.com/confidentialite</loc>");
 });
