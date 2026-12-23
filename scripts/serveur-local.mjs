@@ -1,22 +1,25 @@
 #!/usr/bin/env node
-// Serveur local de site/ appliquant les en-têtes et redirections de netlify.toml (tests e2e).
+// Serveur local de site/ appliquant les en-têtes de netlify.toml et les redirections publiées sur Cloudflare (tests e2e).
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { dirname, extname, join, resolve, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "smol-toml";
+import { pagesPubliques, reglesRedirection } from "./generer-cloudflare.mjs";
 
 const racine = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const site = join(racine, "site");
 const conf = parse(readFileSync(join(racine, "netlify.toml"), "utf8"));
+const redirections = new Map(reglesRedirection(conf, pagesPubliques(site)).map(r => [r.source, r]));
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".pdf": "application/pdf", ".zip": "application/zip", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml", ".webmanifest": "application/manifest+json" };
 const correspond = (motif, chemin) => new RegExp("^" + motif.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$").test(chemin);
 
 export function demarrer(port = Number(process.env.PORT) || 4173) {
   const serveur = createServer((req, res) => {
-    const chemin = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    const redir = (conf.redirects || []).find(r => r.from === chemin);
-    if (redir) { res.writeHead(redir.status || 301, { Location: redir.to }); return res.end(); }
+    const { pathname, search } = new URL(req.url, "http://x");
+    const chemin = decodeURIComponent(pathname);
+    const redir = redirections.get(chemin);
+    if (redir) { res.writeHead(redir.statut, { Location: redir.cible + search }); return res.end(); } // paramètres conservés, comme Cloudflare
     if (req.method === "POST") { res.writeHead(200); return res.end("ok"); } // simule l’envoi des formulaires (POST /envoyer)
     for (const h of conf.headers || []) if (correspond(h.for, chemin)) for (const [k, v] of Object.entries(h.values)) res.setHeader(k, v);
     let fichier = normalize(join(site, chemin));

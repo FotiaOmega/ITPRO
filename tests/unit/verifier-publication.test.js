@@ -40,6 +40,13 @@ describe("verifierPublication", () => {
     const { erreurs } = verifierPublication(depot({ "index.html": "" }, toml.replace('to = "/index.html"', 'to = "/absent.html"')));
     expect(erreurs[0]).toMatch(/redirection/);
   });
+  it("accepte une redirection vers une adresse sans .html si la page existe, et la refuse sinon", () => {
+    const vers = cible => toml.replace('to = "/index.html"', `to = "${cible}"`);
+    const fichiers = { "index.html": "", "pro.html": "" };
+    expect(verifierPublication(depot(fichiers, vers("/pro"))).erreurs).toEqual([]);
+    expect(verifierPublication(depot(fichiers, vers("/"))).erreurs).toEqual([]);
+    expect(verifierPublication(depot(fichiers, vers("/absente"))).erreurs).toEqual(["netlify.toml : redirection vers une page absente « /absente »"]);
+  });
   describe("ancres, identifiants et références ARIA", () => {
     const entete = `<script>${script}</script>`;
     const verifier = fichiers => verifierPublication(depot(fichiers)).erreurs;

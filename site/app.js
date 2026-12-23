@@ -458,7 +458,9 @@
     if (openBtn) openBtn.addEventListener("click", open);
     if (closeBtn) closeBtn.addEventListener("click", close);
     modal.addEventListener("click", function (e) {
-      if (e.target === modal) close();
+      // Un lien vers une section de la page déjà ouverte ne recharge rien : la fenêtre s'efface pour la montrer.
+      var lien = e.target.closest("a");
+      if (e.target === modal || (lien && lien.hash && lien.pathname === location.pathname)) close();
     });
     modal.addEventListener("keydown", function (e) {
       if (e.key !== "Tab") return;

@@ -16,9 +16,9 @@ Fuseau métier : Europe/Paris. Données stockées en UTC.
 
 ## Arborescence
 - `app/` : application serveur (`src/lib/server/` : configuration, base, journal, limiteur ; `migrations/` ; `e2e/`).
-- `site/` : tout ce qui est servi publiquement (URL identiques à la racine du domaine).
+- `site/` : tout ce qui est servi publiquement, à la racine du domaine. Une page a une seule adresse, sans « .html » (D-042) : liens internes `/page` et `/` pour l'accueil ; la redirection 301 depuis `/page.html` est générée pour chaque page.
 - `partage/` : données et calcul communs au site et au serveur.
-- `scripts/` : `generer-partage.mjs` (génère les fichiers du site depuis partage/), `generer-pdf-fiches.mjs` (PDF des fiches), `generer-cloudflare.mjs` (publication Cloudflare), `verifier-publication.mjs` (vérification du dossier publié, lancée par `npm run build` et `npm run build:cloudflare`), `serveur-local.mjs` (serveur local avec les en-têtes de netlify.toml).
+- `scripts/` : `generer-partage.mjs` (génère les fichiers du site depuis partage/), `generer-pdf-fiches.mjs` (PDF des fiches), `generer-cloudflare.mjs` (publication Cloudflare), `verifier-publication.mjs` (vérification du dossier publié, lancée par `npm run build` et `npm run build:cloudflare`), `serveur-local.mjs` (serveur local avec les en-têtes de netlify.toml et les redirections publiées).
 - `tests/unit/` (Vitest), `tests/e2e/` (Playwright).
 - `docs/` : suivi du projet (privé, non publié).
 

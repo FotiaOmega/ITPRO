@@ -134,7 +134,7 @@
     choose.classList.add("pick-service");
     const link = get("advice-link");
     link.hidden = !row[3];
-    if (row[3]) link.href = row[3] + ".html";
+    if (row[3]) link.href = "/" + row[3];
   }
   symptom.addEventListener("change", () => {
     const row = cases[symptom.value];

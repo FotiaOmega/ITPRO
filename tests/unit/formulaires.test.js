@@ -133,7 +133,7 @@ describe("formulaires (worker/formulaires.js)", () => {
     brevo();
     const r = await traiterFormulaire(requete(rappel, { accept: "text/html,application/xhtml+xml" }), env);
     expect(r.status).toBe(303);
-    expect(r.headers.get("location")).toBe("/merci.html");
+    expect(r.headers.get("location")).toBe("/merci");
   });
 
   it("le Worker ne traite que POST /envoyer et laisse les fichiers du site aux ressources statiques", async () => {

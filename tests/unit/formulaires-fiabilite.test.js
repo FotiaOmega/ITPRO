@@ -211,8 +211,8 @@ describe("file d’attente en cas d’échec d’envoi", () => {
       const r = await traiterFormulaire(requete(rappel, undefined, { Accept: "text/html" }), { ...base, FILE: faireKV() });
       return [r.status, r.headers.get("location")];
     };
-    expect(await versPage(201)).toEqual([303, "/merci.html"]);
-    expect(await versPage(500)).toEqual([303, "/merci.html#en-attente"]);
+    expect(await versPage(201)).toEqual([303, "/merci"]);
+    expect(await versPage(500)).toEqual([303, "/merci#en-attente"]);
   });
 
   it("la demande en attente expire au bout de 7 jours (pas de conservation indéfinie)", async () => {

@@ -6,19 +6,11 @@
   publish = "site"
   command = "node scripts/generer-partage.mjs --verifier && node scripts/verifier-publication.mjs"
 
-[[redirects]]
-  from = "/index.html"
-  to = "/"
-  status = 301
-
-[[redirects]]
-  from = "/pro"
-  to = "/pro.html"
-  status = 301
-
+# Adresses courtes. Une page est servie sans « .html » : ne pas écrire de règle « /page » vers elle-même (boucle).
+# La redirection de l'ancienne adresse « /page.html » est ajoutée pour chaque page par scripts/generer-cloudflare.mjs (D-042).
 [[redirects]]
   from = "/entreprises"
-  to = "/pro.html"
+  to = "/pro"
   status = 301
 
 [[redirects]]
@@ -27,43 +19,38 @@
   status = 301
 
 [[redirects]]
-  from = "/premiere-visite"
-  to = "/premiere-visite.html"
-  status = 301
-
-[[redirects]]
   from = "/demarches"
-  to = "/aide-demarches-en-ligne.html"
+  to = "/aide-demarches-en-ligne"
   status = 301
 
 [[redirects]]
   from = "/aide-impots"
-  to = "/aide-demarches-en-ligne.html"
+  to = "/aide-demarches-en-ligne"
   status = 301
 
 [[redirects]]
   from = "/saint-louis"
-  to = "/depannage-informatique-saint-louis.html"
+  to = "/depannage-informatique-saint-louis"
   status = 301
 
 [[redirects]]
   from = "/sierentz"
-  to = "/depannage-informatique-sierentz.html"
+  to = "/depannage-informatique-sierentz"
   status = 301
 
 [[redirects]]
   from = "/mulhouse"
-  to = "/depannage-informatique-mulhouse.html"
+  to = "/depannage-informatique-mulhouse"
   status = 301
 
 [[redirects]]
   from = "/belfort"
-  to = "/depannage-informatique-belfort.html"
+  to = "/depannage-informatique-belfort"
   status = 301
 
 [[redirects]]
   from = "/strasbourg"
-  to = "/depannage-informatique-strasbourg.html"
+  to = "/depannage-informatique-strasbourg"
   status = 301
 
 [[headers]]

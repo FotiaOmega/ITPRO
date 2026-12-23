@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.route(url => !url.href.startsWith("http://127.0.0.1:4173"), route => route.fulfill({ status: 204, body: "" }));
 });
 
-const PAGES = ["/", "/pro.html", "/garantie.html", "/confidentialite.html", "/404.html"];
+const PAGES = ["/", "/pro", "/garantie", "/confidentialite", "/404"];
 
 test.describe("menu mobile au clavier", () => {
   test.skip(({ isMobile }) => !isMobile, "Le bouton Menu n'existe qu'en affichage étroit.");
@@ -27,7 +27,7 @@ test.describe("menu mobile au clavier", () => {
     });
   }
   test("la barre d'espace ouvre aussi le menu", async ({ page }) => {
-    await page.goto("/garantie.html");
+    await page.goto("/garantie");
     await page.locator("#burger-btn").focus();
     await page.keyboard.press(" ");
     await expect(page.locator("#mobile-drawer")).toBeVisible();
@@ -52,7 +52,7 @@ test.describe("sans script", () => {
   test.use({ javaScriptEnabled: false });
   test.skip(({ isMobile }) => !isMobile, "Le bouton Menu n'existe qu'en affichage étroit.");
   test("le lien Menu affiche quand même la navigation", async ({ page }) => {
-    await page.goto("/garantie.html");
+    await page.goto("/garantie");
     await expect(page.locator("#mobile-drawer")).toBeHidden();
     await page.locator("#burger-btn").click();
     await expect(page.locator("#mobile-drawer")).toBeVisible();

@@ -25,7 +25,7 @@ const CAS = [
 
 for (const [question, fiche] of CAS) {
   test(`« ${question} » ouvre la fiche ${fiche}`, async ({ page }) => {
-    await page.goto("/aide-informatique.html");
+    await page.goto("/aide-informatique");
     await page.getByLabel("Décrivez le problème avec vos mots").fill(question);
     await page.getByRole("button", { name: "Trouver ma fiche" }).click();
     await expect(page).toHaveURL(new RegExp(`#${fiche}$`));
@@ -35,7 +35,7 @@ for (const [question, fiche] of CAS) {
 }
 
 test("un code demandé par un conseiller au téléphone propose aussi la fiche arnaque", async ({ page }) => {
-  await page.goto("/aide-informatique.html");
+  await page.goto("/aide-informatique");
   await page.getByLabel("Décrivez le problème avec vos mots").fill("Un conseiller de ma banque me demande le code reçu par SMS");
   await page.getByRole("button", { name: "Trouver ma fiche" }).click();
   const reponse = page.locator(".help-response");
@@ -44,7 +44,7 @@ test("un code demandé par un conseiller au téléphone propose aussi la fiche a
 });
 
 test("la liste affiche les 30 fiches et chacune s’ouvre", async ({ page }) => {
-  await page.goto("/aide-informatique.html#repertoire");
+  await page.goto("/aide-informatique#repertoire");
   const liens = page.locator(".sheet-list a");
   await expect(liens).toHaveCount(30);
   await liens.nth(29).click();

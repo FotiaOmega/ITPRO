@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 const NOM = "Jeanne Martin", TELEPHONE = "06 12 34 56 78", MESSAGE = "Mon ordinateur affiche un écran bleu", EMAIL = "jeanne@exemple.fr";
 const PAGES = [
   { chemin: "/", pack: "wifi", total: "75 €", identite: ["Jeanne", "Martin", "Dupont", "Un proche"] },
-  { chemin: "/pro.html", pack: "demi_journee", total: "305 €", identite: ["Jeanne", "Martin", "Garage Durand"] }
+  { chemin: "/pro", pack: "demi_journee", total: "305 €", identite: ["Jeanne", "Martin", "Garage Durand"] }
 ];
 // Le navigateur arrête son défilement au pixel entier : un demi-pixel du message, haut de 26 px au moins, peut rester dehors.
 const VISIBLE = { ratio: 0.98 };

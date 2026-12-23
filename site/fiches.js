@@ -7,7 +7,7 @@
   const response = form.querySelector(".help-response");
   const sheets = Array.from(document.querySelectorAll(".help-sheet"));
   const home = !sheets.length;
-  const destination = home ? "aide-informatique.html#" : "#";
+  const destination = home ? "/aide-informatique#" : "#";
   const titles = {
     internet: "Internet et Wi-Fi", imprimante: "Imprimante", lenteur: "Ordinateur lent",
     son: "Son et volume", mail: "Réception des e-mails", envoi: "Envoi des e-mails",
