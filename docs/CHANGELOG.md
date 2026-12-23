@@ -4,7 +4,7 @@
 
 ### Référencement (D-042)
 - Chaque page a une seule adresse, sans « .html ». Les liens du site, le plan du site, les adresses de référence et de partage et les données structurées donnent tous l'adresse servie directement : un clic dans le site ne passe plus par une redirection.
-- Les anciennes adresses en « .html » restent valables : redirection permanente (301), en une étape, paramètres compris.
+- Les anciennes adresses en « .html » restent valables : redirection permanente (301), paramètres compris.
 
 ## 2026-12-22
 

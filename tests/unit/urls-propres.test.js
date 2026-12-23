@@ -17,16 +17,20 @@ function chaines(noeud, cle = "") {
   return Object.entries(noeud ?? {}).flatMap(([c, n]) => chaines(n, c));
 }
 
+/** Tous les objets d'un bloc de données structurées. */
+const objets = noeud => noeud === null || typeof noeud !== "object" ? [] : [noeud, ...Object.values(noeud).flatMap(objets)];
+
 const site = new Map(pages.map(page => {
   const html = lire(page);
   const balises = analyserHtml(html);
-  const donnees = [...html.matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].flatMap(m => chaines(JSON.parse(m[1])));
+  const blocs = [...html.matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
   return [page, {
     balises,
     canonical: balises.filter(b => b.nom === "link" && b.attrs.rel === "canonical").map(b => b.attrs.href),
     ogUrl: balises.filter(b => b.nom === "meta" && b.attrs.property === "og:url").map(b => b.attrs.content),
     indexable: !balises.some(b => b.nom === "meta" && b.attrs.name === "robots" && b.attrs.content.includes("noindex")),
-    donnees: donnees.filter(([, valeur]) => valeur.startsWith(DOMAINE)),
+    objets: objets(blocs),
+    donnees: chaines(blocs).filter(([, valeur]) => valeur.startsWith(DOMAINE)),
     ids: new Set(balises.map(b => b.attrs.id).filter(Boolean))
   }];
 }));
@@ -60,6 +64,27 @@ describe("adresses publiques sans .html", () => {
       return cle !== "@id" && url.hash.length > 1 && url.hash !== "#top" && !site.get(cible).ids.has(decodeURIComponent(url.hash.slice(1)));
     });
     expect(fautes.map(({ cle, valeur }) => `${cle} : ${valeur}`)).toEqual([]);
+  });
+
+  // L'entreprise et le site sont décrits à l'accueil ; toute autre donnée structurée décrit la page qui la porte.
+  it.each(pages)("%s : les données structurées décrivent cette page, pas une autre", page => {
+    const fautes = site.get(page).objets.filter(o => o["@type"]).flatMap(o => {
+      const types = [o["@type"]].flat();
+      const sujet = DOMAINE + (types.some(type => type === "LocalBusiness" || type === "WebSite") ? "/" : adresse(page));
+      const adresses = [o["@id"]?.split("#")[0]];
+      // Une offre et une ligne de liste mènent où elles veulent.
+      if (!types.some(type => type === "Offer" || type === "ListItem")) adresses.push(o.url);
+      if (types.includes("BreadcrumbList")) adresses.push(o.itemListElement.at(-1).item);
+      return adresses.filter(a => a !== undefined && a !== sujet).map(a => `${types.join("+")} : ${a}`);
+    });
+    expect(fautes).toEqual([]);
+  });
+
+  it("le domaine est toujours écrit https://itpro68.com : ni http, ni www, ni adresse technique", () => {
+    const textes = readdirSync(SITE, { recursive: true }).filter(f => /\.(html|js|css|xml|txt|webmanifest)$/.test(f));
+    const adresses = textes.flatMap(f => [...lire(f).matchAll(/(?:https?:)?\/\/[\w.-]*(?:itpro68\.\w+|workers\.dev|netlify\.app)/gi)].map(([a]) => ({ f, a })));
+    expect(adresses.length).toBeGreaterThan(pages.length);
+    expect(adresses.filter(({ a }) => a !== DOMAINE && a !== "https://espace.itpro68.com")).toEqual([]);
   });
 
   it("le plan du site donne l'adresse de chaque page indexable, une seule fois", () => {
