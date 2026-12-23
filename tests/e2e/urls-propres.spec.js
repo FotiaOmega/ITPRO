@@ -37,6 +37,18 @@ test("chaque ancienne adresse en .html mène à la page en une seule redirection
   }
 });
 
+// Avec « .html », ces liens rechargeaient la page. Ils mènent maintenant à une section de la page déjà ouverte.
+for (const [chemin, section] of [["/conditions", "retractation"], ["/garantie", "mediation"]]) {
+  test(`${chemin} : dans les mentions légales, le lien vers une section de la page ferme la fenêtre et montre la section`, async ({ page }) => {
+    await page.goto(chemin);
+    await page.locator("#open-legal").click();
+    await page.locator(`#legal-modal a[href="${chemin}#${section}"]`).click();
+    await expect(page.locator("#legal-modal")).toBeHidden();
+    await expect(page.locator(`#${section}`)).toBeInViewport();
+    await expect(page).toHaveURL(`${LOCAL}${chemin}#${section}`);
+  });
+}
+
 test.describe("liens fabriqués par les scripts", () => {
   let redirections;
   test.beforeEach(({ page }) => {
