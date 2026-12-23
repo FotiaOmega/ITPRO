@@ -5,6 +5,7 @@
 // deviennent donc « /x », et celles qui pointeraient vers leur propre adresse sont abandonnées.
 // Usage : npm run build:cloudflare, puis npx wrangler deploy (configuration : wrangler.jsonc).
 import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { parse } from "smol-toml";
 
@@ -37,5 +38,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   cpSync(`${racine}site/`, sortie, { recursive: true });
   writeFileSync(`${sortie}_headers`, entetesCloudflare(netlify));
   writeFileSync(`${sortie}_redirects`, redirectionsCloudflare(netlify));
-  console.log("dist-cloudflare/ prêt (site/ + _headers + _redirects).");
+  const commit = execSync("git rev-parse HEAD", { cwd: racine, encoding: "utf8" }).trim();
+  writeFileSync(`${sortie}.build-commit`, commit + "\n");
+  console.log(`dist-cloudflare/ prêt (site/ + _headers + _redirects, commit ${commit.slice(0, 8)}).`);
 }

@@ -13,6 +13,7 @@
 // le contrôle anti-robot n'est jamais sauté en silence.
 // Aucune donnée personnelle n'est journalisée.
 import catalogue from "../partage/catalogue.json" with { type: "json" };
+import { lireCorps } from "./corps.js";
 
 const TAILLE_MAX = 20_000;
 const LONGUEUR_CHAMP_MAX = 5_000;
@@ -173,9 +174,8 @@ export async function traiterFormulaire(request, env) {
   const origineSite = new URL(request.url).origin;
   if (origine && origine !== origineSite) return reponse(403, request, "Origine refusée.");
   if (!/^application\/x-www-form-urlencoded\b/.test(request.headers.get("Content-Type") || "")) return reponse(415, request, "Format non pris en charge.");
-  if (Number(request.headers.get("Content-Length") || 0) > TAILLE_MAX) return reponse(413, request, "Demande trop longue.");
-  const brut = await request.text();
-  if (brut.length > TAILLE_MAX) return reponse(413, request, "Demande trop longue.");
+  const brut = await lireCorps(request, TAILLE_MAX);
+  if (brut === null) return reponse(413, request, "Demande trop longue.");
 
   const donnees = new URLSearchParams(brut);
   const formulaire = FORMULAIRES[donnees.get("form-name")];
