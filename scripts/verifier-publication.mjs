@@ -131,8 +131,7 @@ export function verifierPublication(racine = racineDepot) {
 
   // 4. Les redirections doivent pointer vers des pages existantes.
   for (const [, cible] of toml.matchAll(/^\s*to\s*=\s*"([^"]+)"/gm)) {
-    const chemin = cible === "/" ? "index.html" : cible.slice(1);
-    if (!existsSync(join(site, chemin))) erreurs.push(`netlify.toml : redirection vers une page absente « ${cible} »`);
+    if (!existe(cible)) erreurs.push(`netlify.toml : redirection vers une page absente « ${cible} »`);
   }
 
   return { erreurs, fichiers: fichiers.length, pages: pages.length, hashes: hachesAutorises.size };
