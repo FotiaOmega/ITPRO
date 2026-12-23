@@ -258,7 +258,9 @@ Aucune tâche ne démarre sans validation. Chaque tâche = une branche = une pul
 ### X-02 — SEO et performance
 - Objectif : sitemap généré, vérification des liens, budget de performance (Lighthouse CI).
 - Tests attendus : liens internes sans 404 ; score minimum défini en CI.
-- Statut : À faire.
+- Réalisé (D-042, 2026-12-23) : adresses publiques sans « .html » ; la CI vérifie que chaque lien interne des pages et chaque adresse du plan du site répondent directement, sans redirection.
+- Reste : génération du plan du site, budget de performance.
+- Statut : En cours.
 
 ### X-03 — Documents légaux
 - Objectif : CGV (prestations, paiement, rétractation pour vente hors établissement), politique de confidentialité finalisée, registre des traitements.
