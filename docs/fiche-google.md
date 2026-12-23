@@ -100,7 +100,7 @@ Post 2 — Arnaques
 > Un faux SMS de colis, un faux appel de votre banque ? Le pack Sérénité Senior & Anti-Arnaques (55 €) protège le téléphone et l'ordinateur et explique comment reconnaître ces messages. Bouton : En savoir plus.
 
 Post 3 — Fiches gratuites
-> 30 fiches pratiques à imprimer sont en accès libre sur le site : sauvegarder ses photos, reconnaître un faux message, régler son Wi-Fi… Bouton : En savoir plus (lien vers aide-informatique.html).
+> 30 fiches pratiques à imprimer sont en accès libre sur le site : sauvegarder ses photos, reconnaître un faux message, régler son Wi-Fi… Bouton : En savoir plus (lien vers `https://itpro68.com/aide-informatique`).
 
 Post 4 — Cours
 > Apprendre à se servir de son téléphone ou de son ordinateur chez soi, à son rythme : 40 € l'heure, ou 170 € le carnet de 5 cours. Bouton : Réserver.

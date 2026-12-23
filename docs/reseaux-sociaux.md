@@ -117,7 +117,7 @@ Pour les artisans, commerçants et petites entreprises (offres Pro). LinkedIn ex
 
 - **Infos** :
 
-> Installé à Bartenheim, j'accompagne les petites entreprises qui n'ont pas de service informatique : installation de postes prêts à travailler, réseau et Wi-Fi du bureau, sauvegarde automatique des devis et factures, sécurité de la messagerie, et un suivi mensuel pour ne plus perdre de temps avec les pannes. Interventions sur place, en semaine en fin de journée et le samedi, ou à distance. Tarifs affichés sur itpro68.com/pro.html.
+> Installé à Bartenheim, j'accompagne les petites entreprises qui n'ont pas de service informatique : installation de postes prêts à travailler, réseau et Wi-Fi du bureau, sauvegarde automatique des devis et factures, sécurité de la messagerie, et un suivi mensuel pour ne plus perdre de temps avec les pannes. Interventions sur place, en semaine en fin de journée et le samedi, ou à distance. Tarifs affichés sur itpro68.com/pro.
 
 - **Expérience** : ajouter « Fondateur, ITPRO68 », relié à la page d'entreprise une fois créée.
 - Photo : une photo de Guillaume, visage visible, lumière du jour (pas le logo). Bannière : `couverture-linkedin.png`.
@@ -125,7 +125,7 @@ Pour les artisans, commerçants et petites entreprises (offres Pro). LinkedIn ex
 ### Page d'entreprise ITPRO68
 
 1. LinkedIn → **Pour les entreprises** → **Créer une page d'entreprise** → **Entreprise**.
-2. Nom : `ITPRO68` ; adresse LinkedIn : `itpro68` ; site : `https://itpro68.com/pro.html` ; secteur : **Services et conseil en informatique** ; taille : 0-1 salarié ; type : **Travailleur indépendant** (ou **Entreprise individuelle** si proposé).
+2. Nom : `ITPRO68` ; adresse LinkedIn : `itpro68` ; site : `https://itpro68.com/pro` ; secteur : **Services et conseil en informatique** ; taille : 0-1 salarié ; type : **Travailleur indépendant** (ou **Entreprise individuelle** si proposé).
 3. Logo : `profil.png`. Bannière : `couverture-linkedin.png`.
 4. **Slogan** (120 caractères maximum) :
 
@@ -133,9 +133,9 @@ Pour les artisans, commerçants et petites entreprises (offres Pro). LinkedIn ex
 
 5. **Présentation** :
 
-> ITPRO68 s'occupe de l'informatique des petites entreprises qui n'ont pas de service informatique, autour de Bartenheim, Saint-Louis et Mulhouse. Installation de postes prêts à travailler, réseau de bureau, Wi-Fi et stockage partagé, sauvegarde automatique des devis et factures, sécurité de la messagerie et des mots de passe, dépannage à distance, et infogérance mensuelle pour un suivi régulier des postes. Interventions sur place en semaine en fin de journée et le samedi, pour ne pas bloquer votre activité. Tarifs affichés en ligne : itpro68.com/pro.html.
+> ITPRO68 s'occupe de l'informatique des petites entreprises qui n'ont pas de service informatique, autour de Bartenheim, Saint-Louis et Mulhouse. Installation de postes prêts à travailler, réseau de bureau, Wi-Fi et stockage partagé, sauvegarde automatique des devis et factures, sécurité de la messagerie et des mots de passe, dépannage à distance, et infogérance mensuelle pour un suivi régulier des postes. Interventions sur place en semaine en fin de journée et le samedi, pour ne pas bloquer votre activité. Tarifs affichés en ligne : itpro68.com/pro.
 
-6. Bouton personnalisé : **Visiter le site web** → `https://itpro68.com/pro.html`.
+6. Bouton personnalisé : **Visiter le site web** → `https://itpro68.com/pro`.
 
 Rythme : une publication par semaine au plus, orientée pro (sécurité des mails, sauvegarde des factures, Wi-Fi invités en boutique). Commenter utilement les publications des entreprises locales vaut mieux qu'une publication de plus.
 
@@ -197,13 +197,13 @@ Rythme tenable : **deux publications par semaine** sur Facebook et Instagram (un
 | 1 | Facebook, Instagram, Google | `profil.png` ou photo de Guillaume | « Bonjour ! Je m'appelle Guillaume Kienlen et je lance ITPRO68 à Bartenheim : je dépanne vos ordinateurs, tablettes, box et imprimantes chez vous, en fin de journée en semaine et le samedi. Le prix de chaque forfait est affiché sur itpro68.com avant de réserver. Une question ? 06 51 51 41 60. » |
 | 1 | Facebook, Instagram | `publication-arnaque.png` | « Un message vous presse d'appeler un numéro ou de laisser quelqu'un accéder à votre écran ? Trois réflexes à garder en tête. La fiche complète, à imprimer et à garder près de l'ordinateur, est gratuite sur itpro68.com. » |
 | 2 | Facebook, Instagram | Vidéo 1 (faux appel « support ») | « 45 secondes pour savoir quoi faire face à un faux appel du « support informatique ». À partager à vos parents et grands-parents. » |
-| 2 | LinkedIn | Texte seul | « Une facture perdue, c'est souvent un disque dur qui lâche un lundi matin. Une sauvegarde automatique et vérifiée des devis et factures, c'est ce que je mets en place chez les artisans et commerçants du secteur. Détail et prix : itpro68.com/pro.html » |
+| 2 | LinkedIn | Texte seul | « Une facture perdue, c'est souvent un disque dur qui lâche un lundi matin. Une sauvegarde automatique et vérifiée des devis et factures, c'est ce que je mets en place chez les artisans et commerçants du secteur. Détail et prix : itpro68.com/pro » |
 | 3 | Facebook, Instagram, Google | `publication-photos.png` | « Vos photos de famille sont-elles à un seul endroit ? Une sauvegarde, c'est une deuxième copie que vous pourrez ouvrir même si le téléphone ou l'ordinateur tombe en panne. Les trois étapes sont sur la fiche 13, gratuite sur itpro68.com. » |
 | 3 | Facebook, Instagram | Vidéo 4 (sauvegarder ses photos) | « Copier n'est pas couper : la petite erreur qui fait perdre des photos. » |
 | 4 | Facebook, Instagram, Google | `publication-lenteur.png` | « Avant d'acheter un nouvel ordinateur, ou d'installer un « nettoyeur » vu dans une publicité, essayez ces trois gestes. Si rien ne change, je peux venir voir : forfait affiché sur itpro68.com. » |
 | 4 | Facebook, Instagram | Vidéo 5 (texte trop petit) | « Le texte est devenu minuscule sur votre écran ? Deux touches suffisent pour le remettre comme avant. » |
 | 5 | Facebook, Instagram, Google | Photo d'intervention (mains et matériel, sans données du client) | « Aujourd'hui : box remise en route et Wi-Fi qui couvre enfin tout l'étage. Le pack Box internet, Wi-Fi et imprimante est à 65 €, prix affiché avant de réserver. » |
-| 5 | Facebook | Capture de la page des fiches | « 30 fiches pratiques gratuites, à imprimer : Internet en panne, imprimante, mots de passe, arnaques, photos… Elles sont faites pour rester à côté de l'ordinateur. itpro68.com/aide-informatique.html » |
+| 5 | Facebook | Capture de la page des fiches | « 30 fiches pratiques gratuites, à imprimer : Internet en panne, imprimante, mots de passe, arnaques, photos… Elles sont faites pour rester à côté de l'ordinateur. itpro68.com/aide-informatique » |
 
 ## 7. Petites vidéos explicatives
 
