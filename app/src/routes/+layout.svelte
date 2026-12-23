@@ -21,5 +21,5 @@
 	{@render children()}
 </main>
 <footer>
-	<p>ITPRO68 — Guillaume Kienlen (EI) • <a href="tel:+33651514160">06 51 51 41 60</a> • <a href="https://itpro68.com/confidentialite.html">Confidentialité</a></p>
+	<p>ITPRO68 — Guillaume Kienlen (EI) • <a href="tel:+33651514160">06 51 51 41 60</a> • <a href="https://itpro68.com/confidentialite">Confidentialité</a></p>
 </footer>
