@@ -270,3 +270,13 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Retour arrière : possible sans boucle, même pour un navigateur qui a gardé une redirection 301 en mémoire, puisque Cloudflare sert `/page` dans les deux versions.
 - Contrôles : `tests/unit/urls-propres.test.js` (adresses, ancres, plan du site, données structurées qui décrivent bien leur page, domaine toujours écrit `https://itpro68.com`), `tests/unit/generer-cloudflare.test.js` (redirections permanentes, en une étape, vers une page servie directement), `tests/e2e/urls-propres.spec.js` (tous les liens internes). `scripts/serveur-local.mjs` applique les mêmes redirections que la version publiée.
 - Statut : À valider par Guillaume (pull request).
+
+### D-043 — Référencement : nom du site et pages de prestation
+- Demande : Guillaume, 2026-12-24.
+- Constat : les pages publiques avaient déjà un titre, une description, une adresse de référence et des données structurées. Deux manques : le nom du site donné à Google était une phrase (« ITPRO68 — Dépannage informatique à domicile & Entreprises… »), et trois prestations du catalogue n'avaient aucune page.
+- Nom du site : `WebSite.name` vaut `ITPRO68`, comme `og:site_name`, avec `itpro68.com` en autre nom ([consignes de Google](https://developers.google.com/search/docs/appearance/site-names?hl=fr)).
+- Pages ajoutées : `/cours-informatique-domicile`, `/depannage-informatique-distance`, `/installation-ordinateur-neuf`. Prix, contenu des forfaits et conditions viennent du catalogue et des pages existantes. Aucun avis, chiffre ou engagement nouveau.
+- Écarté : créer une page par commune voisine avec le même texte. Google peut traiter ces pages comme des pages satellites et pénaliser le site.
+- Contrôles : `tests/unit/referencement.test.js` (titres et descriptions uniques, un seul H1, prix annoncés égaux au catalogue, questions annoncées visibles sur la page).
+- Reste à faire par Guillaume : Search Console, lien du site sur la fiche Google, demandes d'avis à ses clients.
+- Statut : À valider par Guillaume.

@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 2026-12-24
+
+### Référencement (D-043)
+- Accueil : le titre commence par « ITPRO68 » et cite Bartenheim. Le nom du site donné aux moteurs est « ITPRO68 », sans phrase ajoutée.
+- Trois nouvelles pages pour des prestations déjà proposées : cours d'informatique à domicile, dépannage à distance, installation d'un ordinateur neuf. Elles sont liées depuis l'accueil et présentes dans le plan du site.
+
 ## 2026-12-23
 
 ### Référencement (D-042)
