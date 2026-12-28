@@ -280,3 +280,13 @@ Format : identifiant — décision — raison — statut (Constaté = déjà pr�
 - Contrôles : `tests/unit/referencement.test.js` (titres et descriptions uniques, un seul H1, prix annoncés égaux au catalogue, questions annoncées visibles sur la page).
 - Reste à faire par Guillaume : Search Console, lien du site sur la fiche Google, demandes d'avis à ses clients.
 - Statut : À valider par Guillaume.
+
+### D-044 — Création de sites internet : page de prestation
+- Demande : Guillaume, 2026-12-28.
+- Constat : le site ne présentait que le dépannage et l'installation. La création de sites n'avait ni page ni lien.
+- Page ajoutée : `/creation-site-internet`, pour les entreprises, les associations et les communes. Liens : menus et encart de l'accueil, « Prestations détaillées », menus de la page Entreprises et ligne « Sur devis » sous les packs.
+- Aucun prix affiché : il dépend du nombre de pages et de ce que le site doit faire. Le devis sépare la création, l'hébergement et la gestion.
+- Engagements écrits sur la page, à confirmer par Guillaume : le site appartient au client, une sauvegarde chaque jour, les mises à jour de sécurité, la gestion en option, l'arrêt possible de l'hébergement et de la gestion, la facture déposée sur Chorus Pro pour une commune. Les durées et les quantités restent dans le devis.
+- Écarté : l'ajouter au catalogue et au simulateur, qui ne chiffrent que des interventions.
+- Contrôles : `tests/unit/referencement.test.js` (aucun prix sur la page, questions annoncées visibles, liens dans les menus d'ordinateur et de téléphone de l'accueil et de la page Entreprises).
+- Statut : À valider par Guillaume (pull request).
