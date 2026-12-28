@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 2026-12-28
+
+### Ajouté
+- Page « Création de site internet » (D-044) : ce que comprend la création, l'hébergement et la gestion, une partie pour les communes et les questions fréquentes. Aucun prix : tout se fait sur devis. Liens depuis les menus de l'accueil et de la page Entreprises, un encart sur l'accueil et une ligne « Sur devis » sous les packs Entreprises.
+
 ## 2026-12-24
 
 ### Référencement (D-043)

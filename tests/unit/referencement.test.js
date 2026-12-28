@@ -7,7 +7,7 @@ const SITE = new URL("../../site/", import.meta.url);
 const catalogue = JSON.parse(readFileSync(new URL("../../partage/catalogue.json", import.meta.url), "utf8"));
 const lire = fichier => readFileSync(new URL(fichier, SITE), "utf8");
 const objets = noeud => noeud === null || typeof noeud !== "object" ? [] : [noeud, ...Object.values(noeud).flatMap(objets)];
-const texte = html => html.replace(/<[^>]+>/g, "").replaceAll("&amp;", "&").replace(/\s+/g, " ").trim();
+const texte = html => html.replace(/<[^>]+>/g, "").replaceAll("&nbsp;", " ").replaceAll("&amp;", "&").replace(/\s+/g, " ").trim();
 const meta = (balises, nom) => balises.find(b => b.nom === "meta" && (b.attrs.name === nom || b.attrs.property === nom))?.attrs.content;
 
 const pages = readdirSync(SITE).filter(f => f.endsWith(".html")).map(fichier => {
@@ -46,12 +46,13 @@ describe("toutes les pages indexables", () => {
 describe.each([
   ["cours-informatique-domicile.html", ["cours", "cours_carnet"]],
   ["depannage-informatique-distance.html", ["distance"]],
-  ["installation-ordinateur-neuf.html", ["neuf"]]
+  ["installation-ordinateur-neuf.html", ["neuf"]],
+  ["creation-site-internet.html", []] // sur devis : aucun prix à annoncer (D-044)
 ])("page de service %s", (fichier, ids) => {
   it("les prix annoncés aux moteurs sont ceux du catalogue, et visibles", () => {
     const { donnees, html, description } = page(fichier);
     const service = donnees.find(o => o["@type"] === "Service");
-    expect(service.offers.map(o => Number(o.price))).toEqual(ids.map(prix));
+    expect((service.offers ?? []).map(o => Number(o.price))).toEqual(ids.map(prix));
     for (const id of ids) {
       expect(html).toContain(`data-price-id="${id}"`);
       expect(html).toContain(`/?pack=${id}#simulateur`);
@@ -67,5 +68,17 @@ describe.each([
   });
   it("l'accueil y mène", () => {
     expect(page("index.html").balises.some(b => b.nom === "a" && b.attrs.href === `/${fichier.replace(".html", "")}`)).toBe(true);
+  });
+});
+
+describe("création de site internet (D-044)", () => {
+  const ADRESSE = "/creation-site-internet";
+  it("la page n'affiche aucun prix : tout passe par un devis", () => {
+    expect(page("creation-site-internet.html").html.match(/<main[\s\S]*<\/main>/)[0]).not.toContain("€");
+  });
+  it.each(["index.html", "pro.html"])("%s : le menu d'ordinateur et le menu de téléphone y mènent", fichier => {
+    for (const menu of [/<nav[^>]*class="desktop-nav"[\s\S]*?<\/nav>/, /<nav[^>]*id="mobile-drawer"[\s\S]*?<\/nav>/]) {
+      expect(page(fichier).html.match(menu)[0]).toContain(`href="${ADRESSE}"`);
+    }
   });
 });
